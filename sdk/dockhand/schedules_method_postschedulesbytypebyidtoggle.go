@@ -5,9 +5,9 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
+	"strconv"
 
 	"github.com/katbyte/pandorest/client"
 )
@@ -33,7 +33,7 @@ func (r PostSchedulesByTypeByIdToggleResponse) Answered() bool { return r.Answer
 // error when the server answered none.
 func (r PostSchedulesByTypeByIdToggleResponse) Record() (PostSchedulesByTypeByIdToggleAnswer, error) {
 	if r.Answer == nil {
-		return PostSchedulesByTypeByIdToggleAnswer{}, errors.New("PostSchedulesByTypeByIdToggle answered no PostSchedulesByTypeByIdToggleAnswer")
+		return PostSchedulesByTypeByIdToggleAnswer{}, errors.New("no PostSchedulesByTypeByIdToggleAnswer answered by PostSchedulesByTypeByIdToggle")
 	}
 
 	return *r.Answer, nil
@@ -48,12 +48,12 @@ func (c Client) PostSchedulesByTypeByIdToggle(ctx context.Context, typeParam str
 		},
 		HTTPMethod: http.MethodPost,
 		Operation:  "PostSchedulesByTypeByIdToggle",
-		Path:       fmt.Sprintf("/api/schedules/%s/%d/toggle", url.PathEscape(typeParam), id),
+		Path:       "/api/schedules/" + url.PathEscape(typeParam) + "/" + strconv.Itoa(id) + "/toggle",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -62,15 +62,15 @@ func (c Client) PostSchedulesByTypeByIdToggle(ctx context.Context, typeParam str
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostSchedulesByTypeByIdToggleAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostSchedulesByTypeByIdToggleAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -33,7 +33,7 @@ func (r GetVulnerabilitiesCountResponse) Answered() bool { return r.Answer != ni
 // error when the server answered none.
 func (r GetVulnerabilitiesCountResponse) Record() (GetVulnerabilitiesCountAnswer, error) {
 	if r.Answer == nil {
-		return GetVulnerabilitiesCountAnswer{}, errors.New("GetVulnerabilitiesCount answered no GetVulnerabilitiesCountAnswer")
+		return GetVulnerabilitiesCountAnswer{}, errors.New("no GetVulnerabilitiesCountAnswer answered by GetVulnerabilitiesCount")
 	}
 
 	return *r.Answer, nil
@@ -47,8 +47,7 @@ type GetVulnerabilitiesCountOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetVulnerabilitiesCountOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -63,8 +62,7 @@ func (o GetVulnerabilitiesCountOptions) ToQuery() *client.QueryParams {
 // GetVulnerabilitiesCount calls GET /api/vulnerabilities/count. Return the total finding count, severity summary, and distinct image/container/stack filter values for an environment.
 func (c Client) GetVulnerabilitiesCount(ctx context.Context, options ...GetVulnerabilitiesCountOptions) (result GetVulnerabilitiesCountResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetVulnerabilitiesCount takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetVulnerabilitiesCount, not %d", len(options))
 	}
 	var option GetVulnerabilitiesCountOptions
 	if len(options) == 1 {
@@ -84,7 +82,7 @@ func (c Client) GetVulnerabilitiesCount(ctx context.Context, options ...GetVulne
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -93,15 +91,15 @@ func (c Client) GetVulnerabilitiesCount(ctx context.Context, options ...GetVulne
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetVulnerabilitiesCountAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetVulnerabilitiesCountAnswer = result.Answer
 
-	return
+	return result, nil
 }

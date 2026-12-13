@@ -33,7 +33,7 @@ func (r GetBackupSnapshotsDiffResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r GetBackupSnapshotsDiffResponse) Record() (GetBackupSnapshotsDiffAnswer, error) {
 	if r.Answer == nil {
-		return GetBackupSnapshotsDiffAnswer{}, errors.New("GetBackupSnapshotsDiff answered no GetBackupSnapshotsDiffAnswer")
+		return GetBackupSnapshotsDiffAnswer{}, errors.New("no GetBackupSnapshotsDiffAnswer answered by GetBackupSnapshotsDiff")
 	}
 
 	return *r.Answer, nil
@@ -53,8 +53,7 @@ type GetBackupSnapshotsDiffOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetBackupSnapshotsDiffOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -75,8 +74,7 @@ func (o GetBackupSnapshotsDiffOptions) ToQuery() *client.QueryParams {
 // GetBackupSnapshotsDiff calls GET /api/backup/snapshots/diff. Diff two snapshots' file trees (added/changed/removed) - job-polled.
 func (c Client) GetBackupSnapshotsDiff(ctx context.Context, options ...GetBackupSnapshotsDiffOptions) (result GetBackupSnapshotsDiffResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetBackupSnapshotsDiff takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetBackupSnapshotsDiff, not %d", len(options))
 	}
 	var option GetBackupSnapshotsDiffOptions
 	if len(options) == 1 {
@@ -96,7 +94,7 @@ func (c Client) GetBackupSnapshotsDiff(ctx context.Context, options ...GetBackup
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -105,15 +103,15 @@ func (c Client) GetBackupSnapshotsDiff(ctx context.Context, options ...GetBackup
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetBackupSnapshotsDiffAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetBackupSnapshotsDiffAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostContainersByIdExecResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r PostContainersByIdExecResponse) Record() (PostContainersByIdExecAnswer, error) {
 	if r.Answer == nil {
-		return PostContainersByIdExecAnswer{}, errors.New("PostContainersByIdExec answered no PostContainersByIdExecAnswer")
+		return PostContainersByIdExecAnswer{}, errors.New("no PostContainersByIdExecAnswer answered by PostContainersByIdExec")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +47,7 @@ type PostContainersByIdExecOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostContainersByIdExecOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -72,16 +70,16 @@ func (c Client) PostContainersByIdExec(ctx context.Context, id string, input Pos
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostContainersByIdExec",
 		OptionsObject: options,
-		Path:          fmt.Sprintf("/api/containers/%s/exec", url.PathEscape(id)),
+		Path:          "/api/containers/" + url.PathEscape(id) + "/exec",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -90,15 +88,15 @@ func (c Client) PostContainersByIdExec(ctx context.Context, id string, input Pos
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostContainersByIdExecAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostContainersByIdExecAnswer = result.Answer
 
-	return
+	return result, nil
 }

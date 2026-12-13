@@ -34,7 +34,7 @@ func (r PostStacksByNameEnvValidateResponse) Answered() bool { return r.Answer !
 // error when the server answered none.
 func (r PostStacksByNameEnvValidateResponse) Record() (PostStacksByNameEnvValidateAnswer, error) {
 	if r.Answer == nil {
-		return PostStacksByNameEnvValidateAnswer{}, errors.New("PostStacksByNameEnvValidate answered no PostStacksByNameEnvValidateAnswer")
+		return PostStacksByNameEnvValidateAnswer{}, errors.New("no PostStacksByNameEnvValidateAnswer answered by PostStacksByNameEnvValidate")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type PostStacksByNameEnvValidateOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostStacksByNameEnvValidateOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o PostStacksByNameEnvValidateOptions) ToQuery() *client.QueryParams {
 // PostStacksByNameEnvValidate calls POST /api/stacks/{name}/env/validate. Validate a stack's defined environment variables against the variables required/optional by its compose file (compose content and the defined variable list may be supplied in the body, otherwise loaded from the saved file/DB).
 func (c Client) PostStacksByNameEnvValidate(ctx context.Context, name string, input PostStacksByNameEnvValidateRequest, options ...PostStacksByNameEnvValidateOptions) (result PostStacksByNameEnvValidateResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostStacksByNameEnvValidate takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostStacksByNameEnvValidate, not %d", len(options))
 	}
 	var option PostStacksByNameEnvValidateOptions
 	if len(options) == 1 {
@@ -81,16 +79,16 @@ func (c Client) PostStacksByNameEnvValidate(ctx context.Context, name string, in
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostStacksByNameEnvValidate",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/stacks/%s/env/validate", url.PathEscape(name)),
+		Path:          "/api/stacks/" + url.PathEscape(name) + "/env/validate",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -99,15 +97,15 @@ func (c Client) PostStacksByNameEnvValidate(ctx context.Context, name string, in
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostStacksByNameEnvValidateAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostStacksByNameEnvValidateAnswer = result.Answer
 
-	return
+	return result, nil
 }

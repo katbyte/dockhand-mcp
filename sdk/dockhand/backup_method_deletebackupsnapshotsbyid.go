@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r DeleteBackupSnapshotsByIdResponse) Answered() bool { return r.Answer != 
 // error when the server answered none.
 func (r DeleteBackupSnapshotsByIdResponse) Record() (DeleteBackupSnapshotsByIdAnswer, error) {
 	if r.Answer == nil {
-		return DeleteBackupSnapshotsByIdAnswer{}, errors.New("DeleteBackupSnapshotsById answered no DeleteBackupSnapshotsByIdAnswer")
+		return DeleteBackupSnapshotsByIdAnswer{}, errors.New("no DeleteBackupSnapshotsByIdAnswer answered by DeleteBackupSnapshotsById")
 	}
 
 	return *r.Answer, nil
@@ -51,8 +50,7 @@ type DeleteBackupSnapshotsByIdOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o DeleteBackupSnapshotsByIdOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -77,12 +75,12 @@ func (c Client) DeleteBackupSnapshotsById(ctx context.Context, id string, option
 		HTTPMethod:    http.MethodDelete,
 		Operation:     "DeleteBackupSnapshotsById",
 		OptionsObject: options,
-		Path:          fmt.Sprintf("/api/backup/snapshots/%s", url.PathEscape(id)),
+		Path:          "/api/backup/snapshots/" + url.PathEscape(id),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -91,15 +89,15 @@ func (c Client) DeleteBackupSnapshotsById(ctx context.Context, id string, option
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteBackupSnapshotsByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteBackupSnapshotsByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

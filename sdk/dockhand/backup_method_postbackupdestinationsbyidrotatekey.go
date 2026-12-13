@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostBackupDestinationsByIdRotateKeyResponse) Answered() bool { return r.
 // error when the server answered none.
 func (r PostBackupDestinationsByIdRotateKeyResponse) Record() (PostBackupDestinationsByIdRotateKeyAnswer, error) {
 	if r.Answer == nil {
-		return PostBackupDestinationsByIdRotateKeyAnswer{}, errors.New("PostBackupDestinationsByIdRotateKey answered no PostBackupDestinationsByIdRotateKeyAnswer")
+		return PostBackupDestinationsByIdRotateKeyAnswer{}, errors.New("no PostBackupDestinationsByIdRotateKeyAnswer answered by PostBackupDestinationsByIdRotateKey")
 	}
 
 	return *r.Answer, nil
@@ -50,16 +49,16 @@ func (c Client) PostBackupDestinationsByIdRotateKey(ctx context.Context, id Back
 		},
 		HTTPMethod: http.MethodPost,
 		Operation:  "PostBackupDestinationsByIdRotateKey",
-		Path:       fmt.Sprintf("/api/backup/destinations/%s/rotate-key", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/backup/destinations/" + url.PathEscape(strconv.Itoa(int(id))) + "/rotate-key",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -68,15 +67,15 @@ func (c Client) PostBackupDestinationsByIdRotateKey(ctx context.Context, id Back
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostBackupDestinationsByIdRotateKeyAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostBackupDestinationsByIdRotateKeyAnswer = result.Answer
 
-	return
+	return result, nil
 }

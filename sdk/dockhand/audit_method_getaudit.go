@@ -33,7 +33,7 @@ func (r GetAuditResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetAuditResponse) Record() (GetAuditAnswer, error) {
 	if r.Answer == nil {
-		return GetAuditAnswer{}, errors.New("GetAudit answered no GetAuditAnswer")
+		return GetAuditAnswer{}, errors.New("no GetAuditAnswer answered by GetAudit")
 	}
 
 	return *r.Answer, nil
@@ -80,8 +80,7 @@ type GetAuditOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetAuditOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -129,8 +128,7 @@ func (o GetAuditOptions) ToQuery() *client.QueryParams {
 // GetAudit calls GET /api/audit. Query the audit log with filters and pagination (Enterprise only).
 func (c Client) GetAudit(ctx context.Context, options ...GetAuditOptions) (result GetAuditResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetAudit takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetAudit, not %d", len(options))
 	}
 	var option GetAuditOptions
 	if len(options) == 1 {
@@ -150,7 +148,7 @@ func (c Client) GetAudit(ctx context.Context, options ...GetAuditOptions) (resul
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -159,15 +157,15 @@ func (c Client) GetAudit(ctx context.Context, options ...GetAuditOptions) (resul
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetAuditAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetAuditAnswer = result.Answer
 
-	return
+	return result, nil
 }

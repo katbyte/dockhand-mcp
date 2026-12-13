@@ -32,7 +32,7 @@ func (r GetSystemDiskResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetSystemDiskResponse) Record() (GetSystemDiskAnswer, error) {
 	if r.Answer == nil {
-		return GetSystemDiskAnswer{}, errors.New("GetSystemDisk answered no GetSystemDiskAnswer")
+		return GetSystemDiskAnswer{}, errors.New("no GetSystemDiskAnswer answered by GetSystemDisk")
 	}
 
 	return *r.Answer, nil
@@ -46,8 +46,7 @@ type GetSystemDiskOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetSystemDiskOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -74,7 +73,7 @@ func (c Client) GetSystemDisk(ctx context.Context, options GetSystemDiskOptions)
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -83,15 +82,15 @@ func (c Client) GetSystemDisk(ctx context.Context, options GetSystemDiskOptions)
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetSystemDiskAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetSystemDiskAnswer = result.Answer
 
-	return
+	return result, nil
 }

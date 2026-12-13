@@ -32,7 +32,7 @@ func (r DeleteRegistryImageResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r DeleteRegistryImageResponse) Record() (DeleteRegistryImageAnswer, error) {
 	if r.Answer == nil {
-		return DeleteRegistryImageAnswer{}, errors.New("DeleteRegistryImage answered no DeleteRegistryImageAnswer")
+		return DeleteRegistryImageAnswer{}, errors.New("no DeleteRegistryImageAnswer answered by DeleteRegistryImage")
 	}
 
 	return *r.Answer, nil
@@ -52,8 +52,7 @@ type DeleteRegistryImageOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o DeleteRegistryImageOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -86,7 +85,7 @@ func (c Client) DeleteRegistryImage(ctx context.Context, options DeleteRegistryI
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -95,15 +94,15 @@ func (c Client) DeleteRegistryImage(ctx context.Context, options DeleteRegistryI
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteRegistryImageAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteRegistryImageAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -34,7 +34,7 @@ func (r DeleteContainerIconsByNameResponse) Answered() bool { return r.Answer !=
 // error when the server answered none.
 func (r DeleteContainerIconsByNameResponse) Record() (DeleteContainerIconsByNameAnswer, error) {
 	if r.Answer == nil {
-		return DeleteContainerIconsByNameAnswer{}, errors.New("DeleteContainerIconsByName answered no DeleteContainerIconsByNameAnswer")
+		return DeleteContainerIconsByNameAnswer{}, errors.New("no DeleteContainerIconsByNameAnswer answered by DeleteContainerIconsByName")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type DeleteContainerIconsByNameOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o DeleteContainerIconsByNameOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o DeleteContainerIconsByNameOptions) ToQuery() *client.QueryParams {
 // DeleteContainerIconsByName calls DELETE /api/container-icons/{name}. Remove a container's icon override (fall back to automatic matching).
 func (c Client) DeleteContainerIconsByName(ctx context.Context, name string, options ...DeleteContainerIconsByNameOptions) (result DeleteContainerIconsByNameResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("DeleteContainerIconsByName takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for DeleteContainerIconsByName, not %d", len(options))
 	}
 	var option DeleteContainerIconsByNameOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) DeleteContainerIconsByName(ctx context.Context, name string, opt
 		HTTPMethod:    http.MethodDelete,
 		Operation:     "DeleteContainerIconsByName",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/container-icons/%s", url.PathEscape(name)),
+		Path:          "/api/container-icons/" + url.PathEscape(name),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) DeleteContainerIconsByName(ctx context.Context, name string, opt
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteContainerIconsByNameAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteContainerIconsByNameAnswer = result.Answer
 
-	return
+	return result, nil
 }

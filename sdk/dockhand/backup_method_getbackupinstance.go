@@ -31,7 +31,7 @@ func (r GetBackupInstanceResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetBackupInstanceResponse) Record() (GetBackupInstanceAnswer, error) {
 	if r.Answer == nil {
-		return GetBackupInstanceAnswer{}, errors.New("GetBackupInstance answered no GetBackupInstanceAnswer")
+		return GetBackupInstanceAnswer{}, errors.New("no GetBackupInstanceAnswer answered by GetBackupInstance")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) GetBackupInstance(ctx context.Context) (result GetBackupInstance
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) GetBackupInstance(ctx context.Context) (result GetBackupInstance
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetBackupInstanceAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetBackupInstanceAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -29,8 +29,7 @@ type GetContainerIconsOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetContainerIconsOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -45,8 +44,7 @@ func (o GetContainerIconsOptions) ToQuery() *client.QueryParams {
 // GetContainerIcons calls GET /api/container-icons. List all container icon overrides for an environment as a name -> icon map.
 func (c Client) GetContainerIcons(ctx context.Context, options ...GetContainerIconsOptions) (result GetContainerIconsResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetContainerIcons takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetContainerIcons, not %d", len(options))
 	}
 	var option GetContainerIconsOptions
 	if len(options) == 1 {
@@ -65,7 +63,7 @@ func (c Client) GetContainerIcons(ctx context.Context, options ...GetContainerIc
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -74,12 +72,12 @@ func (c Client) GetContainerIcons(ctx context.Context, options ...GetContainerIc
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = resp.Unmarshal(&result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(&result.Answer); err != nil {
+		return result, err
 	}
 
-	return
+	return result, nil
 }

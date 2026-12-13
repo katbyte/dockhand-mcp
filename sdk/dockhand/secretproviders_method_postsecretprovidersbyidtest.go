@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostSecretProvidersByIdTestResponse) Answered() bool { return r.Answer !
 // error when the server answered none.
 func (r PostSecretProvidersByIdTestResponse) Record() (PostSecretProvidersByIdTestAnswer, error) {
 	if r.Answer == nil {
-		return PostSecretProvidersByIdTestAnswer{}, errors.New("PostSecretProvidersByIdTest answered no PostSecretProvidersByIdTestAnswer")
+		return PostSecretProvidersByIdTestAnswer{}, errors.New("no PostSecretProvidersByIdTestAnswer answered by PostSecretProvidersByIdTest")
 	}
 
 	return *r.Answer, nil
@@ -50,16 +49,16 @@ func (c Client) PostSecretProvidersByIdTest(ctx context.Context, id SecretProvid
 		},
 		HTTPMethod: http.MethodPost,
 		Operation:  "PostSecretProvidersByIdTest",
-		Path:       fmt.Sprintf("/api/secret-providers/%s/test", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/secret-providers/" + url.PathEscape(strconv.Itoa(int(id))) + "/test",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -68,15 +67,15 @@ func (c Client) PostSecretProvidersByIdTest(ctx context.Context, id SecretProvid
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostSecretProvidersByIdTestAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostSecretProvidersByIdTestAnswer = result.Answer
 
-	return
+	return result, nil
 }

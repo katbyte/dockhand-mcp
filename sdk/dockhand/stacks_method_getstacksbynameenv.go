@@ -34,7 +34,7 @@ func (r GetStacksByNameEnvResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetStacksByNameEnvResponse) Record() (GetStacksByNameEnvAnswer, error) {
 	if r.Answer == nil {
-		return GetStacksByNameEnvAnswer{}, errors.New("GetStacksByNameEnv answered no GetStacksByNameEnvAnswer")
+		return GetStacksByNameEnvAnswer{}, errors.New("no GetStacksByNameEnvAnswer answered by GetStacksByNameEnv")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type GetStacksByNameEnvOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetStacksByNameEnvOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o GetStacksByNameEnvOptions) ToQuery() *client.QueryParams {
 // GetStacksByNameEnv calls GET /api/stacks/{name}/env. Get a stack's env vars plus injected provider keys.
 func (c Client) GetStacksByNameEnv(ctx context.Context, name string, options ...GetStacksByNameEnvOptions) (result GetStacksByNameEnvResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetStacksByNameEnv takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetStacksByNameEnv, not %d", len(options))
 	}
 	var option GetStacksByNameEnvOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) GetStacksByNameEnv(ctx context.Context, name string, options ...
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetStacksByNameEnv",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/stacks/%s/env", url.PathEscape(name)),
+		Path:          "/api/stacks/" + url.PathEscape(name) + "/env",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) GetStacksByNameEnv(ctx context.Context, name string, options ...
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetStacksByNameEnvAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetStacksByNameEnvAnswer = result.Answer
 
-	return
+	return result, nil
 }

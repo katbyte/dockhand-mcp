@@ -31,7 +31,7 @@ func (r PostPreferencesGridResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostPreferencesGridResponse) Record() (PostPreferencesGridAnswer, error) {
 	if r.Answer == nil {
-		return PostPreferencesGridAnswer{}, errors.New("PostPreferencesGrid answered no PostPreferencesGridAnswer")
+		return PostPreferencesGridAnswer{}, errors.New("no PostPreferencesGridAnswer answered by PostPreferencesGrid")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostPreferencesGrid(ctx context.Context, input PostPreferencesGr
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostPreferencesGrid(ctx context.Context, input PostPreferencesGr
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostPreferencesGridAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostPreferencesGridAnswer = result.Answer
 
-	return
+	return result, nil
 }

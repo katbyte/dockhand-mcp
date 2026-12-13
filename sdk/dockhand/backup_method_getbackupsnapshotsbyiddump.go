@@ -29,7 +29,7 @@ type GetBackupSnapshotsByIdDumpResponse struct {
 // answer, so a deferred Close is always safe. The body stays readable after
 // the result goes out of scope, and has no size or time limit of the client's:
 // the caller's context is the one bound on a slow read.
-func (r GetBackupSnapshotsByIdDumpResponse) Reader() (io.ReadCloser, string) {
+func (r GetBackupSnapshotsByIdDumpResponse) Reader() (body io.ReadCloser, contentType string) {
 	if r.HttpResponse == nil || r.HttpResponse.Body == nil {
 		return http.NoBody, ""
 	}
@@ -69,14 +69,14 @@ func (r GetBackupSnapshotsByIdDumpResponse) WriteTo(w io.Writer) (int64, error) 
 	return client.Copy(w, r.HttpResponse.Body)
 }
 
-// Bytes reads the file whole, up to max bytes, and closes the body: a file
-// over max is a client.TooLargeError rather than cut short without a word.
-func (r GetBackupSnapshotsByIdDumpResponse) Bytes(max int64) ([]byte, error) {
+// Bytes reads the file whole, up to limit bytes, and closes the body: a file
+// over the limit is a client.TooLargeError rather than cut short without a word.
+func (r GetBackupSnapshotsByIdDumpResponse) Bytes(limit int64) ([]byte, error) {
 	if r.HttpResponse == nil || r.HttpResponse.Body == nil {
 		return nil, errors.New("no answer to read")
 	}
 
-	return client.ReadAtMost(r.HttpResponse.Body, max)
+	return client.ReadAtMost(r.HttpResponse.Body, limit)
 }
 
 // GetBackupSnapshotsByIdDumpOptions holds the query and header parameters of GetBackupSnapshotsByIdDump.
@@ -96,8 +96,7 @@ type GetBackupSnapshotsByIdDumpOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetBackupSnapshotsByIdDumpOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -121,8 +120,7 @@ func (o GetBackupSnapshotsByIdDumpOptions) ToQuery() *client.QueryParams {
 // GetBackupSnapshotsByIdDump calls GET /api/backup/snapshots/{id}/dump. Read a single file (or archive) out of a snapshot (job-polled restic dump).
 func (c Client) GetBackupSnapshotsByIdDump(ctx context.Context, id string, options ...GetBackupSnapshotsByIdDumpOptions) (result GetBackupSnapshotsByIdDumpResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetBackupSnapshotsByIdDump takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetBackupSnapshotsByIdDump, not %d", len(options))
 	}
 	var option GetBackupSnapshotsByIdDumpOptions
 	if len(options) == 1 {
@@ -137,13 +135,13 @@ func (c Client) GetBackupSnapshotsByIdDump(ctx context.Context, id string, optio
 		HTTPMethod:     http.MethodGet,
 		Operation:      "GetBackupSnapshotsByIdDump",
 		OptionsObject:  option,
-		Path:           fmt.Sprintf("/api/backup/snapshots/%s/dump", url.PathEscape(id)),
+		Path:           "/api/backup/snapshots/" + url.PathEscape(id) + "/dump",
 		StreamResponse: true,
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -152,8 +150,8 @@ func (c Client) GetBackupSnapshotsByIdDump(ctx context.Context, id string, optio
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	return
+	return result, nil
 }

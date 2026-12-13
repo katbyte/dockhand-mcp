@@ -34,7 +34,7 @@ func (r PostStacksByNameRestartResponse) Answered() bool { return r.Answer != ni
 // error when the server answered none.
 func (r PostStacksByNameRestartResponse) Record() (PostStacksByNameRestartAnswer, error) {
 	if r.Answer == nil {
-		return PostStacksByNameRestartAnswer{}, errors.New("PostStacksByNameRestart answered no PostStacksByNameRestartAnswer")
+		return PostStacksByNameRestartAnswer{}, errors.New("no PostStacksByNameRestartAnswer answered by PostStacksByNameRestart")
 	}
 
 	return *r.Answer, nil
@@ -76,8 +76,7 @@ func (o PostStacksByNameRestartOptions) ToQuery() *client.QueryParams {
 // PostStacksByNameRestart calls POST /api/stacks/{name}/restart. Restart a stack (mode=restart|ordered|recreate); progress and the final result stream over Server-Sent Events.
 func (c Client) PostStacksByNameRestart(ctx context.Context, name string, options ...PostStacksByNameRestartOptions) (result PostStacksByNameRestartResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostStacksByNameRestart takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostStacksByNameRestart, not %d", len(options))
 	}
 	var option PostStacksByNameRestartOptions
 	if len(options) == 1 {
@@ -92,12 +91,12 @@ func (c Client) PostStacksByNameRestart(ctx context.Context, name string, option
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostStacksByNameRestart",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/stacks/%s/restart", url.PathEscape(name)),
+		Path:          "/api/stacks/" + url.PathEscape(name) + "/restart",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -106,15 +105,15 @@ func (c Client) PostStacksByNameRestart(ctx context.Context, name string, option
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostStacksByNameRestartAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostStacksByNameRestartAnswer = result.Answer
 
-	return
+	return result, nil
 }

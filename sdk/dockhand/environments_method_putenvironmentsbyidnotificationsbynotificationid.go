@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -36,7 +35,7 @@ func (r PutEnvironmentsByIdNotificationsByNotificationIdResponse) Answered() boo
 // error when the server answered none.
 func (r PutEnvironmentsByIdNotificationsByNotificationIdResponse) Record() (PutEnvironmentsByIdNotificationsByNotificationIdAnswer, error) {
 	if r.Answer == nil {
-		return PutEnvironmentsByIdNotificationsByNotificationIdAnswer{}, errors.New("PutEnvironmentsByIdNotificationsByNotificationId answered no PutEnvironmentsByIdNotificationsByNotificationIdAnswer")
+		return PutEnvironmentsByIdNotificationsByNotificationIdAnswer{}, errors.New("no PutEnvironmentsByIdNotificationsByNotificationIdAnswer answered by PutEnvironmentsByIdNotificationsByNotificationId")
 	}
 
 	return *r.Answer, nil
@@ -52,16 +51,16 @@ func (c Client) PutEnvironmentsByIdNotificationsByNotificationId(ctx context.Con
 		},
 		HTTPMethod: http.MethodPut,
 		Operation:  "PutEnvironmentsByIdNotificationsByNotificationId",
-		Path:       fmt.Sprintf("/api/environments/%s/notifications/%s", url.PathEscape(strconv.Itoa(int(id))), url.PathEscape(strconv.Itoa(int(notificationId)))),
+		Path:       "/api/environments/" + url.PathEscape(strconv.Itoa(int(id))) + "/notifications/" + url.PathEscape(strconv.Itoa(int(notificationId))),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -70,15 +69,15 @@ func (c Client) PutEnvironmentsByIdNotificationsByNotificationId(ctx context.Con
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PutEnvironmentsByIdNotificationsByNotificationIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PutEnvironmentsByIdNotificationsByNotificationIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -36,7 +35,7 @@ func (r GetEnvironmentsByIdNotificationsByNotificationIdResponse) Answered() boo
 // error when the server answered none.
 func (r GetEnvironmentsByIdNotificationsByNotificationIdResponse) Record() (GetEnvironmentsByIdNotificationsByNotificationIdAnswer, error) {
 	if r.Answer == nil {
-		return GetEnvironmentsByIdNotificationsByNotificationIdAnswer{}, errors.New("GetEnvironmentsByIdNotificationsByNotificationId answered no GetEnvironmentsByIdNotificationsByNotificationIdAnswer")
+		return GetEnvironmentsByIdNotificationsByNotificationIdAnswer{}, errors.New("no GetEnvironmentsByIdNotificationsByNotificationIdAnswer answered by GetEnvironmentsByIdNotificationsByNotificationId")
 	}
 
 	return *r.Answer, nil
@@ -51,12 +50,12 @@ func (c Client) GetEnvironmentsByIdNotificationsByNotificationId(ctx context.Con
 		},
 		HTTPMethod: http.MethodGet,
 		Operation:  "GetEnvironmentsByIdNotificationsByNotificationId",
-		Path:       fmt.Sprintf("/api/environments/%s/notifications/%s", url.PathEscape(strconv.Itoa(int(id))), url.PathEscape(strconv.Itoa(int(notificationId)))),
+		Path:       "/api/environments/" + url.PathEscape(strconv.Itoa(int(id))) + "/notifications/" + url.PathEscape(strconv.Itoa(int(notificationId))),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +64,15 @@ func (c Client) GetEnvironmentsByIdNotificationsByNotificationId(ctx context.Con
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetEnvironmentsByIdNotificationsByNotificationIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetEnvironmentsByIdNotificationsByNotificationIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -32,7 +32,7 @@ func (r GetImagesScanResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetImagesScanResponse) Record() (GetImagesScanAnswer, error) {
 	if r.Answer == nil {
-		return GetImagesScanAnswer{}, errors.New("GetImagesScan answered no GetImagesScanAnswer")
+		return GetImagesScanAnswer{}, errors.New("no GetImagesScanAnswer answered by GetImagesScan")
 	}
 
 	return *r.Answer, nil
@@ -52,8 +52,7 @@ type GetImagesScanOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetImagesScanOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -86,7 +85,7 @@ func (c Client) GetImagesScan(ctx context.Context, options GetImagesScanOptions)
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -95,15 +94,15 @@ func (c Client) GetImagesScan(ctx context.Context, options GetImagesScanOptions)
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetImagesScanAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetImagesScanAnswer = result.Answer
 
-	return
+	return result, nil
 }

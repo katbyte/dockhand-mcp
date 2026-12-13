@@ -34,7 +34,7 @@ func (r GetNetworksByIdInspectResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r GetNetworksByIdInspectResponse) Record() (GetNetworksByIdInspectAnswer, error) {
 	if r.Answer == nil {
-		return GetNetworksByIdInspectAnswer{}, errors.New("GetNetworksByIdInspect answered no GetNetworksByIdInspectAnswer")
+		return GetNetworksByIdInspectAnswer{}, errors.New("no GetNetworksByIdInspectAnswer answered by GetNetworksByIdInspect")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type GetNetworksByIdInspectOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetNetworksByIdInspectOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o GetNetworksByIdInspectOptions) ToQuery() *client.QueryParams {
 // GetNetworksByIdInspect calls GET /api/networks/{id}/inspect. Inspect a Docker network by ID (a malformed ID is rejected with 400 by input validation).
 func (c Client) GetNetworksByIdInspect(ctx context.Context, id string, options ...GetNetworksByIdInspectOptions) (result GetNetworksByIdInspectResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetNetworksByIdInspect takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetNetworksByIdInspect, not %d", len(options))
 	}
 	var option GetNetworksByIdInspectOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) GetNetworksByIdInspect(ctx context.Context, id string, options .
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetNetworksByIdInspect",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/networks/%s/inspect", url.PathEscape(id)),
+		Path:          "/api/networks/" + url.PathEscape(id) + "/inspect",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) GetNetworksByIdInspect(ctx context.Context, id string, options .
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetNetworksByIdInspectAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetNetworksByIdInspectAnswer = result.Answer
 
-	return
+	return result, nil
 }

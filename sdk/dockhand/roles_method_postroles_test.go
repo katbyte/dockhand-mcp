@@ -29,7 +29,7 @@ func TestOperationPostRoles(t *testing.T) {
 	if body != "{\"name\":\"\",\"permissions\":null}" {
 		t.Errorf("an empty record sent %q, want %q: a field never set went out", body, "{\"name\":\"\",\"permissions\":null}")
 	}
-	if result.HttpResponse == nil || result.HttpResponse.StatusCode != 201 {
+	if result.HttpResponse == nil || result.HttpResponse.StatusCode != http.StatusCreated {
 		t.Fatalf("HttpResponse = %+v", result.HttpResponse)
 	}
 

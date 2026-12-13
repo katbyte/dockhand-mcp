@@ -30,8 +30,7 @@ type GetImagesByIdHistoryOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetImagesByIdHistoryOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -46,8 +45,7 @@ func (o GetImagesByIdHistoryOptions) ToQuery() *client.QueryParams {
 // GetImagesByIdHistory calls GET /api/images/{id}/history. Return the layer build history of a Docker image.
 func (c Client) GetImagesByIdHistory(ctx context.Context, id string, options ...GetImagesByIdHistoryOptions) (result GetImagesByIdHistoryResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetImagesByIdHistory takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetImagesByIdHistory, not %d", len(options))
 	}
 	var option GetImagesByIdHistoryOptions
 	if len(options) == 1 {
@@ -61,12 +59,12 @@ func (c Client) GetImagesByIdHistory(ctx context.Context, id string, options ...
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetImagesByIdHistory",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/images/%s/history", url.PathEscape(id)),
+		Path:          "/api/images/" + url.PathEscape(id) + "/history",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -75,12 +73,12 @@ func (c Client) GetImagesByIdHistory(ctx context.Context, id string, options ...
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = resp.Unmarshal(&result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(&result.Answer); err != nil {
+		return result, err
 	}
 
-	return
+	return result, nil
 }

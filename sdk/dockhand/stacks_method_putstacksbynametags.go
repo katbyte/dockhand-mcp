@@ -34,7 +34,7 @@ func (r PutStacksByNameTagsResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PutStacksByNameTagsResponse) Record() (PutStacksByNameTagsAnswer, error) {
 	if r.Answer == nil {
-		return PutStacksByNameTagsAnswer{}, errors.New("PutStacksByNameTags answered no PutStacksByNameTagsAnswer")
+		return PutStacksByNameTagsAnswer{}, errors.New("no PutStacksByNameTagsAnswer answered by PutStacksByNameTags")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type PutStacksByNameTagsOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PutStacksByNameTagsOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o PutStacksByNameTagsOptions) ToQuery() *client.QueryParams {
 // PutStacksByNameTags calls PUT /api/stacks/{name}/tags. Replace the tag ids assigned to one stack (by name).
 func (c Client) PutStacksByNameTags(ctx context.Context, name string, input PutStacksByNameTagsRequest, options ...PutStacksByNameTagsOptions) (result PutStacksByNameTagsResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PutStacksByNameTags takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PutStacksByNameTags, not %d", len(options))
 	}
 	var option PutStacksByNameTagsOptions
 	if len(options) == 1 {
@@ -81,16 +79,16 @@ func (c Client) PutStacksByNameTags(ctx context.Context, name string, input PutS
 		HTTPMethod:    http.MethodPut,
 		Operation:     "PutStacksByNameTags",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/stacks/%s/tags", url.PathEscape(name)),
+		Path:          "/api/stacks/" + url.PathEscape(name) + "/tags",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -99,15 +97,15 @@ func (c Client) PutStacksByNameTags(ctx context.Context, name string, input PutS
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PutStacksByNameTagsAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PutStacksByNameTagsAnswer = result.Answer
 
-	return
+	return result, nil
 }

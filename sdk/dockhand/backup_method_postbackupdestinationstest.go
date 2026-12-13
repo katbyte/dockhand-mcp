@@ -31,7 +31,7 @@ func (r PostBackupDestinationsTestResponse) Answered() bool { return r.Answer !=
 // error when the server answered none.
 func (r PostBackupDestinationsTestResponse) Record() (PostBackupDestinationsTestAnswer, error) {
 	if r.Answer == nil {
-		return PostBackupDestinationsTestAnswer{}, errors.New("PostBackupDestinationsTest answered no PostBackupDestinationsTestAnswer")
+		return PostBackupDestinationsTestAnswer{}, errors.New("no PostBackupDestinationsTestAnswer answered by PostBackupDestinationsTest")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostBackupDestinationsTest(ctx context.Context, input PostBackup
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostBackupDestinationsTest(ctx context.Context, input PostBackup
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostBackupDestinationsTestAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostBackupDestinationsTestAnswer = result.Answer
 
-	return
+	return result, nil
 }

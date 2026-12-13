@@ -33,7 +33,7 @@ func (r GetDebugMemoryResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetDebugMemoryResponse) Record() (GetDebugMemoryAnswer, error) {
 	if r.Answer == nil {
-		return GetDebugMemoryAnswer{}, errors.New("GetDebugMemory answered no GetDebugMemoryAnswer")
+		return GetDebugMemoryAnswer{}, errors.New("no GetDebugMemoryAnswer answered by GetDebugMemory")
 	}
 
 	return *r.Answer, nil
@@ -47,8 +47,7 @@ type GetDebugMemoryOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetDebugMemoryOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -63,8 +62,7 @@ func (o GetDebugMemoryOptions) ToQuery() *client.QueryParams {
 // GetDebugMemory calls GET /api/debug/memory. Return Node.js/V8 memory diagnostics; only enabled when MEMORY_MONITOR=true.
 func (c Client) GetDebugMemory(ctx context.Context, options ...GetDebugMemoryOptions) (result GetDebugMemoryResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetDebugMemory takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetDebugMemory, not %d", len(options))
 	}
 	var option GetDebugMemoryOptions
 	if len(options) == 1 {
@@ -84,7 +82,7 @@ func (c Client) GetDebugMemory(ctx context.Context, options ...GetDebugMemoryOpt
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -93,15 +91,15 @@ func (c Client) GetDebugMemory(ctx context.Context, options ...GetDebugMemoryOpt
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetDebugMemoryAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetDebugMemoryAnswer = result.Answer
 
-	return
+	return result, nil
 }

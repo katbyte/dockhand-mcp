@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r GetVolumesByNameBrowseContentResponse) Answered() bool { return r.Answer
 // error when the server answered none.
 func (r GetVolumesByNameBrowseContentResponse) Record() (GetVolumesByNameBrowseContentAnswer, error) {
 	if r.Answer == nil {
-		return GetVolumesByNameBrowseContentAnswer{}, errors.New("GetVolumesByNameBrowseContent answered no GetVolumesByNameBrowseContentAnswer")
+		return GetVolumesByNameBrowseContentAnswer{}, errors.New("no GetVolumesByNameBrowseContentAnswer answered by GetVolumesByNameBrowseContent")
 	}
 
 	return *r.Answer, nil
@@ -51,8 +50,7 @@ type GetVolumesByNameBrowseContentOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetVolumesByNameBrowseContentOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -77,12 +75,12 @@ func (c Client) GetVolumesByNameBrowseContent(ctx context.Context, name string, 
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetVolumesByNameBrowseContent",
 		OptionsObject: options,
-		Path:          fmt.Sprintf("/api/volumes/%s/browse/content", url.PathEscape(name)),
+		Path:          "/api/volumes/" + url.PathEscape(name) + "/browse/content",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -91,15 +89,15 @@ func (c Client) GetVolumesByNameBrowseContent(ctx context.Context, name string, 
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetVolumesByNameBrowseContentAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetVolumesByNameBrowseContentAnswer = result.Answer
 
-	return
+	return result, nil
 }

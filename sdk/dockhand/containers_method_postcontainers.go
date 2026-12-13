@@ -33,7 +33,7 @@ func (r PostContainersResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostContainersResponse) Record() (PostContainersAnswer, error) {
 	if r.Answer == nil {
-		return PostContainersAnswer{}, errors.New("PostContainers answered no PostContainersAnswer")
+		return PostContainersAnswer{}, errors.New("no PostContainersAnswer answered by PostContainers")
 	}
 
 	return *r.Answer, nil
@@ -47,8 +47,7 @@ type PostContainersOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostContainersOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -63,8 +62,7 @@ func (o PostContainersOptions) ToQuery() *client.QueryParams {
 // PostContainers calls POST /api/containers. Create a new container in an environment (auto-pulls the image first if it isn't present locally), optionally starting it right away.
 func (c Client) PostContainers(ctx context.Context, input PostContainersRequest, options ...PostContainersOptions) (result PostContainersResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostContainers takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostContainers, not %d", len(options))
 	}
 	var option PostContainersOptions
 	if len(options) == 1 {
@@ -85,11 +83,11 @@ func (c Client) PostContainers(ctx context.Context, input PostContainersRequest,
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -98,15 +96,15 @@ func (c Client) PostContainers(ctx context.Context, input PostContainersRequest,
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostContainersAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostContainersAnswer = result.Answer
 
-	return
+	return result, nil
 }

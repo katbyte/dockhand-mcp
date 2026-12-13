@@ -34,7 +34,7 @@ func (r DeleteNetworksByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r DeleteNetworksByIdResponse) Record() (DeleteNetworksByIdAnswer, error) {
 	if r.Answer == nil {
-		return DeleteNetworksByIdAnswer{}, errors.New("DeleteNetworksById answered no DeleteNetworksByIdAnswer")
+		return DeleteNetworksByIdAnswer{}, errors.New("no DeleteNetworksByIdAnswer answered by DeleteNetworksById")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type DeleteNetworksByIdOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o DeleteNetworksByIdOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o DeleteNetworksByIdOptions) ToQuery() *client.QueryParams {
 // DeleteNetworksById calls DELETE /api/networks/{id}. Remove a Docker network by ID (a malformed ID is rejected with 400 by input validation).
 func (c Client) DeleteNetworksById(ctx context.Context, id string, options ...DeleteNetworksByIdOptions) (result DeleteNetworksByIdResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("DeleteNetworksById takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for DeleteNetworksById, not %d", len(options))
 	}
 	var option DeleteNetworksByIdOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) DeleteNetworksById(ctx context.Context, id string, options ...De
 		HTTPMethod:    http.MethodDelete,
 		Operation:     "DeleteNetworksById",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/networks/%s", url.PathEscape(id)),
+		Path:          "/api/networks/" + url.PathEscape(id),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) DeleteNetworksById(ctx context.Context, id string, options ...De
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteNetworksByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteNetworksByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

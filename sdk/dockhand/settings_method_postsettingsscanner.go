@@ -31,7 +31,7 @@ func (r PostSettingsScannerResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostSettingsScannerResponse) Record() (PostSettingsScannerAnswer, error) {
 	if r.Answer == nil {
-		return PostSettingsScannerAnswer{}, errors.New("PostSettingsScanner answered no PostSettingsScannerAnswer")
+		return PostSettingsScannerAnswer{}, errors.New("no PostSettingsScannerAnswer answered by PostSettingsScanner")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostSettingsScanner(ctx context.Context, input PostSettingsScann
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostSettingsScanner(ctx context.Context, input PostSettingsScann
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostSettingsScannerAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostSettingsScannerAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -33,7 +33,7 @@ func (r PostPruneVolumesResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostPruneVolumesResponse) Record() (PostPruneVolumesAnswer, error) {
 	if r.Answer == nil {
-		return PostPruneVolumesAnswer{}, errors.New("PostPruneVolumes answered no PostPruneVolumesAnswer")
+		return PostPruneVolumesAnswer{}, errors.New("no PostPruneVolumesAnswer answered by PostPruneVolumes")
 	}
 
 	return *r.Answer, nil
@@ -47,8 +47,7 @@ type PostPruneVolumesOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostPruneVolumesOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -63,8 +62,7 @@ func (o PostPruneVolumesOptions) ToQuery() *client.QueryParams {
 // PostPruneVolumes calls POST /api/prune/volumes. Prune (delete) all unused Docker volumes in the target environment.
 func (c Client) PostPruneVolumes(ctx context.Context, options ...PostPruneVolumesOptions) (result PostPruneVolumesResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostPruneVolumes takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostPruneVolumes, not %d", len(options))
 	}
 	var option PostPruneVolumesOptions
 	if len(options) == 1 {
@@ -84,7 +82,7 @@ func (c Client) PostPruneVolumes(ctx context.Context, options ...PostPruneVolume
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -93,15 +91,15 @@ func (c Client) PostPruneVolumes(ctx context.Context, options ...PostPruneVolume
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostPruneVolumesAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostPruneVolumesAnswer = result.Answer
 
-	return
+	return result, nil
 }

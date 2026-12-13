@@ -33,7 +33,7 @@ func (r GetHostResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetHostResponse) Record() (GetHostAnswer, error) {
 	if r.Answer == nil {
-		return GetHostAnswer{}, errors.New("GetHost answered no GetHostAnswer")
+		return GetHostAnswer{}, errors.New("no GetHostAnswer answered by GetHost")
 	}
 
 	return *r.Answer, nil
@@ -47,8 +47,7 @@ type GetHostOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetHostOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -63,8 +62,7 @@ func (o GetHostOptions) ToQuery() *client.QueryParams {
 // GetHost calls GET /api/host. Return host info (hostname, IP, CPU, memory, uptime, Docker counts) for the daemon behind an environment.
 func (c Client) GetHost(ctx context.Context, options ...GetHostOptions) (result GetHostResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetHost takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetHost, not %d", len(options))
 	}
 	var option GetHostOptions
 	if len(options) == 1 {
@@ -84,7 +82,7 @@ func (c Client) GetHost(ctx context.Context, options ...GetHostOptions) (result 
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -93,15 +91,15 @@ func (c Client) GetHost(ctx context.Context, options ...GetHostOptions) (result 
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetHostAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetHostAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -32,7 +32,7 @@ func (r GetContainersCheckUpdatesResponse) Answered() bool { return r.Answer != 
 // error when the server answered none.
 func (r GetContainersCheckUpdatesResponse) Record() (GetContainersCheckUpdatesAnswer, error) {
 	if r.Answer == nil {
-		return GetContainersCheckUpdatesAnswer{}, errors.New("GetContainersCheckUpdates answered no GetContainersCheckUpdatesAnswer")
+		return GetContainersCheckUpdatesAnswer{}, errors.New("no GetContainersCheckUpdatesAnswer answered by GetContainersCheckUpdates")
 	}
 
 	return *r.Answer, nil
@@ -46,8 +46,7 @@ type GetContainersCheckUpdatesOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetContainersCheckUpdatesOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -74,7 +73,7 @@ func (c Client) GetContainersCheckUpdates(ctx context.Context, options GetContai
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -83,15 +82,15 @@ func (c Client) GetContainersCheckUpdates(ctx context.Context, options GetContai
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetContainersCheckUpdatesAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetContainersCheckUpdatesAnswer = result.Answer
 
-	return
+	return result, nil
 }

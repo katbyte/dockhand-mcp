@@ -29,8 +29,7 @@ type GetContainerTagsOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetContainerTagsOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -45,8 +44,7 @@ func (o GetContainerTagsOptions) ToQuery() *client.QueryParams {
 // GetContainerTags calls GET /api/container-tags. List all container tag assignments for an environment as a name -> tagIds map.
 func (c Client) GetContainerTags(ctx context.Context, options ...GetContainerTagsOptions) (result GetContainerTagsResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetContainerTags takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetContainerTags, not %d", len(options))
 	}
 	var option GetContainerTagsOptions
 	if len(options) == 1 {
@@ -65,7 +63,7 @@ func (c Client) GetContainerTags(ctx context.Context, options ...GetContainerTag
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -74,12 +72,12 @@ func (c Client) GetContainerTags(ctx context.Context, options ...GetContainerTag
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = resp.Unmarshal(&result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(&result.Answer); err != nil {
+		return result, err
 	}
 
-	return
+	return result, nil
 }

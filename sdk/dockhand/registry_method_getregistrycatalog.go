@@ -32,7 +32,7 @@ func (r GetRegistryCatalogResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetRegistryCatalogResponse) Record() (GetRegistryCatalogAnswer, error) {
 	if r.Answer == nil {
-		return GetRegistryCatalogAnswer{}, errors.New("GetRegistryCatalog answered no GetRegistryCatalogAnswer")
+		return GetRegistryCatalogAnswer{}, errors.New("no GetRegistryCatalogAnswer answered by GetRegistryCatalog")
 	}
 
 	return *r.Answer, nil
@@ -49,8 +49,7 @@ type GetRegistryCatalogOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetRegistryCatalogOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -80,7 +79,7 @@ func (c Client) GetRegistryCatalog(ctx context.Context, options GetRegistryCatal
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -89,15 +88,15 @@ func (c Client) GetRegistryCatalog(ctx context.Context, options GetRegistryCatal
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetRegistryCatalogAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetRegistryCatalogAnswer = result.Answer
 
-	return
+	return result, nil
 }

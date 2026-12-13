@@ -34,7 +34,7 @@ func (r GetVolumesByNameResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetVolumesByNameResponse) Record() (GetVolumesByNameAnswer, error) {
 	if r.Answer == nil {
-		return GetVolumesByNameAnswer{}, errors.New("GetVolumesByName answered no GetVolumesByNameAnswer")
+		return GetVolumesByNameAnswer{}, errors.New("no GetVolumesByNameAnswer answered by GetVolumesByName")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type GetVolumesByNameOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetVolumesByNameOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o GetVolumesByNameOptions) ToQuery() *client.QueryParams {
 // GetVolumesByName calls GET /api/volumes/{name}. Inspect a single Docker volume by name (the name is validated as a Docker identifier).
 func (c Client) GetVolumesByName(ctx context.Context, name string, options ...GetVolumesByNameOptions) (result GetVolumesByNameResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetVolumesByName takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetVolumesByName, not %d", len(options))
 	}
 	var option GetVolumesByNameOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) GetVolumesByName(ctx context.Context, name string, options ...Ge
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetVolumesByName",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/volumes/%s", url.PathEscape(name)),
+		Path:          "/api/volumes/" + url.PathEscape(name),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) GetVolumesByName(ctx context.Context, name string, options ...Ge
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetVolumesByNameAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetVolumesByNameAnswer = result.Answer
 
-	return
+	return result, nil
 }

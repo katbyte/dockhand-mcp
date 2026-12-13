@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostContainersByIdFilesChmodResponse) Answered() bool { return r.Answer 
 // error when the server answered none.
 func (r PostContainersByIdFilesChmodResponse) Record() (PostContainersByIdFilesChmodAnswer, error) {
 	if r.Answer == nil {
-		return PostContainersByIdFilesChmodAnswer{}, errors.New("PostContainersByIdFilesChmod answered no PostContainersByIdFilesChmodAnswer")
+		return PostContainersByIdFilesChmodAnswer{}, errors.New("no PostContainersByIdFilesChmodAnswer answered by PostContainersByIdFilesChmod")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +47,7 @@ type PostContainersByIdFilesChmodOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostContainersByIdFilesChmodOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -72,16 +70,16 @@ func (c Client) PostContainersByIdFilesChmod(ctx context.Context, id string, inp
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostContainersByIdFilesChmod",
 		OptionsObject: options,
-		Path:          fmt.Sprintf("/api/containers/%s/files/chmod", url.PathEscape(id)),
+		Path:          "/api/containers/" + url.PathEscape(id) + "/files/chmod",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -90,15 +88,15 @@ func (c Client) PostContainersByIdFilesChmod(ctx context.Context, id string, inp
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostContainersByIdFilesChmodAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostContainersByIdFilesChmodAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostContainersByIdStopResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r PostContainersByIdStopResponse) Record() (PostContainersByIdStopAnswer, error) {
 	if r.Answer == nil {
-		return PostContainersByIdStopAnswer{}, errors.New("PostContainersByIdStop answered no PostContainersByIdStopAnswer")
+		return PostContainersByIdStopAnswer{}, errors.New("no PostContainersByIdStopAnswer answered by PostContainersByIdStop")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +47,7 @@ type PostContainersByIdStopOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostContainersByIdStopOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -71,12 +69,12 @@ func (c Client) PostContainersByIdStop(ctx context.Context, id string, options P
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostContainersByIdStop",
 		OptionsObject: options,
-		Path:          fmt.Sprintf("/api/containers/%s/stop", url.PathEscape(id)),
+		Path:          "/api/containers/" + url.PathEscape(id) + "/stop",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -85,15 +83,15 @@ func (c Client) PostContainersByIdStop(ctx context.Context, id string, options P
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostContainersByIdStopAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostContainersByIdStopAnswer = result.Answer
 
-	return
+	return result, nil
 }

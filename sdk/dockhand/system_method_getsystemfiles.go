@@ -32,7 +32,7 @@ func (r GetSystemFilesResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetSystemFilesResponse) Record() (GetSystemFilesAnswer, error) {
 	if r.Answer == nil {
-		return GetSystemFilesAnswer{}, errors.New("GetSystemFiles answered no GetSystemFilesAnswer")
+		return GetSystemFilesAnswer{}, errors.New("no GetSystemFilesAnswer answered by GetSystemFiles")
 	}
 
 	return *r.Answer, nil
@@ -46,8 +46,7 @@ type GetSystemFilesOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetSystemFilesOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -62,8 +61,7 @@ func (o GetSystemFilesOptions) ToQuery() *client.QueryParams {
 // GetSystemFiles calls GET /api/system/files. List the entries of a directory on Dockhand's local filesystem (protected paths are hidden).
 func (c Client) GetSystemFiles(ctx context.Context, options ...GetSystemFilesOptions) (result GetSystemFilesResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetSystemFiles takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetSystemFiles, not %d", len(options))
 	}
 	var option GetSystemFilesOptions
 	if len(options) == 1 {
@@ -83,7 +81,7 @@ func (c Client) GetSystemFiles(ctx context.Context, options ...GetSystemFilesOpt
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -92,15 +90,15 @@ func (c Client) GetSystemFiles(ctx context.Context, options ...GetSystemFilesOpt
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetSystemFilesAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetSystemFilesAnswer = result.Answer
 
-	return
+	return result, nil
 }

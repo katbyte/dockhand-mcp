@@ -4,7 +4,6 @@ package dockhand
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -25,12 +24,12 @@ func (c Client) DeleteUsersByIdMfa(ctx context.Context, id UserID) (result Delet
 		},
 		HTTPMethod: http.MethodDelete,
 		Operation:  "DeleteUsersByIdMfa",
-		Path:       fmt.Sprintf("/api/users/%s/mfa", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/users/" + url.PathEscape(strconv.Itoa(int(id))) + "/mfa",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -39,8 +38,8 @@ func (c Client) DeleteUsersByIdMfa(ctx context.Context, id UserID) (result Delet
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	return
+	return result, nil
 }

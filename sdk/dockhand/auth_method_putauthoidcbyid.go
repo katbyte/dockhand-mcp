@@ -5,8 +5,8 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
+	"strconv"
 
 	"github.com/katbyte/pandorest/client"
 )
@@ -32,7 +32,7 @@ func (r PutAuthOidcByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PutAuthOidcByIdResponse) Record() (PutAuthOidcByIdAnswer, error) {
 	if r.Answer == nil {
-		return PutAuthOidcByIdAnswer{}, errors.New("PutAuthOidcById answered no PutAuthOidcByIdAnswer")
+		return PutAuthOidcByIdAnswer{}, errors.New("no PutAuthOidcByIdAnswer answered by PutAuthOidcById")
 	}
 
 	return *r.Answer, nil
@@ -48,16 +48,16 @@ func (c Client) PutAuthOidcById(ctx context.Context, id int, input PutAuthOidcBy
 		},
 		HTTPMethod: http.MethodPut,
 		Operation:  "PutAuthOidcById",
-		Path:       fmt.Sprintf("/api/auth/oidc/%d", id),
+		Path:       "/api/auth/oidc/" + strconv.Itoa(id),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -66,15 +66,15 @@ func (c Client) PutAuthOidcById(ctx context.Context, id int, input PutAuthOidcBy
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PutAuthOidcByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PutAuthOidcByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

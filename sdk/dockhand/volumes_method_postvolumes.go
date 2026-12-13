@@ -33,7 +33,7 @@ func (r PostVolumesResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostVolumesResponse) Record() (PostVolumesAnswer, error) {
 	if r.Answer == nil {
-		return PostVolumesAnswer{}, errors.New("PostVolumes answered no PostVolumesAnswer")
+		return PostVolumesAnswer{}, errors.New("no PostVolumesAnswer answered by PostVolumes")
 	}
 
 	return *r.Answer, nil
@@ -47,8 +47,7 @@ type PostVolumesOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostVolumesOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -63,8 +62,7 @@ func (o PostVolumesOptions) ToQuery() *client.QueryParams {
 // PostVolumes calls POST /api/volumes. Create a Docker volume in an environment.
 func (c Client) PostVolumes(ctx context.Context, input PostVolumesRequest, options ...PostVolumesOptions) (result PostVolumesResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostVolumes takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostVolumes, not %d", len(options))
 	}
 	var option PostVolumesOptions
 	if len(options) == 1 {
@@ -85,11 +83,11 @@ func (c Client) PostVolumes(ctx context.Context, input PostVolumesRequest, optio
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -98,15 +96,15 @@ func (c Client) PostVolumes(ctx context.Context, input PostVolumesRequest, optio
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostVolumesAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostVolumesAnswer = result.Answer
 
-	return
+	return result, nil
 }

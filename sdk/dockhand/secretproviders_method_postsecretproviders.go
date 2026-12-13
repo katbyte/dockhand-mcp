@@ -31,7 +31,7 @@ func (r PostSecretProvidersResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostSecretProvidersResponse) Record() (PostSecretProvidersAnswer, error) {
 	if r.Answer == nil {
-		return PostSecretProvidersAnswer{}, errors.New("PostSecretProviders answered no PostSecretProvidersAnswer")
+		return PostSecretProvidersAnswer{}, errors.New("no PostSecretProvidersAnswer answered by PostSecretProviders")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostSecretProviders(ctx context.Context, input PostSecretProvide
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostSecretProviders(ctx context.Context, input PostSecretProvide
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostSecretProvidersAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostSecretProvidersAnswer = result.Answer
 
-	return
+	return result, nil
 }

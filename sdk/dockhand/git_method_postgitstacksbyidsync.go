@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostGitStacksByIdSyncResponse) Answered() bool { return r.Answer != nil 
 // error when the server answered none.
 func (r PostGitStacksByIdSyncResponse) Record() (PostGitStacksByIdSyncAnswer, error) {
 	if r.Answer == nil {
-		return PostGitStacksByIdSyncAnswer{}, errors.New("PostGitStacksByIdSync answered no PostGitStacksByIdSyncAnswer")
+		return PostGitStacksByIdSyncAnswer{}, errors.New("no PostGitStacksByIdSyncAnswer answered by PostGitStacksByIdSync")
 	}
 
 	return *r.Answer, nil
@@ -49,12 +48,12 @@ func (c Client) PostGitStacksByIdSync(ctx context.Context, id GitStackID) (resul
 		},
 		HTTPMethod: http.MethodPost,
 		Operation:  "PostGitStacksByIdSync",
-		Path:       fmt.Sprintf("/api/git/stacks/%s/sync", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/git/stacks/" + url.PathEscape(strconv.Itoa(int(id))) + "/sync",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -63,15 +62,15 @@ func (c Client) PostGitStacksByIdSync(ctx context.Context, id GitStackID) (resul
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostGitStacksByIdSyncAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostGitStacksByIdSyncAnswer = result.Answer
 
-	return
+	return result, nil
 }

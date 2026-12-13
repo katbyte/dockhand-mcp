@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostEnvironmentsByIdTestResponse) Answered() bool { return r.Answer != n
 // error when the server answered none.
 func (r PostEnvironmentsByIdTestResponse) Record() (PostEnvironmentsByIdTestAnswer, error) {
 	if r.Answer == nil {
-		return PostEnvironmentsByIdTestAnswer{}, errors.New("PostEnvironmentsByIdTest answered no PostEnvironmentsByIdTestAnswer")
+		return PostEnvironmentsByIdTestAnswer{}, errors.New("no PostEnvironmentsByIdTestAnswer answered by PostEnvironmentsByIdTest")
 	}
 
 	return *r.Answer, nil
@@ -49,12 +48,12 @@ func (c Client) PostEnvironmentsByIdTest(ctx context.Context, id EnvironmentID) 
 		},
 		HTTPMethod: http.MethodPost,
 		Operation:  "PostEnvironmentsByIdTest",
-		Path:       fmt.Sprintf("/api/environments/%s/test", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/environments/" + url.PathEscape(strconv.Itoa(int(id))) + "/test",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -63,15 +62,15 @@ func (c Client) PostEnvironmentsByIdTest(ctx context.Context, id EnvironmentID) 
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostEnvironmentsByIdTestAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostEnvironmentsByIdTestAnswer = result.Answer
 
-	return
+	return result, nil
 }

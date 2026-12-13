@@ -29,7 +29,7 @@ type GetVolumesByNameExportResponse struct {
 // answer, so a deferred Close is always safe. The body stays readable after
 // the result goes out of scope, and has no size or time limit of the client's:
 // the caller's context is the one bound on a slow read.
-func (r GetVolumesByNameExportResponse) Reader() (io.ReadCloser, string) {
+func (r GetVolumesByNameExportResponse) Reader() (body io.ReadCloser, contentType string) {
 	if r.HttpResponse == nil || r.HttpResponse.Body == nil {
 		return http.NoBody, ""
 	}
@@ -69,14 +69,14 @@ func (r GetVolumesByNameExportResponse) WriteTo(w io.Writer) (int64, error) {
 	return client.Copy(w, r.HttpResponse.Body)
 }
 
-// Bytes reads the file whole, up to max bytes, and closes the body: a file
-// over max is a client.TooLargeError rather than cut short without a word.
-func (r GetVolumesByNameExportResponse) Bytes(max int64) ([]byte, error) {
+// Bytes reads the file whole, up to limit bytes, and closes the body: a file
+// over the limit is a client.TooLargeError rather than cut short without a word.
+func (r GetVolumesByNameExportResponse) Bytes(limit int64) ([]byte, error) {
 	if r.HttpResponse == nil || r.HttpResponse.Body == nil {
 		return nil, errors.New("no answer to read")
 	}
 
-	return client.ReadAtMost(r.HttpResponse.Body, max)
+	return client.ReadAtMost(r.HttpResponse.Body, limit)
 }
 
 // GetVolumesByNameExportOptions holds the query and header parameters of GetVolumesByNameExport.
@@ -93,8 +93,7 @@ type GetVolumesByNameExportOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetVolumesByNameExportOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -115,8 +114,7 @@ func (o GetVolumesByNameExportOptions) ToQuery() *client.QueryParams {
 // GetVolumesByNameExport calls GET /api/volumes/{name}/export. Export a Docker volume (or a sub-path) as a downloadable archive — streaming tar, gzip-compressed tar.gz, or raw single-file bytes.
 func (c Client) GetVolumesByNameExport(ctx context.Context, name string, options ...GetVolumesByNameExportOptions) (result GetVolumesByNameExportResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetVolumesByNameExport takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetVolumesByNameExport, not %d", len(options))
 	}
 	var option GetVolumesByNameExportOptions
 	if len(options) == 1 {
@@ -131,13 +129,13 @@ func (c Client) GetVolumesByNameExport(ctx context.Context, name string, options
 		HTTPMethod:     http.MethodGet,
 		Operation:      "GetVolumesByNameExport",
 		OptionsObject:  option,
-		Path:           fmt.Sprintf("/api/volumes/%s/export", url.PathEscape(name)),
+		Path:           "/api/volumes/" + url.PathEscape(name) + "/export",
 		StreamResponse: true,
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -146,8 +144,8 @@ func (c Client) GetVolumesByNameExport(ctx context.Context, name string, options
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	return
+	return result, nil
 }

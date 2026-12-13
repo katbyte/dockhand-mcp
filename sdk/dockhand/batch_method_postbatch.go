@@ -24,8 +24,7 @@ type PostBatchOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostBatchOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -40,8 +39,7 @@ func (o PostBatchOptions) ToQuery() *client.QueryParams {
 // PostBatch calls POST /api/batch. Run a bulk operation (start/stop/restart/pause/unpause/remove/down, depending on entity type) across many containers, images, volumes, networks, or stacks; clients that send Accept application/json get a synchronous summary, others get a jobId and progress over Server-Sent Events.
 func (c Client) PostBatch(ctx context.Context, input PostBatchRequest, options ...PostBatchOptions) (result PostBatchResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostBatch takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostBatch, not %d", len(options))
 	}
 	var option PostBatchOptions
 	if len(options) == 1 {
@@ -61,11 +59,11 @@ func (c Client) PostBatch(ctx context.Context, input PostBatchRequest, options .
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -74,8 +72,8 @@ func (c Client) PostBatch(ctx context.Context, input PostBatchRequest, options .
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	return
+	return result, nil
 }

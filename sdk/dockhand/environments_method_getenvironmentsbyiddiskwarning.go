@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r GetEnvironmentsByIdDiskWarningResponse) Answered() bool { return r.Answe
 // error when the server answered none.
 func (r GetEnvironmentsByIdDiskWarningResponse) Record() (GetEnvironmentsByIdDiskWarningAnswer, error) {
 	if r.Answer == nil {
-		return GetEnvironmentsByIdDiskWarningAnswer{}, errors.New("GetEnvironmentsByIdDiskWarning answered no GetEnvironmentsByIdDiskWarningAnswer")
+		return GetEnvironmentsByIdDiskWarningAnswer{}, errors.New("no GetEnvironmentsByIdDiskWarningAnswer answered by GetEnvironmentsByIdDiskWarning")
 	}
 
 	return *r.Answer, nil
@@ -49,12 +48,12 @@ func (c Client) GetEnvironmentsByIdDiskWarning(ctx context.Context, id Environme
 		},
 		HTTPMethod: http.MethodGet,
 		Operation:  "GetEnvironmentsByIdDiskWarning",
-		Path:       fmt.Sprintf("/api/environments/%s/disk-warning", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/environments/" + url.PathEscape(strconv.Itoa(int(id))) + "/disk-warning",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -63,15 +62,15 @@ func (c Client) GetEnvironmentsByIdDiskWarning(ctx context.Context, id Environme
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetEnvironmentsByIdDiskWarningAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetEnvironmentsByIdDiskWarningAnswer = result.Answer
 
-	return
+	return result, nil
 }

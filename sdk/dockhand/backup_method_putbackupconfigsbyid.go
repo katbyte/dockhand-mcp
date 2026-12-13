@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PutBackupConfigsByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PutBackupConfigsByIdResponse) Record() (PutBackupConfigsByIdAnswer, error) {
 	if r.Answer == nil {
-		return PutBackupConfigsByIdAnswer{}, errors.New("PutBackupConfigsById answered no PutBackupConfigsByIdAnswer")
+		return PutBackupConfigsByIdAnswer{}, errors.New("no PutBackupConfigsByIdAnswer answered by PutBackupConfigsById")
 	}
 
 	return *r.Answer, nil
@@ -50,16 +49,16 @@ func (c Client) PutBackupConfigsById(ctx context.Context, id BackupConfigID, inp
 		},
 		HTTPMethod: http.MethodPut,
 		Operation:  "PutBackupConfigsById",
-		Path:       fmt.Sprintf("/api/backup/configs/%s", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/backup/configs/" + url.PathEscape(strconv.Itoa(int(id))),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -68,15 +67,15 @@ func (c Client) PutBackupConfigsById(ctx context.Context, id BackupConfigID, inp
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PutBackupConfigsByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PutBackupConfigsByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

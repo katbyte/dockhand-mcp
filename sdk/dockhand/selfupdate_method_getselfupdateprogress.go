@@ -31,7 +31,7 @@ func (r GetSelfUpdateProgressResponse) Answered() bool { return r.Answer != nil 
 // error when the server answered none.
 func (r GetSelfUpdateProgressResponse) Record() (GetSelfUpdateProgressAnswer, error) {
 	if r.Answer == nil {
-		return GetSelfUpdateProgressAnswer{}, errors.New("GetSelfUpdateProgress answered no GetSelfUpdateProgressAnswer")
+		return GetSelfUpdateProgressAnswer{}, errors.New("no GetSelfUpdateProgressAnswer answered by GetSelfUpdateProgress")
 	}
 
 	return *r.Answer, nil
@@ -45,8 +45,7 @@ type GetSelfUpdateProgressOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetSelfUpdateProgressOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -73,7 +72,7 @@ func (c Client) GetSelfUpdateProgress(ctx context.Context, options GetSelfUpdate
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -82,15 +81,15 @@ func (c Client) GetSelfUpdateProgress(ctx context.Context, options GetSelfUpdate
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetSelfUpdateProgressAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetSelfUpdateProgressAnswer = result.Answer
 
-	return
+	return result, nil
 }

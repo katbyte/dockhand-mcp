@@ -31,7 +31,7 @@ func (r PostStacksValidatePathResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r PostStacksValidatePathResponse) Record() (PostStacksValidatePathAnswer, error) {
 	if r.Answer == nil {
-		return PostStacksValidatePathAnswer{}, errors.New("PostStacksValidatePath answered no PostStacksValidatePathAnswer")
+		return PostStacksValidatePathAnswer{}, errors.New("no PostStacksValidatePathAnswer answered by PostStacksValidatePath")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostStacksValidatePath(ctx context.Context, input PostStacksVali
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostStacksValidatePath(ctx context.Context, input PostStacksVali
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostStacksValidatePathAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostStacksValidatePathAnswer = result.Answer
 
-	return
+	return result, nil
 }

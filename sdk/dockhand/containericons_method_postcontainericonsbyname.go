@@ -34,7 +34,7 @@ func (r PostContainerIconsByNameResponse) Answered() bool { return r.Answer != n
 // error when the server answered none.
 func (r PostContainerIconsByNameResponse) Record() (PostContainerIconsByNameAnswer, error) {
 	if r.Answer == nil {
-		return PostContainerIconsByNameAnswer{}, errors.New("PostContainerIconsByName answered no PostContainerIconsByNameAnswer")
+		return PostContainerIconsByNameAnswer{}, errors.New("no PostContainerIconsByNameAnswer answered by PostContainerIconsByName")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type PostContainerIconsByNameOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostContainerIconsByNameOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o PostContainerIconsByNameOptions) ToQuery() *client.QueryParams {
 // PostContainerIconsByName calls POST /api/container-icons/{name}. Set a container's icon override - either a name reference or an uploaded image.
 func (c Client) PostContainerIconsByName(ctx context.Context, name string, input PostContainerIconsByNameRequest, options ...PostContainerIconsByNameOptions) (result PostContainerIconsByNameResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostContainerIconsByName takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostContainerIconsByName, not %d", len(options))
 	}
 	var option PostContainerIconsByNameOptions
 	if len(options) == 1 {
@@ -81,16 +79,16 @@ func (c Client) PostContainerIconsByName(ctx context.Context, name string, input
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostContainerIconsByName",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/container-icons/%s", url.PathEscape(name)),
+		Path:          "/api/container-icons/" + url.PathEscape(name),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -99,15 +97,15 @@ func (c Client) PostContainerIconsByName(ctx context.Context, name string, input
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostContainerIconsByNameAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostContainerIconsByNameAnswer = result.Answer
 
-	return
+	return result, nil
 }

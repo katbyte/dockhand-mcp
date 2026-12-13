@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strconv"
 
 	"github.com/katbyte/pandorest/client"
 )
@@ -32,7 +33,7 @@ func (r GetGitWebhookByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetGitWebhookByIdResponse) Record() (GetGitWebhookByIdAnswer, error) {
 	if r.Answer == nil {
-		return GetGitWebhookByIdAnswer{}, errors.New("GetGitWebhookById answered no GetGitWebhookByIdAnswer")
+		return GetGitWebhookByIdAnswer{}, errors.New("no GetGitWebhookByIdAnswer answered by GetGitWebhookById")
 	}
 
 	return *r.Answer, nil
@@ -46,8 +47,7 @@ type GetGitWebhookByIdOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetGitWebhookByIdOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -62,8 +62,7 @@ func (o GetGitWebhookByIdOptions) ToQuery() *client.QueryParams {
 // GetGitWebhookById calls GET /api/git/webhook/{id}. GET webhook trigger for a git repository, with the secret passed as the `secret` query parameter.
 func (c Client) GetGitWebhookById(ctx context.Context, id int, options ...GetGitWebhookByIdOptions) (result GetGitWebhookByIdResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetGitWebhookById takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetGitWebhookById, not %d", len(options))
 	}
 	var option GetGitWebhookByIdOptions
 	if len(options) == 1 {
@@ -78,12 +77,12 @@ func (c Client) GetGitWebhookById(ctx context.Context, id int, options ...GetGit
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetGitWebhookById",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/git/webhook/%d", id),
+		Path:          "/api/git/webhook/" + strconv.Itoa(id),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -92,15 +91,15 @@ func (c Client) GetGitWebhookById(ctx context.Context, id int, options ...GetGit
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetGitWebhookByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetGitWebhookByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

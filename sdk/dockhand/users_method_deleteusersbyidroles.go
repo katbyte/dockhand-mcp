@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r DeleteUsersByIdRolesResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r DeleteUsersByIdRolesResponse) Record() (DeleteUsersByIdRolesAnswer, error) {
 	if r.Answer == nil {
-		return DeleteUsersByIdRolesAnswer{}, errors.New("DeleteUsersByIdRoles answered no DeleteUsersByIdRolesAnswer")
+		return DeleteUsersByIdRolesAnswer{}, errors.New("no DeleteUsersByIdRolesAnswer answered by DeleteUsersByIdRoles")
 	}
 
 	return *r.Answer, nil
@@ -50,16 +49,16 @@ func (c Client) DeleteUsersByIdRoles(ctx context.Context, id UserID, input Delet
 		},
 		HTTPMethod: http.MethodDelete,
 		Operation:  "DeleteUsersByIdRoles",
-		Path:       fmt.Sprintf("/api/users/%s/roles", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/users/" + url.PathEscape(strconv.Itoa(int(id))) + "/roles",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -68,15 +67,15 @@ func (c Client) DeleteUsersByIdRoles(ctx context.Context, id UserID, input Delet
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteUsersByIdRolesAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteUsersByIdRolesAnswer = result.Answer
 
-	return
+	return result, nil
 }

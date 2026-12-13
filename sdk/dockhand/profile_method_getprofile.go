@@ -31,7 +31,7 @@ func (r GetProfileResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetProfileResponse) Record() (GetProfileAnswer, error) {
 	if r.Answer == nil {
-		return GetProfileAnswer{}, errors.New("GetProfile answered no GetProfileAnswer")
+		return GetProfileAnswer{}, errors.New("no GetProfileAnswer answered by GetProfile")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) GetProfile(ctx context.Context) (result GetProfileResponse, err 
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) GetProfile(ctx context.Context) (result GetProfileResponse, err 
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetProfileAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetProfileAnswer = result.Answer
 
-	return
+	return result, nil
 }

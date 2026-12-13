@@ -4,7 +4,6 @@ package dockhand
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -26,16 +25,16 @@ func (c Client) PostUsersByIdMfa(ctx context.Context, id UserID, input PostUsers
 		},
 		HTTPMethod: http.MethodPost,
 		Operation:  "PostUsersByIdMfa",
-		Path:       fmt.Sprintf("/api/users/%s/mfa", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/users/" + url.PathEscape(strconv.Itoa(int(id))) + "/mfa",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -44,8 +43,8 @@ func (c Client) PostUsersByIdMfa(ctx context.Context, id UserID, input PostUsers
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	return
+	return result, nil
 }

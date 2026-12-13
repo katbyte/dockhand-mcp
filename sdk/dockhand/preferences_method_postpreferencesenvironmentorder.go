@@ -31,7 +31,7 @@ func (r PostPreferencesEnvironmentOrderResponse) Answered() bool { return r.Answ
 // error when the server answered none.
 func (r PostPreferencesEnvironmentOrderResponse) Record() (PostPreferencesEnvironmentOrderAnswer, error) {
 	if r.Answer == nil {
-		return PostPreferencesEnvironmentOrderAnswer{}, errors.New("PostPreferencesEnvironmentOrder answered no PostPreferencesEnvironmentOrderAnswer")
+		return PostPreferencesEnvironmentOrderAnswer{}, errors.New("no PostPreferencesEnvironmentOrderAnswer answered by PostPreferencesEnvironmentOrder")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostPreferencesEnvironmentOrder(ctx context.Context, input PostP
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostPreferencesEnvironmentOrder(ctx context.Context, input PostP
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostPreferencesEnvironmentOrderAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostPreferencesEnvironmentOrderAnswer = result.Answer
 
-	return
+	return result, nil
 }

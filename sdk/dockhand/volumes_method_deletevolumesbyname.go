@@ -34,7 +34,7 @@ func (r DeleteVolumesByNameResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r DeleteVolumesByNameResponse) Record() (DeleteVolumesByNameAnswer, error) {
 	if r.Answer == nil {
-		return DeleteVolumesByNameAnswer{}, errors.New("DeleteVolumesByName answered no DeleteVolumesByNameAnswer")
+		return DeleteVolumesByNameAnswer{}, errors.New("no DeleteVolumesByNameAnswer answered by DeleteVolumesByName")
 	}
 
 	return *r.Answer, nil
@@ -51,8 +51,7 @@ type DeleteVolumesByNameOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o DeleteVolumesByNameOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -70,8 +69,7 @@ func (o DeleteVolumesByNameOptions) ToQuery() *client.QueryParams {
 // DeleteVolumesByName calls DELETE /api/volumes/{name}. Remove a Docker volume by name, optionally forcing removal.
 func (c Client) DeleteVolumesByName(ctx context.Context, name string, options ...DeleteVolumesByNameOptions) (result DeleteVolumesByNameResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("DeleteVolumesByName takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for DeleteVolumesByName, not %d", len(options))
 	}
 	var option DeleteVolumesByNameOptions
 	if len(options) == 1 {
@@ -86,12 +84,12 @@ func (c Client) DeleteVolumesByName(ctx context.Context, name string, options ..
 		HTTPMethod:    http.MethodDelete,
 		Operation:     "DeleteVolumesByName",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/volumes/%s", url.PathEscape(name)),
+		Path:          "/api/volumes/" + url.PathEscape(name),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -100,15 +98,15 @@ func (c Client) DeleteVolumesByName(ctx context.Context, name string, options ..
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteVolumesByNameAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteVolumesByNameAnswer = result.Answer
 
-	return
+	return result, nil
 }

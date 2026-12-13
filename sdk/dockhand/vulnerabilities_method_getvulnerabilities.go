@@ -33,7 +33,7 @@ func (r GetVulnerabilitiesResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetVulnerabilitiesResponse) Record() (GetVulnerabilitiesAnswer, error) {
 	if r.Answer == nil {
-		return GetVulnerabilitiesAnswer{}, errors.New("GetVulnerabilities answered no GetVulnerabilitiesAnswer")
+		return GetVulnerabilitiesAnswer{}, errors.New("no GetVulnerabilitiesAnswer answered by GetVulnerabilities")
 	}
 
 	return *r.Answer, nil
@@ -74,8 +74,7 @@ type GetVulnerabilitiesOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetVulnerabilitiesOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -117,8 +116,7 @@ func (o GetVulnerabilitiesOptions) ToQuery() *client.QueryParams {
 // GetVulnerabilities calls GET /api/vulnerabilities. A filtered, sorted page of aggregated vulnerability findings for an environment.
 func (c Client) GetVulnerabilities(ctx context.Context, options ...GetVulnerabilitiesOptions) (result GetVulnerabilitiesResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetVulnerabilities takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetVulnerabilities, not %d", len(options))
 	}
 	var option GetVulnerabilitiesOptions
 	if len(options) == 1 {
@@ -138,7 +136,7 @@ func (c Client) GetVulnerabilities(ctx context.Context, options ...GetVulnerabil
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -147,15 +145,15 @@ func (c Client) GetVulnerabilities(ctx context.Context, options ...GetVulnerabil
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetVulnerabilitiesAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetVulnerabilitiesAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -36,7 +35,7 @@ func (r DeleteEnvironmentsByIdNotificationsByNotificationIdResponse) Answered() 
 // error when the server answered none.
 func (r DeleteEnvironmentsByIdNotificationsByNotificationIdResponse) Record() (DeleteEnvironmentsByIdNotificationsByNotificationIdAnswer, error) {
 	if r.Answer == nil {
-		return DeleteEnvironmentsByIdNotificationsByNotificationIdAnswer{}, errors.New("DeleteEnvironmentsByIdNotificationsByNotificationId answered no DeleteEnvironmentsByIdNotificationsByNotificationIdAnswer")
+		return DeleteEnvironmentsByIdNotificationsByNotificationIdAnswer{}, errors.New("no DeleteEnvironmentsByIdNotificationsByNotificationIdAnswer answered by DeleteEnvironmentsByIdNotificationsByNotificationId")
 	}
 
 	return *r.Answer, nil
@@ -51,12 +50,12 @@ func (c Client) DeleteEnvironmentsByIdNotificationsByNotificationId(ctx context.
 		},
 		HTTPMethod: http.MethodDelete,
 		Operation:  "DeleteEnvironmentsByIdNotificationsByNotificationId",
-		Path:       fmt.Sprintf("/api/environments/%s/notifications/%s", url.PathEscape(strconv.Itoa(int(id))), url.PathEscape(strconv.Itoa(int(notificationId)))),
+		Path:       "/api/environments/" + url.PathEscape(strconv.Itoa(int(id))) + "/notifications/" + url.PathEscape(strconv.Itoa(int(notificationId))),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +64,15 @@ func (c Client) DeleteEnvironmentsByIdNotificationsByNotificationId(ctx context.
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteEnvironmentsByIdNotificationsByNotificationIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteEnvironmentsByIdNotificationsByNotificationIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

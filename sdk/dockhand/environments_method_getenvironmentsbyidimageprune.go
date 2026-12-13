@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r GetEnvironmentsByIdImagePruneResponse) Answered() bool { return r.Answer
 // error when the server answered none.
 func (r GetEnvironmentsByIdImagePruneResponse) Record() (GetEnvironmentsByIdImagePruneAnswer, error) {
 	if r.Answer == nil {
-		return GetEnvironmentsByIdImagePruneAnswer{}, errors.New("GetEnvironmentsByIdImagePrune answered no GetEnvironmentsByIdImagePruneAnswer")
+		return GetEnvironmentsByIdImagePruneAnswer{}, errors.New("no GetEnvironmentsByIdImagePruneAnswer answered by GetEnvironmentsByIdImagePrune")
 	}
 
 	return *r.Answer, nil
@@ -49,12 +48,12 @@ func (c Client) GetEnvironmentsByIdImagePrune(ctx context.Context, id Environmen
 		},
 		HTTPMethod: http.MethodGet,
 		Operation:  "GetEnvironmentsByIdImagePrune",
-		Path:       fmt.Sprintf("/api/environments/%s/image-prune", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/environments/" + url.PathEscape(strconv.Itoa(int(id))) + "/image-prune",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -63,15 +62,15 @@ func (c Client) GetEnvironmentsByIdImagePrune(ctx context.Context, id Environmen
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetEnvironmentsByIdImagePruneAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetEnvironmentsByIdImagePruneAnswer = result.Answer
 
-	return
+	return result, nil
 }

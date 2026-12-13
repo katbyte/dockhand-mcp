@@ -34,7 +34,7 @@ func (r GetNetworksByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetNetworksByIdResponse) Record() (GetNetworksByIdAnswer, error) {
 	if r.Answer == nil {
-		return GetNetworksByIdAnswer{}, errors.New("GetNetworksById answered no GetNetworksByIdAnswer")
+		return GetNetworksByIdAnswer{}, errors.New("no GetNetworksByIdAnswer answered by GetNetworksById")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type GetNetworksByIdOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetNetworksByIdOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o GetNetworksByIdOptions) ToQuery() *client.QueryParams {
 // GetNetworksById calls GET /api/networks/{id}. Inspect a Docker network by ID (a malformed ID is rejected with 400 by input validation).
 func (c Client) GetNetworksById(ctx context.Context, id string, options ...GetNetworksByIdOptions) (result GetNetworksByIdResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetNetworksById takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetNetworksById, not %d", len(options))
 	}
 	var option GetNetworksByIdOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) GetNetworksById(ctx context.Context, id string, options ...GetNe
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetNetworksById",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/networks/%s", url.PathEscape(id)),
+		Path:          "/api/networks/" + url.PathEscape(id),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) GetNetworksById(ctx context.Context, id string, options ...GetNe
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetNetworksByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetNetworksByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r DeleteContainersByIdFilesDeleteResponse) Answered() bool { return r.Answ
 // error when the server answered none.
 func (r DeleteContainersByIdFilesDeleteResponse) Record() (DeleteContainersByIdFilesDeleteAnswer, error) {
 	if r.Answer == nil {
-		return DeleteContainersByIdFilesDeleteAnswer{}, errors.New("DeleteContainersByIdFilesDelete answered no DeleteContainersByIdFilesDeleteAnswer")
+		return DeleteContainersByIdFilesDeleteAnswer{}, errors.New("no DeleteContainersByIdFilesDeleteAnswer answered by DeleteContainersByIdFilesDelete")
 	}
 
 	return *r.Answer, nil
@@ -51,8 +50,7 @@ type DeleteContainersByIdFilesDeleteOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o DeleteContainersByIdFilesDeleteOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -77,12 +75,12 @@ func (c Client) DeleteContainersByIdFilesDelete(ctx context.Context, id string, 
 		HTTPMethod:    http.MethodDelete,
 		Operation:     "DeleteContainersByIdFilesDelete",
 		OptionsObject: options,
-		Path:          fmt.Sprintf("/api/containers/%s/files/delete", url.PathEscape(id)),
+		Path:          "/api/containers/" + url.PathEscape(id) + "/files/delete",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -91,15 +89,15 @@ func (c Client) DeleteContainersByIdFilesDelete(ctx context.Context, id string, 
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteContainersByIdFilesDeleteAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteContainersByIdFilesDeleteAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r GetRolesByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetRolesByIdResponse) Record() (GetRolesByIdAnswer, error) {
 	if r.Answer == nil {
-		return GetRolesByIdAnswer{}, errors.New("GetRolesById answered no GetRolesByIdAnswer")
+		return GetRolesByIdAnswer{}, errors.New("no GetRolesByIdAnswer answered by GetRolesById")
 	}
 
 	return *r.Answer, nil
@@ -49,12 +48,12 @@ func (c Client) GetRolesById(ctx context.Context, id RoleID) (result GetRolesByI
 		},
 		HTTPMethod: http.MethodGet,
 		Operation:  "GetRolesById",
-		Path:       fmt.Sprintf("/api/roles/%s", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/roles/" + url.PathEscape(strconv.Itoa(int(id))),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -63,15 +62,15 @@ func (c Client) GetRolesById(ctx context.Context, id RoleID) (result GetRolesByI
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetRolesByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetRolesByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

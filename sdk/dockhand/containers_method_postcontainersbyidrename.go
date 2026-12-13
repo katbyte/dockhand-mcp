@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostContainersByIdRenameResponse) Answered() bool { return r.Answer != n
 // error when the server answered none.
 func (r PostContainersByIdRenameResponse) Record() (PostContainersByIdRenameAnswer, error) {
 	if r.Answer == nil {
-		return PostContainersByIdRenameAnswer{}, errors.New("PostContainersByIdRename answered no PostContainersByIdRenameAnswer")
+		return PostContainersByIdRenameAnswer{}, errors.New("no PostContainersByIdRenameAnswer answered by PostContainersByIdRename")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +47,7 @@ type PostContainersByIdRenameOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostContainersByIdRenameOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -72,16 +70,16 @@ func (c Client) PostContainersByIdRename(ctx context.Context, id string, input P
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostContainersByIdRename",
 		OptionsObject: options,
-		Path:          fmt.Sprintf("/api/containers/%s/rename", url.PathEscape(id)),
+		Path:          "/api/containers/" + url.PathEscape(id) + "/rename",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -90,15 +88,15 @@ func (c Client) PostContainersByIdRename(ctx context.Context, id string, input P
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostContainersByIdRenameAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostContainersByIdRenameAnswer = result.Answer
 
-	return
+	return result, nil
 }

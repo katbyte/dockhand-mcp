@@ -34,7 +34,7 @@ func (r PostStacksByNameStartResponse) Answered() bool { return r.Answer != nil 
 // error when the server answered none.
 func (r PostStacksByNameStartResponse) Record() (PostStacksByNameStartAnswer, error) {
 	if r.Answer == nil {
-		return PostStacksByNameStartAnswer{}, errors.New("PostStacksByNameStart answered no PostStacksByNameStartAnswer")
+		return PostStacksByNameStartAnswer{}, errors.New("no PostStacksByNameStartAnswer answered by PostStacksByNameStart")
 	}
 
 	return *r.Answer, nil
@@ -70,8 +70,7 @@ func (o PostStacksByNameStartOptions) ToQuery() *client.QueryParams {
 // PostStacksByNameStart calls POST /api/stacks/{name}/start. Start a stack (docker compose start/up), asynchronously.
 func (c Client) PostStacksByNameStart(ctx context.Context, name string, options ...PostStacksByNameStartOptions) (result PostStacksByNameStartResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostStacksByNameStart takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostStacksByNameStart, not %d", len(options))
 	}
 	var option PostStacksByNameStartOptions
 	if len(options) == 1 {
@@ -86,12 +85,12 @@ func (c Client) PostStacksByNameStart(ctx context.Context, name string, options 
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostStacksByNameStart",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/stacks/%s/start", url.PathEscape(name)),
+		Path:          "/api/stacks/" + url.PathEscape(name) + "/start",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -100,15 +99,15 @@ func (c Client) PostStacksByNameStart(ctx context.Context, name string, options 
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostStacksByNameStartAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostStacksByNameStartAnswer = result.Answer
 
-	return
+	return result, nil
 }

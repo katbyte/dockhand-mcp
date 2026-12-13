@@ -34,7 +34,7 @@ func (r DeleteAutoUpdateByContainerNameResponse) Answered() bool { return r.Answ
 // error when the server answered none.
 func (r DeleteAutoUpdateByContainerNameResponse) Record() (DeleteAutoUpdateByContainerNameAnswer, error) {
 	if r.Answer == nil {
-		return DeleteAutoUpdateByContainerNameAnswer{}, errors.New("DeleteAutoUpdateByContainerName answered no DeleteAutoUpdateByContainerNameAnswer")
+		return DeleteAutoUpdateByContainerNameAnswer{}, errors.New("no DeleteAutoUpdateByContainerNameAnswer answered by DeleteAutoUpdateByContainerName")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type DeleteAutoUpdateByContainerNameOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o DeleteAutoUpdateByContainerNameOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o DeleteAutoUpdateByContainerNameOptions) ToQuery() *client.QueryParams {
 // DeleteAutoUpdateByContainerName calls DELETE /api/auto-update/{containerName}. Delete a container's auto-update setting and unregister its schedule.
 func (c Client) DeleteAutoUpdateByContainerName(ctx context.Context, containerName string, options ...DeleteAutoUpdateByContainerNameOptions) (result DeleteAutoUpdateByContainerNameResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("DeleteAutoUpdateByContainerName takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for DeleteAutoUpdateByContainerName, not %d", len(options))
 	}
 	var option DeleteAutoUpdateByContainerNameOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) DeleteAutoUpdateByContainerName(ctx context.Context, containerNa
 		HTTPMethod:    http.MethodDelete,
 		Operation:     "DeleteAutoUpdateByContainerName",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/auto-update/%s", url.PathEscape(containerName)),
+		Path:          "/api/auto-update/" + url.PathEscape(containerName),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) DeleteAutoUpdateByContainerName(ctx context.Context, containerNa
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteAutoUpdateByContainerNameAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteAutoUpdateByContainerNameAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -31,7 +31,7 @@ func (r PostAuthLdapResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostAuthLdapResponse) Record() (PostAuthLdapAnswer, error) {
 	if r.Answer == nil {
-		return PostAuthLdapAnswer{}, errors.New("PostAuthLdap answered no PostAuthLdapAnswer")
+		return PostAuthLdapAnswer{}, errors.New("no PostAuthLdapAnswer answered by PostAuthLdap")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostAuthLdap(ctx context.Context, input PostAuthLdapRequest) (re
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostAuthLdap(ctx context.Context, input PostAuthLdapRequest) (re
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostAuthLdapAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostAuthLdapAnswer = result.Answer
 
-	return
+	return result, nil
 }

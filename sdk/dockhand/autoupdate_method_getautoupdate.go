@@ -29,8 +29,7 @@ type GetAutoUpdateOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetAutoUpdateOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -45,8 +44,7 @@ func (o GetAutoUpdateOptions) ToQuery() *client.QueryParams {
 // GetAutoUpdate calls GET /api/auto-update. Get all enabled auto-update settings for an environment, keyed by container name.
 func (c Client) GetAutoUpdate(ctx context.Context, options ...GetAutoUpdateOptions) (result GetAutoUpdateResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetAutoUpdate takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetAutoUpdate, not %d", len(options))
 	}
 	var option GetAutoUpdateOptions
 	if len(options) == 1 {
@@ -65,7 +63,7 @@ func (c Client) GetAutoUpdate(ctx context.Context, options ...GetAutoUpdateOptio
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -74,12 +72,12 @@ func (c Client) GetAutoUpdate(ctx context.Context, options ...GetAutoUpdateOptio
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = resp.Unmarshal(&result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(&result.Answer); err != nil {
+		return result, err
 	}
 
-	return
+	return result, nil
 }

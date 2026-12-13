@@ -32,7 +32,7 @@ func (r GetStacksDefaultPathResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetStacksDefaultPathResponse) Record() (GetStacksDefaultPathAnswer, error) {
 	if r.Answer == nil {
-		return GetStacksDefaultPathAnswer{}, errors.New("GetStacksDefaultPath answered no GetStacksDefaultPathAnswer")
+		return GetStacksDefaultPathAnswer{}, errors.New("no GetStacksDefaultPathAnswer answered by GetStacksDefaultPath")
 	}
 
 	return *r.Answer, nil
@@ -52,8 +52,7 @@ type GetStacksDefaultPathOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetStacksDefaultPathOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -86,7 +85,7 @@ func (c Client) GetStacksDefaultPath(ctx context.Context, options GetStacksDefau
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -95,15 +94,15 @@ func (c Client) GetStacksDefaultPath(ctx context.Context, options GetStacksDefau
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetStacksDefaultPathAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetStacksDefaultPathAnswer = result.Answer
 
-	return
+	return result, nil
 }

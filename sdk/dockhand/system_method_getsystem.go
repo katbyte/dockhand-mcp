@@ -33,7 +33,7 @@ func (r GetSystemResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetSystemResponse) Record() (GetSystemAnswer, error) {
 	if r.Answer == nil {
-		return GetSystemAnswer{}, errors.New("GetSystem answered no GetSystemAnswer")
+		return GetSystemAnswer{}, errors.New("no GetSystemAnswer answered by GetSystem")
 	}
 
 	return *r.Answer, nil
@@ -47,8 +47,7 @@ type GetSystemOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetSystemOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -63,8 +62,7 @@ func (o GetSystemOptions) ToQuery() *client.QueryParams {
 // GetSystem calls GET /api/system. Return aggregated system info — Docker daemon, host, Node.js runtime, database, and object counts for an environment.
 func (c Client) GetSystem(ctx context.Context, options ...GetSystemOptions) (result GetSystemResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetSystem takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetSystem, not %d", len(options))
 	}
 	var option GetSystemOptions
 	if len(options) == 1 {
@@ -84,7 +82,7 @@ func (c Client) GetSystem(ctx context.Context, options ...GetSystemOptions) (res
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -93,15 +91,15 @@ func (c Client) GetSystem(ctx context.Context, options ...GetSystemOptions) (res
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetSystemAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetSystemAnswer = result.Answer
 
-	return
+	return result, nil
 }

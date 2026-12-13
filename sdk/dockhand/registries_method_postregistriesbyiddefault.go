@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostRegistriesByIdDefaultResponse) Answered() bool { return r.Answer != 
 // error when the server answered none.
 func (r PostRegistriesByIdDefaultResponse) Record() (PostRegistriesByIdDefaultAnswer, error) {
 	if r.Answer == nil {
-		return PostRegistriesByIdDefaultAnswer{}, errors.New("PostRegistriesByIdDefault answered no PostRegistriesByIdDefaultAnswer")
+		return PostRegistriesByIdDefaultAnswer{}, errors.New("no PostRegistriesByIdDefaultAnswer answered by PostRegistriesByIdDefault")
 	}
 
 	return *r.Answer, nil
@@ -49,12 +48,12 @@ func (c Client) PostRegistriesByIdDefault(ctx context.Context, id RegistryID) (r
 		},
 		HTTPMethod: http.MethodPost,
 		Operation:  "PostRegistriesByIdDefault",
-		Path:       fmt.Sprintf("/api/registries/%s/default", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/registries/" + url.PathEscape(strconv.Itoa(int(id))) + "/default",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -63,15 +62,15 @@ func (c Client) PostRegistriesByIdDefault(ctx context.Context, id RegistryID) (r
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostRegistriesByIdDefaultAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostRegistriesByIdDefaultAnswer = result.Answer
 
-	return
+	return result, nil
 }

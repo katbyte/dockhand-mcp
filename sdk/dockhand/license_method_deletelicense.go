@@ -31,7 +31,7 @@ func (r DeleteLicenseResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r DeleteLicenseResponse) Record() (DeleteLicenseAnswer, error) {
 	if r.Answer == nil {
-		return DeleteLicenseAnswer{}, errors.New("DeleteLicense answered no DeleteLicenseAnswer")
+		return DeleteLicenseAnswer{}, errors.New("no DeleteLicenseAnswer answered by DeleteLicense")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) DeleteLicense(ctx context.Context) (result DeleteLicenseResponse
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) DeleteLicense(ctx context.Context) (result DeleteLicenseResponse
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteLicenseAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteLicenseAnswer = result.Answer
 
-	return
+	return result, nil
 }

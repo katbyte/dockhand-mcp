@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -31,8 +30,7 @@ type GetContainersByIdOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetContainersByIdOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -53,12 +51,12 @@ func (c Client) GetContainersById(ctx context.Context, id string, options GetCon
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetContainersById",
 		OptionsObject: options,
-		Path:          fmt.Sprintf("/api/containers/%s", url.PathEscape(id)),
+		Path:          "/api/containers/" + url.PathEscape(id),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -67,12 +65,12 @@ func (c Client) GetContainersById(ctx context.Context, id string, options GetCon
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = resp.Unmarshal(&result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(&result.Answer); err != nil {
+		return result, err
 	}
 
-	return
+	return result, nil
 }

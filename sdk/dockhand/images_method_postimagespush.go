@@ -33,7 +33,7 @@ func (r PostImagesPushResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostImagesPushResponse) Record() (PostImagesPushAnswer, error) {
 	if r.Answer == nil {
-		return PostImagesPushAnswer{}, errors.New("PostImagesPush answered no PostImagesPushAnswer")
+		return PostImagesPushAnswer{}, errors.New("no PostImagesPushAnswer answered by PostImagesPush")
 	}
 
 	return *r.Answer, nil
@@ -69,8 +69,7 @@ func (o PostImagesPushOptions) ToQuery() *client.QueryParams {
 // PostImagesPush calls POST /api/images/push. Tag a local image and push it to a configured registry (streams progress, or runs synchronously for Accept: application/json).
 func (c Client) PostImagesPush(ctx context.Context, input PostImagesPushRequest, options ...PostImagesPushOptions) (result PostImagesPushResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostImagesPush takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostImagesPush, not %d", len(options))
 	}
 	var option PostImagesPushOptions
 	if len(options) == 1 {
@@ -91,11 +90,11 @@ func (c Client) PostImagesPush(ctx context.Context, input PostImagesPushRequest,
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -104,15 +103,15 @@ func (c Client) PostImagesPush(ctx context.Context, input PostImagesPushRequest,
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostImagesPushAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostImagesPushAnswer = result.Answer
 
-	return
+	return result, nil
 }

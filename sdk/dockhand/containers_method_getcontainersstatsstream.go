@@ -25,7 +25,7 @@ type GetContainersStatsStreamResponse struct {
 // answer, so a deferred Close is always safe. The body stays readable after
 // the result goes out of scope, and has no size or time limit of the client's:
 // the caller's context is the one bound on a slow read.
-func (r GetContainersStatsStreamResponse) Reader() (io.ReadCloser, string) {
+func (r GetContainersStatsStreamResponse) Reader() (body io.ReadCloser, contentType string) {
 	if r.HttpResponse == nil || r.HttpResponse.Body == nil {
 		return http.NoBody, ""
 	}
@@ -61,8 +61,7 @@ type GetContainersStatsStreamOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetContainersStatsStreamOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -77,8 +76,7 @@ func (o GetContainersStatsStreamOptions) ToQuery() *client.QueryParams {
 // GetContainersStatsStream calls GET /api/containers/stats/stream. Stream live CPU/memory/network/block-IO stats for all running containers in an environment (one snapshot round, then closes).
 func (c Client) GetContainersStatsStream(ctx context.Context, options ...GetContainersStatsStreamOptions) (result GetContainersStatsStreamResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetContainersStatsStream takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetContainersStatsStream, not %d", len(options))
 	}
 	var option GetContainersStatsStreamOptions
 	if len(options) == 1 {
@@ -99,7 +97,7 @@ func (c Client) GetContainersStatsStream(ctx context.Context, options ...GetCont
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -108,8 +106,8 @@ func (c Client) GetContainersStatsStream(ctx context.Context, options ...GetCont
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	return
+	return result, nil
 }

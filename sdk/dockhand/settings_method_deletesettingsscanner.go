@@ -33,7 +33,7 @@ func (r DeleteSettingsScannerResponse) Answered() bool { return r.Answer != nil 
 // error when the server answered none.
 func (r DeleteSettingsScannerResponse) Record() (DeleteSettingsScannerAnswer, error) {
 	if r.Answer == nil {
-		return DeleteSettingsScannerAnswer{}, errors.New("DeleteSettingsScanner answered no DeleteSettingsScannerAnswer")
+		return DeleteSettingsScannerAnswer{}, errors.New("no DeleteSettingsScannerAnswer answered by DeleteSettingsScanner")
 	}
 
 	return *r.Answer, nil
@@ -53,8 +53,7 @@ type DeleteSettingsScannerOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o DeleteSettingsScannerOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -75,8 +74,7 @@ func (o DeleteSettingsScannerOptions) ToQuery() *client.QueryParams {
 // DeleteSettingsScanner calls DELETE /api/settings/scanner. Remove the scanner images (grype/trivy) and clean up scanner database volumes for an environment.
 func (c Client) DeleteSettingsScanner(ctx context.Context, options ...DeleteSettingsScannerOptions) (result DeleteSettingsScannerResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("DeleteSettingsScanner takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for DeleteSettingsScanner, not %d", len(options))
 	}
 	var option DeleteSettingsScannerOptions
 	if len(options) == 1 {
@@ -96,7 +94,7 @@ func (c Client) DeleteSettingsScanner(ctx context.Context, options ...DeleteSett
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -105,15 +103,15 @@ func (c Client) DeleteSettingsScanner(ctx context.Context, options ...DeleteSett
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteSettingsScannerAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteSettingsScannerAnswer = result.Answer
 
-	return
+	return result, nil
 }

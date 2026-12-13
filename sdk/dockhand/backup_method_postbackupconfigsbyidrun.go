@@ -34,7 +34,7 @@ func (r PostBackupConfigsByIdRunResponse) Answered() bool { return r.Answer != n
 // error when the server answered none.
 func (r PostBackupConfigsByIdRunResponse) Record() (PostBackupConfigsByIdRunAnswer, error) {
 	if r.Answer == nil {
-		return PostBackupConfigsByIdRunAnswer{}, errors.New("PostBackupConfigsByIdRun answered no PostBackupConfigsByIdRunAnswer")
+		return PostBackupConfigsByIdRunAnswer{}, errors.New("no PostBackupConfigsByIdRunAnswer answered by PostBackupConfigsByIdRun")
 	}
 
 	return *r.Answer, nil
@@ -57,15 +57,13 @@ func (o PostBackupConfigsByIdRunOptions) ToHeaders() *client.Headers {
 
 // ToQuery returns the query parameters the options set.
 func (o PostBackupConfigsByIdRunOptions) ToQuery() *client.QueryParams {
-	out := client.QueryParams{}
-	return &out
+	return &client.QueryParams{}
 }
 
 // PostBackupConfigsByIdRun calls POST /api/backup/configs/{id}/run. Trigger a manual backup run for a configuration, streaming progress as a Server-Sent Events job.
 func (c Client) PostBackupConfigsByIdRun(ctx context.Context, id BackupConfigID, options ...PostBackupConfigsByIdRunOptions) (result PostBackupConfigsByIdRunResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostBackupConfigsByIdRun takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostBackupConfigsByIdRun, not %d", len(options))
 	}
 	var option PostBackupConfigsByIdRunOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) PostBackupConfigsByIdRun(ctx context.Context, id BackupConfigID,
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostBackupConfigsByIdRun",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/backup/configs/%s/run", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:          "/api/backup/configs/" + url.PathEscape(strconv.Itoa(int(id))) + "/run",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) PostBackupConfigsByIdRun(ctx context.Context, id BackupConfigID,
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostBackupConfigsByIdRunAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostBackupConfigsByIdRunAnswer = result.Answer
 
-	return
+	return result, nil
 }

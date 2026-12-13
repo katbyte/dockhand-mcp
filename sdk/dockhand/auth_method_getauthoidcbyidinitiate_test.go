@@ -23,7 +23,7 @@ func TestOperationGetAuthOidcByIdInitiate(t *testing.T) {
 	_ = body
 	expectRequest(t, r, http.MethodGet, "/api/auth/oidc/7/initiate")
 	expectQuery(t, r, "redirect", "v-Redirect")
-	if result.HttpResponse == nil || result.HttpResponse.StatusCode != 302 {
+	if result.HttpResponse == nil || result.HttpResponse.StatusCode != http.StatusFound {
 		t.Fatalf("HttpResponse = %+v", result.HttpResponse)
 	}
 

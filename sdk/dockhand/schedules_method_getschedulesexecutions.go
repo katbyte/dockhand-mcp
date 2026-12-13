@@ -33,7 +33,7 @@ func (r GetSchedulesExecutionsResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r GetSchedulesExecutionsResponse) Record() (GetSchedulesExecutionsAnswer, error) {
 	if r.Answer == nil {
-		return GetSchedulesExecutionsAnswer{}, errors.New("GetSchedulesExecutions answered no GetSchedulesExecutionsAnswer")
+		return GetSchedulesExecutionsAnswer{}, errors.New("no GetSchedulesExecutionsAnswer answered by GetSchedulesExecutions")
 	}
 
 	return *r.Answer, nil
@@ -74,8 +74,7 @@ type GetSchedulesExecutionsOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetSchedulesExecutionsOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -117,8 +116,7 @@ func (o GetSchedulesExecutionsOptions) ToQuery() *client.QueryParams {
 // GetSchedulesExecutions calls GET /api/schedules/executions. List schedule execution history, filterable and paginated.
 func (c Client) GetSchedulesExecutions(ctx context.Context, options ...GetSchedulesExecutionsOptions) (result GetSchedulesExecutionsResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetSchedulesExecutions takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetSchedulesExecutions, not %d", len(options))
 	}
 	var option GetSchedulesExecutionsOptions
 	if len(options) == 1 {
@@ -138,7 +136,7 @@ func (c Client) GetSchedulesExecutions(ctx context.Context, options ...GetSchedu
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -147,15 +145,15 @@ func (c Client) GetSchedulesExecutions(ctx context.Context, options ...GetSchedu
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetSchedulesExecutionsAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetSchedulesExecutionsAnswer = result.Answer
 
-	return
+	return result, nil
 }

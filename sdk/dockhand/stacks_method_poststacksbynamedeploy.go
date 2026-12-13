@@ -34,7 +34,7 @@ func (r PostStacksByNameDeployResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r PostStacksByNameDeployResponse) Record() (PostStacksByNameDeployAnswer, error) {
 	if r.Answer == nil {
-		return PostStacksByNameDeployAnswer{}, errors.New("PostStacksByNameDeploy answered no PostStacksByNameDeployAnswer")
+		return PostStacksByNameDeployAnswer{}, errors.New("no PostStacksByNameDeployAnswer answered by PostStacksByNameDeploy")
 	}
 
 	return *r.Answer, nil
@@ -70,8 +70,7 @@ func (o PostStacksByNameDeployOptions) ToQuery() *client.QueryParams {
 // PostStacksByNameDeploy calls POST /api/stacks/{name}/deploy. Deploy (docker compose up) a stack, optionally pulling images, building, and force-recreating; progress and the final result stream over Server-Sent Events.
 func (c Client) PostStacksByNameDeploy(ctx context.Context, name string, input PostStacksByNameDeployRequest, options ...PostStacksByNameDeployOptions) (result PostStacksByNameDeployResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostStacksByNameDeploy takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostStacksByNameDeploy, not %d", len(options))
 	}
 	var option PostStacksByNameDeployOptions
 	if len(options) == 1 {
@@ -87,16 +86,16 @@ func (c Client) PostStacksByNameDeploy(ctx context.Context, name string, input P
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostStacksByNameDeploy",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/stacks/%s/deploy", url.PathEscape(name)),
+		Path:          "/api/stacks/" + url.PathEscape(name) + "/deploy",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -105,15 +104,15 @@ func (c Client) PostStacksByNameDeploy(ctx context.Context, name string, input P
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostStacksByNameDeployAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostStacksByNameDeployAnswer = result.Answer
 
-	return
+	return result, nil
 }

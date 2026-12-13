@@ -31,7 +31,7 @@ func (r PostPreferencesSidebarResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r PostPreferencesSidebarResponse) Record() (PostPreferencesSidebarAnswer, error) {
 	if r.Answer == nil {
-		return PostPreferencesSidebarAnswer{}, errors.New("PostPreferencesSidebar answered no PostPreferencesSidebarAnswer")
+		return PostPreferencesSidebarAnswer{}, errors.New("no PostPreferencesSidebarAnswer answered by PostPreferencesSidebar")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostPreferencesSidebar(ctx context.Context, input PostPreference
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostPreferencesSidebar(ctx context.Context, input PostPreference
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostPreferencesSidebarAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostPreferencesSidebarAnswer = result.Answer
 
-	return
+	return result, nil
 }

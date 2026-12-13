@@ -34,7 +34,7 @@ func (r PostImagesLoadResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostImagesLoadResponse) Record() (PostImagesLoadAnswer, error) {
 	if r.Answer == nil {
-		return PostImagesLoadAnswer{}, errors.New("PostImagesLoad answered no PostImagesLoadAnswer")
+		return PostImagesLoadAnswer{}, errors.New("no PostImagesLoadAnswer answered by PostImagesLoad")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type PostImagesLoadOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostImagesLoadOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -66,8 +65,7 @@ func (o PostImagesLoadOptions) ToQuery() *client.QueryParams {
 // input is sent as contentType, or as application/x-tar when that is empty.
 func (c Client) PostImagesLoad(ctx context.Context, input io.Reader, contentType string, options ...PostImagesLoadOptions) (result PostImagesLoadResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostImagesLoad takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostImagesLoad, not %d", len(options))
 	}
 	var option PostImagesLoadOptions
 	if len(options) == 1 {
@@ -88,11 +86,11 @@ func (c Client) PostImagesLoad(ctx context.Context, input io.Reader, contentType
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.SetBody(input, contentType); err != nil {
-		return
+	if err := req.SetBody(input, contentType); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -101,15 +99,15 @@ func (c Client) PostImagesLoad(ctx context.Context, input io.Reader, contentType
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostImagesLoadAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostImagesLoadAnswer = result.Answer
 
-	return
+	return result, nil
 }

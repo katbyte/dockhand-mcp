@@ -31,7 +31,7 @@ func (r PostEnvironmentsTestResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostEnvironmentsTestResponse) Record() (PostEnvironmentsTestAnswer, error) {
 	if r.Answer == nil {
-		return PostEnvironmentsTestAnswer{}, errors.New("PostEnvironmentsTest answered no PostEnvironmentsTestAnswer")
+		return PostEnvironmentsTestAnswer{}, errors.New("no PostEnvironmentsTestAnswer answered by PostEnvironmentsTest")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostEnvironmentsTest(ctx context.Context, input PostEnvironments
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostEnvironmentsTest(ctx context.Context, input PostEnvironments
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostEnvironmentsTestAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostEnvironmentsTestAnswer = result.Answer
 
-	return
+	return result, nil
 }

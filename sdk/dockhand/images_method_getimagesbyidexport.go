@@ -29,7 +29,7 @@ type GetImagesByIdExportResponse struct {
 // answer, so a deferred Close is always safe. The body stays readable after
 // the result goes out of scope, and has no size or time limit of the client's:
 // the caller's context is the one bound on a slow read.
-func (r GetImagesByIdExportResponse) Reader() (io.ReadCloser, string) {
+func (r GetImagesByIdExportResponse) Reader() (body io.ReadCloser, contentType string) {
 	if r.HttpResponse == nil || r.HttpResponse.Body == nil {
 		return http.NoBody, ""
 	}
@@ -69,14 +69,14 @@ func (r GetImagesByIdExportResponse) WriteTo(w io.Writer) (int64, error) {
 	return client.Copy(w, r.HttpResponse.Body)
 }
 
-// Bytes reads the file whole, up to max bytes, and closes the body: a file
-// over max is a client.TooLargeError rather than cut short without a word.
-func (r GetImagesByIdExportResponse) Bytes(max int64) ([]byte, error) {
+// Bytes reads the file whole, up to limit bytes, and closes the body: a file
+// over the limit is a client.TooLargeError rather than cut short without a word.
+func (r GetImagesByIdExportResponse) Bytes(limit int64) ([]byte, error) {
 	if r.HttpResponse == nil || r.HttpResponse.Body == nil {
 		return nil, errors.New("no answer to read")
 	}
 
-	return client.ReadAtMost(r.HttpResponse.Body, max)
+	return client.ReadAtMost(r.HttpResponse.Body, limit)
 }
 
 // GetImagesByIdExportOptions holds the query and header parameters of GetImagesByIdExport.
@@ -93,8 +93,7 @@ type GetImagesByIdExportOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetImagesByIdExportOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -115,8 +114,7 @@ func (o GetImagesByIdExportOptions) ToQuery() *client.QueryParams {
 // GetImagesByIdExport calls GET /api/images/{id}/export. Export a Docker image as a downloadable tar (or tar.gz) stream.
 func (c Client) GetImagesByIdExport(ctx context.Context, id string, options ...GetImagesByIdExportOptions) (result GetImagesByIdExportResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetImagesByIdExport takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetImagesByIdExport, not %d", len(options))
 	}
 	var option GetImagesByIdExportOptions
 	if len(options) == 1 {
@@ -131,13 +129,13 @@ func (c Client) GetImagesByIdExport(ctx context.Context, id string, options ...G
 		HTTPMethod:     http.MethodGet,
 		Operation:      "GetImagesByIdExport",
 		OptionsObject:  option,
-		Path:           fmt.Sprintf("/api/images/%s/export", url.PathEscape(id)),
+		Path:           "/api/images/" + url.PathEscape(id) + "/export",
 		StreamResponse: true,
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -146,8 +144,8 @@ func (c Client) GetImagesByIdExport(ctx context.Context, id string, options ...G
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	return
+	return result, nil
 }

@@ -38,7 +38,7 @@ func TestOperationGetAuditOutsideApi(t *testing.T) {
 	expectQuery(t, r, "to_date", "v-ToDate")
 	expectQuery(t, r, "limit", "7")
 	expectQuery(t, r, "offset", "7")
-	if result.HttpResponse == nil || result.HttpResponse.StatusCode != 200 {
+	if result.HttpResponse == nil || result.HttpResponse.StatusCode != http.StatusOK {
 		t.Fatalf("HttpResponse = %+v", result.HttpResponse)
 	}
 	if result.Answer == nil || !result.Answered() {
@@ -47,7 +47,7 @@ func TestOperationGetAuditOutsideApi(t *testing.T) {
 	if result.GetAuditOutsideApiAnswer != result.Answer {
 		t.Error("the embedded answer is not the answer")
 	}
-	if record, err := result.Record(); err != nil || !reflect.DeepEqual(record, *result.Answer) {
+	if record, err := result.Record(); err != nil || !reflect.DeepEqual(&record, result.Answer) {
 		t.Errorf("Record = %+v, %v", record, err)
 	}
 

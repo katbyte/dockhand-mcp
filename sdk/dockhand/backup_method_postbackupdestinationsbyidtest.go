@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostBackupDestinationsByIdTestResponse) Answered() bool { return r.Answe
 // error when the server answered none.
 func (r PostBackupDestinationsByIdTestResponse) Record() (PostBackupDestinationsByIdTestAnswer, error) {
 	if r.Answer == nil {
-		return PostBackupDestinationsByIdTestAnswer{}, errors.New("PostBackupDestinationsByIdTest answered no PostBackupDestinationsByIdTestAnswer")
+		return PostBackupDestinationsByIdTestAnswer{}, errors.New("no PostBackupDestinationsByIdTestAnswer answered by PostBackupDestinationsByIdTest")
 	}
 
 	return *r.Answer, nil
@@ -49,12 +48,12 @@ func (c Client) PostBackupDestinationsByIdTest(ctx context.Context, id BackupDes
 		},
 		HTTPMethod: http.MethodPost,
 		Operation:  "PostBackupDestinationsByIdTest",
-		Path:       fmt.Sprintf("/api/backup/destinations/%s/test", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/backup/destinations/" + url.PathEscape(strconv.Itoa(int(id))) + "/test",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -63,15 +62,15 @@ func (c Client) PostBackupDestinationsByIdTest(ctx context.Context, id BackupDes
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostBackupDestinationsByIdTestAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostBackupDestinationsByIdTestAnswer = result.Answer
 
-	return
+	return result, nil
 }

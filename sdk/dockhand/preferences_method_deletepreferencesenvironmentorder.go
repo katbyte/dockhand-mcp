@@ -31,7 +31,7 @@ func (r DeletePreferencesEnvironmentOrderResponse) Answered() bool { return r.An
 // error when the server answered none.
 func (r DeletePreferencesEnvironmentOrderResponse) Record() (DeletePreferencesEnvironmentOrderAnswer, error) {
 	if r.Answer == nil {
-		return DeletePreferencesEnvironmentOrderAnswer{}, errors.New("DeletePreferencesEnvironmentOrder answered no DeletePreferencesEnvironmentOrderAnswer")
+		return DeletePreferencesEnvironmentOrderAnswer{}, errors.New("no DeletePreferencesEnvironmentOrderAnswer answered by DeletePreferencesEnvironmentOrder")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) DeletePreferencesEnvironmentOrder(ctx context.Context) (result D
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) DeletePreferencesEnvironmentOrder(ctx context.Context) (result D
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeletePreferencesEnvironmentOrderAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeletePreferencesEnvironmentOrderAnswer = result.Answer
 
-	return
+	return result, nil
 }

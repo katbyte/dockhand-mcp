@@ -34,7 +34,7 @@ func (r PostStacksByNameValidateResponse) Answered() bool { return r.Answer != n
 // error when the server answered none.
 func (r PostStacksByNameValidateResponse) Record() (PostStacksByNameValidateAnswer, error) {
 	if r.Answer == nil {
-		return PostStacksByNameValidateAnswer{}, errors.New("PostStacksByNameValidate answered no PostStacksByNameValidateAnswer")
+		return PostStacksByNameValidateAnswer{}, errors.New("no PostStacksByNameValidateAnswer answered by PostStacksByNameValidate")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type PostStacksByNameValidateOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostStacksByNameValidateOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o PostStacksByNameValidateOptions) ToQuery() *client.QueryParams {
 // PostStacksByNameValidate calls POST /api/stacks/{name}/validate. Run the Compose Validate preflight linter on a compose file and return findings with severities and line numbers (requires the 'view' permission).
 func (c Client) PostStacksByNameValidate(ctx context.Context, name string, input PostStacksByNameValidateRequest, options ...PostStacksByNameValidateOptions) (result PostStacksByNameValidateResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostStacksByNameValidate takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostStacksByNameValidate, not %d", len(options))
 	}
 	var option PostStacksByNameValidateOptions
 	if len(options) == 1 {
@@ -81,16 +79,16 @@ func (c Client) PostStacksByNameValidate(ctx context.Context, name string, input
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostStacksByNameValidate",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/stacks/%s/validate", url.PathEscape(name)),
+		Path:          "/api/stacks/" + url.PathEscape(name) + "/validate",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -99,15 +97,15 @@ func (c Client) PostStacksByNameValidate(ctx context.Context, name string, input
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostStacksByNameValidateAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostStacksByNameValidateAnswer = result.Answer
 
-	return
+	return result, nil
 }

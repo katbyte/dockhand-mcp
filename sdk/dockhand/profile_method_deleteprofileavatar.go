@@ -31,7 +31,7 @@ func (r DeleteProfileAvatarResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r DeleteProfileAvatarResponse) Record() (DeleteProfileAvatarAnswer, error) {
 	if r.Answer == nil {
-		return DeleteProfileAvatarAnswer{}, errors.New("DeleteProfileAvatar answered no DeleteProfileAvatarAnswer")
+		return DeleteProfileAvatarAnswer{}, errors.New("no DeleteProfileAvatarAnswer answered by DeleteProfileAvatar")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) DeleteProfileAvatar(ctx context.Context) (result DeleteProfileAv
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) DeleteProfileAvatar(ctx context.Context) (result DeleteProfileAv
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteProfileAvatarAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteProfileAvatarAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -31,7 +31,7 @@ func (r GetTagsResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetTagsResponse) Record() (GetTagsAnswer, error) {
 	if r.Answer == nil {
-		return GetTagsAnswer{}, errors.New("GetTags answered no GetTagsAnswer")
+		return GetTagsAnswer{}, errors.New("no GetTagsAnswer answered by GetTags")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) GetTags(ctx context.Context) (result GetTagsResponse, err error)
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) GetTags(ctx context.Context) (result GetTagsResponse, err error)
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetTagsAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetTagsAnswer = result.Answer
 
-	return
+	return result, nil
 }

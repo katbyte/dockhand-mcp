@@ -32,7 +32,7 @@ func (r GetStacksPathHintsResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetStacksPathHintsResponse) Record() (GetStacksPathHintsAnswer, error) {
 	if r.Answer == nil {
-		return GetStacksPathHintsAnswer{}, errors.New("GetStacksPathHints answered no GetStacksPathHintsAnswer")
+		return GetStacksPathHintsAnswer{}, errors.New("no GetStacksPathHintsAnswer answered by GetStacksPathHints")
 	}
 
 	return *r.Answer, nil
@@ -49,8 +49,7 @@ type GetStacksPathHintsOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetStacksPathHintsOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -80,7 +79,7 @@ func (c Client) GetStacksPathHints(ctx context.Context, options GetStacksPathHin
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -89,15 +88,15 @@ func (c Client) GetStacksPathHints(ctx context.Context, options GetStacksPathHin
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetStacksPathHintsAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetStacksPathHintsAnswer = result.Answer
 
-	return
+	return result, nil
 }

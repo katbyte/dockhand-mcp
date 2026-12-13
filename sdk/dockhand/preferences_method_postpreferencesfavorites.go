@@ -31,7 +31,7 @@ func (r PostPreferencesFavoritesResponse) Answered() bool { return r.Answer != n
 // error when the server answered none.
 func (r PostPreferencesFavoritesResponse) Record() (PostPreferencesFavoritesAnswer, error) {
 	if r.Answer == nil {
-		return PostPreferencesFavoritesAnswer{}, errors.New("PostPreferencesFavorites answered no PostPreferencesFavoritesAnswer")
+		return PostPreferencesFavoritesAnswer{}, errors.New("no PostPreferencesFavoritesAnswer answered by PostPreferencesFavorites")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostPreferencesFavorites(ctx context.Context, input PostPreferen
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostPreferencesFavorites(ctx context.Context, input PostPreferen
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostPreferencesFavoritesAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostPreferencesFavoritesAnswer = result.Answer
 
-	return
+	return result, nil
 }

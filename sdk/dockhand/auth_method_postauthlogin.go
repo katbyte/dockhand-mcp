@@ -31,7 +31,7 @@ func (r PostAuthLoginResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostAuthLoginResponse) Record() (PostAuthLoginAnswer, error) {
 	if r.Answer == nil {
-		return PostAuthLoginAnswer{}, errors.New("PostAuthLogin answered no PostAuthLoginAnswer")
+		return PostAuthLoginAnswer{}, errors.New("no PostAuthLoginAnswer answered by PostAuthLogin")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostAuthLogin(ctx context.Context, input PostAuthLoginRequest) (
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostAuthLogin(ctx context.Context, input PostAuthLoginRequest) (
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostAuthLoginAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostAuthLoginAnswer = result.Answer
 
-	return
+	return result, nil
 }

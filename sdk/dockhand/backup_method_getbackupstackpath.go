@@ -32,7 +32,7 @@ func (r GetBackupStackPathResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetBackupStackPathResponse) Record() (GetBackupStackPathAnswer, error) {
 	if r.Answer == nil {
-		return GetBackupStackPathAnswer{}, errors.New("GetBackupStackPath answered no GetBackupStackPathAnswer")
+		return GetBackupStackPathAnswer{}, errors.New("no GetBackupStackPathAnswer answered by GetBackupStackPath")
 	}
 
 	return *r.Answer, nil
@@ -49,8 +49,7 @@ type GetBackupStackPathOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetBackupStackPathOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -80,7 +79,7 @@ func (c Client) GetBackupStackPath(ctx context.Context, options GetBackupStackPa
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -89,15 +88,15 @@ func (c Client) GetBackupStackPath(ctx context.Context, options GetBackupStackPa
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetBackupStackPathAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetBackupStackPathAnswer = result.Answer
 
-	return
+	return result, nil
 }

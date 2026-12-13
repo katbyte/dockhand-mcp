@@ -34,7 +34,7 @@ func (r DeleteStacksByNameResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r DeleteStacksByNameResponse) Record() (DeleteStacksByNameAnswer, error) {
 	if r.Answer == nil {
-		return DeleteStacksByNameAnswer{}, errors.New("DeleteStacksByName answered no DeleteStacksByNameAnswer")
+		return DeleteStacksByNameAnswer{}, errors.New("no DeleteStacksByNameAnswer answered by DeleteStacksByName")
 	}
 
 	return *r.Answer, nil
@@ -57,8 +57,7 @@ type DeleteStacksByNameOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o DeleteStacksByNameOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -82,8 +81,7 @@ func (o DeleteStacksByNameOptions) ToQuery() *client.QueryParams {
 // DeleteStacksByName calls DELETE /api/stacks/{name}. Remove a stack completely (compose down + delete files + database cleanup).
 func (c Client) DeleteStacksByName(ctx context.Context, name string, options ...DeleteStacksByNameOptions) (result DeleteStacksByNameResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("DeleteStacksByName takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for DeleteStacksByName, not %d", len(options))
 	}
 	var option DeleteStacksByNameOptions
 	if len(options) == 1 {
@@ -98,12 +96,12 @@ func (c Client) DeleteStacksByName(ctx context.Context, name string, options ...
 		HTTPMethod:    http.MethodDelete,
 		Operation:     "DeleteStacksByName",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/stacks/%s", url.PathEscape(name)),
+		Path:          "/api/stacks/" + url.PathEscape(name),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -112,15 +110,15 @@ func (c Client) DeleteStacksByName(ctx context.Context, name string, options ...
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteStacksByNameAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteStacksByNameAnswer = result.Answer
 
-	return
+	return result, nil
 }

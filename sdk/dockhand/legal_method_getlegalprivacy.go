@@ -32,7 +32,7 @@ func (r GetLegalPrivacyResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetLegalPrivacyResponse) Record() (GetLegalPrivacyAnswer, error) {
 	if r.Answer == nil {
-		return GetLegalPrivacyAnswer{}, errors.New("GetLegalPrivacy answered no GetLegalPrivacyAnswer")
+		return GetLegalPrivacyAnswer{}, errors.New("no GetLegalPrivacyAnswer answered by GetLegalPrivacy")
 	}
 
 	return *r.Answer, nil
@@ -46,8 +46,7 @@ type GetLegalPrivacyOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetLegalPrivacyOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -62,8 +61,7 @@ func (o GetLegalPrivacyOptions) ToQuery() *client.QueryParams {
 // GetLegalPrivacy calls GET /api/legal/privacy. Return the bundled PRIVACY.txt — as JSON by default, or as raw text/plain when format=text.
 func (c Client) GetLegalPrivacy(ctx context.Context, options ...GetLegalPrivacyOptions) (result GetLegalPrivacyResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetLegalPrivacy takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetLegalPrivacy, not %d", len(options))
 	}
 	var option GetLegalPrivacyOptions
 	if len(options) == 1 {
@@ -83,7 +81,7 @@ func (c Client) GetLegalPrivacy(ctx context.Context, options ...GetLegalPrivacyO
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -92,15 +90,15 @@ func (c Client) GetLegalPrivacy(ctx context.Context, options ...GetLegalPrivacyO
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetLegalPrivacyAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetLegalPrivacyAnswer = result.Answer
 
-	return
+	return result, nil
 }

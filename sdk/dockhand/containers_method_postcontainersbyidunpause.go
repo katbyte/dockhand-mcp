@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostContainersByIdUnpauseResponse) Answered() bool { return r.Answer != 
 // error when the server answered none.
 func (r PostContainersByIdUnpauseResponse) Record() (PostContainersByIdUnpauseAnswer, error) {
 	if r.Answer == nil {
-		return PostContainersByIdUnpauseAnswer{}, errors.New("PostContainersByIdUnpause answered no PostContainersByIdUnpauseAnswer")
+		return PostContainersByIdUnpauseAnswer{}, errors.New("no PostContainersByIdUnpauseAnswer answered by PostContainersByIdUnpause")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +47,7 @@ type PostContainersByIdUnpauseOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostContainersByIdUnpauseOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -71,12 +69,12 @@ func (c Client) PostContainersByIdUnpause(ctx context.Context, id string, option
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostContainersByIdUnpause",
 		OptionsObject: options,
-		Path:          fmt.Sprintf("/api/containers/%s/unpause", url.PathEscape(id)),
+		Path:          "/api/containers/" + url.PathEscape(id) + "/unpause",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -85,15 +83,15 @@ func (c Client) PostContainersByIdUnpause(ctx context.Context, id string, option
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostContainersByIdUnpauseAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostContainersByIdUnpauseAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -31,7 +31,7 @@ func (r GetAuthSessionResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetAuthSessionResponse) Record() (GetAuthSessionAnswer, error) {
 	if r.Answer == nil {
-		return GetAuthSessionAnswer{}, errors.New("GetAuthSession answered no GetAuthSessionAnswer")
+		return GetAuthSessionAnswer{}, errors.New("no GetAuthSessionAnswer answered by GetAuthSession")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) GetAuthSession(ctx context.Context) (result GetAuthSessionRespon
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) GetAuthSession(ctx context.Context) (result GetAuthSessionRespon
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetAuthSessionAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetAuthSessionAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -34,7 +34,7 @@ func (r GetContainerTagsByNameResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r GetContainerTagsByNameResponse) Record() (GetContainerTagsByNameAnswer, error) {
 	if r.Answer == nil {
-		return GetContainerTagsByNameAnswer{}, errors.New("GetContainerTagsByName answered no GetContainerTagsByNameAnswer")
+		return GetContainerTagsByNameAnswer{}, errors.New("no GetContainerTagsByNameAnswer answered by GetContainerTagsByName")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type GetContainerTagsByNameOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetContainerTagsByNameOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o GetContainerTagsByNameOptions) ToQuery() *client.QueryParams {
 // GetContainerTagsByName calls GET /api/container-tags/{name}. Get the tag ids assigned to one container (by name).
 func (c Client) GetContainerTagsByName(ctx context.Context, name string, options ...GetContainerTagsByNameOptions) (result GetContainerTagsByNameResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetContainerTagsByName takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetContainerTagsByName, not %d", len(options))
 	}
 	var option GetContainerTagsByNameOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) GetContainerTagsByName(ctx context.Context, name string, options
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetContainerTagsByName",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/container-tags/%s", url.PathEscape(name)),
+		Path:          "/api/container-tags/" + url.PathEscape(name),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) GetContainerTagsByName(ctx context.Context, name string, options
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetContainerTagsByNameAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetContainerTagsByNameAnswer = result.Answer
 
-	return
+	return result, nil
 }

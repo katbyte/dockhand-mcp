@@ -31,7 +31,7 @@ func (r GetSecretProvidersDefaultResponse) Answered() bool { return r.Answer != 
 // error when the server answered none.
 func (r GetSecretProvidersDefaultResponse) Record() (GetSecretProvidersDefaultAnswer, error) {
 	if r.Answer == nil {
-		return GetSecretProvidersDefaultAnswer{}, errors.New("GetSecretProvidersDefault answered no GetSecretProvidersDefaultAnswer")
+		return GetSecretProvidersDefaultAnswer{}, errors.New("no GetSecretProvidersDefaultAnswer answered by GetSecretProvidersDefault")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) GetSecretProvidersDefault(ctx context.Context) (result GetSecret
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) GetSecretProvidersDefault(ctx context.Context) (result GetSecret
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetSecretProvidersDefaultAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetSecretProvidersDefaultAnswer = result.Answer
 
-	return
+	return result, nil
 }

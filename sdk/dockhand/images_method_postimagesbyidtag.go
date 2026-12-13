@@ -34,7 +34,7 @@ func (r PostImagesByIdTagResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostImagesByIdTagResponse) Record() (PostImagesByIdTagAnswer, error) {
 	if r.Answer == nil {
-		return PostImagesByIdTagAnswer{}, errors.New("PostImagesByIdTag answered no PostImagesByIdTagAnswer")
+		return PostImagesByIdTagAnswer{}, errors.New("no PostImagesByIdTagAnswer answered by PostImagesByIdTag")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type PostImagesByIdTagOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostImagesByIdTagOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o PostImagesByIdTagOptions) ToQuery() *client.QueryParams {
 // PostImagesByIdTag calls POST /api/images/{id}/tag. Tag a Docker image into a repository (defaults the tag to "latest").
 func (c Client) PostImagesByIdTag(ctx context.Context, id string, input PostImagesByIdTagRequest, options ...PostImagesByIdTagOptions) (result PostImagesByIdTagResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostImagesByIdTag takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostImagesByIdTag, not %d", len(options))
 	}
 	var option PostImagesByIdTagOptions
 	if len(options) == 1 {
@@ -81,16 +79,16 @@ func (c Client) PostImagesByIdTag(ctx context.Context, id string, input PostImag
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostImagesByIdTag",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/images/%s/tag", url.PathEscape(id)),
+		Path:          "/api/images/" + url.PathEscape(id) + "/tag",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -99,15 +97,15 @@ func (c Client) PostImagesByIdTag(ctx context.Context, id string, input PostImag
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostImagesByIdTagAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostImagesByIdTagAnswer = result.Answer
 
-	return
+	return result, nil
 }

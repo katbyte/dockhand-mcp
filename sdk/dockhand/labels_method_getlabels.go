@@ -31,7 +31,7 @@ func (r GetLabelsResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetLabelsResponse) Record() (GetLabelsAnswer, error) {
 	if r.Answer == nil {
-		return GetLabelsAnswer{}, errors.New("GetLabels answered no GetLabelsAnswer")
+		return GetLabelsAnswer{}, errors.New("no GetLabelsAnswer answered by GetLabels")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) GetLabels(ctx context.Context) (result GetLabelsResponse, err er
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) GetLabels(ctx context.Context) (result GetLabelsResponse, err er
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetLabelsAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetLabelsAnswer = result.Answer
 
-	return
+	return result, nil
 }

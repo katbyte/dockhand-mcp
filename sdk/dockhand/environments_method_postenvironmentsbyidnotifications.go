@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostEnvironmentsByIdNotificationsResponse) Answered() bool { return r.An
 // error when the server answered none.
 func (r PostEnvironmentsByIdNotificationsResponse) Record() (PostEnvironmentsByIdNotificationsAnswer, error) {
 	if r.Answer == nil {
-		return PostEnvironmentsByIdNotificationsAnswer{}, errors.New("PostEnvironmentsByIdNotifications answered no PostEnvironmentsByIdNotificationsAnswer")
+		return PostEnvironmentsByIdNotificationsAnswer{}, errors.New("no PostEnvironmentsByIdNotificationsAnswer answered by PostEnvironmentsByIdNotifications")
 	}
 
 	return *r.Answer, nil
@@ -50,16 +49,16 @@ func (c Client) PostEnvironmentsByIdNotifications(ctx context.Context, id Enviro
 		},
 		HTTPMethod: http.MethodPost,
 		Operation:  "PostEnvironmentsByIdNotifications",
-		Path:       fmt.Sprintf("/api/environments/%s/notifications", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/environments/" + url.PathEscape(strconv.Itoa(int(id))) + "/notifications",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -68,15 +67,15 @@ func (c Client) PostEnvironmentsByIdNotifications(ctx context.Context, id Enviro
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostEnvironmentsByIdNotificationsAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostEnvironmentsByIdNotificationsAnswer = result.Answer
 
-	return
+	return result, nil
 }

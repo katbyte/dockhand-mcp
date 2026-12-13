@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PutTagsByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PutTagsByIdResponse) Record() (PutTagsByIdAnswer, error) {
 	if r.Answer == nil {
-		return PutTagsByIdAnswer{}, errors.New("PutTagsById answered no PutTagsByIdAnswer")
+		return PutTagsByIdAnswer{}, errors.New("no PutTagsByIdAnswer answered by PutTagsById")
 	}
 
 	return *r.Answer, nil
@@ -50,16 +49,16 @@ func (c Client) PutTagsById(ctx context.Context, id TagID, input PutTagsByIdRequ
 		},
 		HTTPMethod: http.MethodPut,
 		Operation:  "PutTagsById",
-		Path:       fmt.Sprintf("/api/tags/%s", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/tags/" + url.PathEscape(strconv.Itoa(int(id))),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -68,15 +67,15 @@ func (c Client) PutTagsById(ctx context.Context, id TagID, input PutTagsByIdRequ
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PutTagsByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PutTagsByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

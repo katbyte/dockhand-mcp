@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r DeleteNotificationsByIdResponse) Answered() bool { return r.Answer != ni
 // error when the server answered none.
 func (r DeleteNotificationsByIdResponse) Record() (DeleteNotificationsByIdAnswer, error) {
 	if r.Answer == nil {
-		return DeleteNotificationsByIdAnswer{}, errors.New("DeleteNotificationsById answered no DeleteNotificationsByIdAnswer")
+		return DeleteNotificationsByIdAnswer{}, errors.New("no DeleteNotificationsByIdAnswer answered by DeleteNotificationsById")
 	}
 
 	return *r.Answer, nil
@@ -49,12 +48,12 @@ func (c Client) DeleteNotificationsById(ctx context.Context, id NotificationID) 
 		},
 		HTTPMethod: http.MethodDelete,
 		Operation:  "DeleteNotificationsById",
-		Path:       fmt.Sprintf("/api/notifications/%s", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/notifications/" + url.PathEscape(strconv.Itoa(int(id))),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -63,15 +62,15 @@ func (c Client) DeleteNotificationsById(ctx context.Context, id NotificationID) 
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteNotificationsByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteNotificationsByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

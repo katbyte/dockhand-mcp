@@ -29,8 +29,7 @@ type GetStacksOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetStacksOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -45,8 +44,7 @@ func (o GetStacksOptions) ToQuery() *client.QueryParams {
 // GetStacks calls GET /api/stacks. List compose stacks for one environment (internal, external, and git).
 func (c Client) GetStacks(ctx context.Context, options ...GetStacksOptions) (result GetStacksResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetStacks takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetStacks, not %d", len(options))
 	}
 	var option GetStacksOptions
 	if len(options) == 1 {
@@ -65,7 +63,7 @@ func (c Client) GetStacks(ctx context.Context, options ...GetStacksOptions) (res
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -74,12 +72,12 @@ func (c Client) GetStacks(ctx context.Context, options ...GetStacksOptions) (res
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = resp.Unmarshal(&result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(&result.Answer); err != nil {
+		return result, err
 	}
 
-	return
+	return result, nil
 }

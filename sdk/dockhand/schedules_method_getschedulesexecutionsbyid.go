@@ -5,8 +5,8 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
+	"strconv"
 
 	"github.com/katbyte/pandorest/client"
 )
@@ -32,7 +32,7 @@ func (r GetSchedulesExecutionsByIdResponse) Answered() bool { return r.Answer !=
 // error when the server answered none.
 func (r GetSchedulesExecutionsByIdResponse) Record() (GetSchedulesExecutionsByIdAnswer, error) {
 	if r.Answer == nil {
-		return GetSchedulesExecutionsByIdAnswer{}, errors.New("GetSchedulesExecutionsById answered no GetSchedulesExecutionsByIdAnswer")
+		return GetSchedulesExecutionsByIdAnswer{}, errors.New("no GetSchedulesExecutionsByIdAnswer answered by GetSchedulesExecutionsById")
 	}
 
 	return *r.Answer, nil
@@ -47,12 +47,12 @@ func (c Client) GetSchedulesExecutionsById(ctx context.Context, id int) (result 
 		},
 		HTTPMethod: http.MethodGet,
 		Operation:  "GetSchedulesExecutionsById",
-		Path:       fmt.Sprintf("/api/schedules/executions/%d", id),
+		Path:       "/api/schedules/executions/" + strconv.Itoa(id),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -61,15 +61,15 @@ func (c Client) GetSchedulesExecutionsById(ctx context.Context, id int) (result 
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetSchedulesExecutionsByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetSchedulesExecutionsByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

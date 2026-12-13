@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PutGitCredentialsByIdResponse) Answered() bool { return r.Answer != nil 
 // error when the server answered none.
 func (r PutGitCredentialsByIdResponse) Record() (PutGitCredentialsByIdAnswer, error) {
 	if r.Answer == nil {
-		return PutGitCredentialsByIdAnswer{}, errors.New("PutGitCredentialsById answered no PutGitCredentialsByIdAnswer")
+		return PutGitCredentialsByIdAnswer{}, errors.New("no PutGitCredentialsByIdAnswer answered by PutGitCredentialsById")
 	}
 
 	return *r.Answer, nil
@@ -50,16 +49,16 @@ func (c Client) PutGitCredentialsById(ctx context.Context, id GitCredentialID, i
 		},
 		HTTPMethod: http.MethodPut,
 		Operation:  "PutGitCredentialsById",
-		Path:       fmt.Sprintf("/api/git/credentials/%s", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/git/credentials/" + url.PathEscape(strconv.Itoa(int(id))),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -68,15 +67,15 @@ func (c Client) PutGitCredentialsById(ctx context.Context, id GitCredentialID, i
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PutGitCredentialsByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PutGitCredentialsByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

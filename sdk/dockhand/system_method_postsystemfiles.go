@@ -31,7 +31,7 @@ func (r PostSystemFilesResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostSystemFilesResponse) Record() (PostSystemFilesAnswer, error) {
 	if r.Answer == nil {
-		return PostSystemFilesAnswer{}, errors.New("PostSystemFiles answered no PostSystemFilesAnswer")
+		return PostSystemFilesAnswer{}, errors.New("no PostSystemFilesAnswer answered by PostSystemFiles")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostSystemFiles(ctx context.Context, input PostSystemFilesReques
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostSystemFiles(ctx context.Context, input PostSystemFilesReques
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostSystemFilesAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostSystemFilesAnswer = result.Answer
 
-	return
+	return result, nil
 }

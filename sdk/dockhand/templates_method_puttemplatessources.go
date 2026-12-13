@@ -31,7 +31,7 @@ func (r PutTemplatesSourcesResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PutTemplatesSourcesResponse) Record() (PutTemplatesSourcesAnswer, error) {
 	if r.Answer == nil {
-		return PutTemplatesSourcesAnswer{}, errors.New("PutTemplatesSources answered no PutTemplatesSourcesAnswer")
+		return PutTemplatesSourcesAnswer{}, errors.New("no PutTemplatesSourcesAnswer answered by PutTemplatesSources")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PutTemplatesSources(ctx context.Context, input PutTemplatesSourc
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PutTemplatesSources(ctx context.Context, input PutTemplatesSourc
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PutTemplatesSourcesAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PutTemplatesSourcesAnswer = result.Answer
 
-	return
+	return result, nil
 }

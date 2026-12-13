@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostGitStacksByIdEnvFilesResponse) Answered() bool { return r.Answer != 
 // error when the server answered none.
 func (r PostGitStacksByIdEnvFilesResponse) Record() (PostGitStacksByIdEnvFilesAnswer, error) {
 	if r.Answer == nil {
-		return PostGitStacksByIdEnvFilesAnswer{}, errors.New("PostGitStacksByIdEnvFiles answered no PostGitStacksByIdEnvFilesAnswer")
+		return PostGitStacksByIdEnvFilesAnswer{}, errors.New("no PostGitStacksByIdEnvFilesAnswer answered by PostGitStacksByIdEnvFiles")
 	}
 
 	return *r.Answer, nil
@@ -50,16 +49,16 @@ func (c Client) PostGitStacksByIdEnvFiles(ctx context.Context, id GitStackID, in
 		},
 		HTTPMethod: http.MethodPost,
 		Operation:  "PostGitStacksByIdEnvFiles",
-		Path:       fmt.Sprintf("/api/git/stacks/%s/env-files", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/git/stacks/" + url.PathEscape(strconv.Itoa(int(id))) + "/env-files",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -68,15 +67,15 @@ func (c Client) PostGitStacksByIdEnvFiles(ctx context.Context, id GitStackID, in
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostGitStacksByIdEnvFilesAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostGitStacksByIdEnvFilesAnswer = result.Answer
 
-	return
+	return result, nil
 }

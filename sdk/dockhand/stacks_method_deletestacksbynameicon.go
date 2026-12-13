@@ -34,7 +34,7 @@ func (r DeleteStacksByNameIconResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r DeleteStacksByNameIconResponse) Record() (DeleteStacksByNameIconAnswer, error) {
 	if r.Answer == nil {
-		return DeleteStacksByNameIconAnswer{}, errors.New("DeleteStacksByNameIcon answered no DeleteStacksByNameIconAnswer")
+		return DeleteStacksByNameIconAnswer{}, errors.New("no DeleteStacksByNameIconAnswer answered by DeleteStacksByNameIcon")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type DeleteStacksByNameIconOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o DeleteStacksByNameIconOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o DeleteStacksByNameIconOptions) ToQuery() *client.QueryParams {
 // DeleteStacksByNameIcon calls DELETE /api/stacks/{name}/icon. Remove a stack's custom icon.
 func (c Client) DeleteStacksByNameIcon(ctx context.Context, name string, options ...DeleteStacksByNameIconOptions) (result DeleteStacksByNameIconResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("DeleteStacksByNameIcon takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for DeleteStacksByNameIcon, not %d", len(options))
 	}
 	var option DeleteStacksByNameIconOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) DeleteStacksByNameIcon(ctx context.Context, name string, options
 		HTTPMethod:    http.MethodDelete,
 		Operation:     "DeleteStacksByNameIcon",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/stacks/%s/icon", url.PathEscape(name)),
+		Path:          "/api/stacks/" + url.PathEscape(name) + "/icon",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) DeleteStacksByNameIcon(ctx context.Context, name string, options
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteStacksByNameIconAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteStacksByNameIconAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r GetGitStacksByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetGitStacksByIdResponse) Record() (GetGitStacksByIdAnswer, error) {
 	if r.Answer == nil {
-		return GetGitStacksByIdAnswer{}, errors.New("GetGitStacksById answered no GetGitStacksByIdAnswer")
+		return GetGitStacksByIdAnswer{}, errors.New("no GetGitStacksByIdAnswer answered by GetGitStacksById")
 	}
 
 	return *r.Answer, nil
@@ -49,12 +48,12 @@ func (c Client) GetGitStacksById(ctx context.Context, id GitStackID) (result Get
 		},
 		HTTPMethod: http.MethodGet,
 		Operation:  "GetGitStacksById",
-		Path:       fmt.Sprintf("/api/git/stacks/%s", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/git/stacks/" + url.PathEscape(strconv.Itoa(int(id))),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -63,15 +62,15 @@ func (c Client) GetGitStacksById(ctx context.Context, id GitStackID) (result Get
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetGitStacksByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetGitStacksByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -31,7 +31,7 @@ func (r PostLabelsResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostLabelsResponse) Record() (PostLabelsAnswer, error) {
 	if r.Answer == nil {
-		return PostLabelsAnswer{}, errors.New("PostLabels answered no PostLabelsAnswer")
+		return PostLabelsAnswer{}, errors.New("no PostLabelsAnswer answered by PostLabels")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostLabels(ctx context.Context, input PostLabelsRequest) (result
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostLabels(ctx context.Context, input PostLabelsRequest) (result
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostLabelsAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostLabelsAnswer = result.Answer
 
-	return
+	return result, nil
 }

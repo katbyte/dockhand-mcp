@@ -31,7 +31,7 @@ func (r GetEnvironmentsDetectSocketResponse) Answered() bool { return r.Answer !
 // error when the server answered none.
 func (r GetEnvironmentsDetectSocketResponse) Record() (GetEnvironmentsDetectSocketAnswer, error) {
 	if r.Answer == nil {
-		return GetEnvironmentsDetectSocketAnswer{}, errors.New("GetEnvironmentsDetectSocket answered no GetEnvironmentsDetectSocketAnswer")
+		return GetEnvironmentsDetectSocketAnswer{}, errors.New("no GetEnvironmentsDetectSocketAnswer answered by GetEnvironmentsDetectSocket")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) GetEnvironmentsDetectSocket(ctx context.Context) (result GetEnvi
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) GetEnvironmentsDetectSocket(ctx context.Context) (result GetEnvi
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetEnvironmentsDetectSocketAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetEnvironmentsDetectSocketAnswer = result.Answer
 
-	return
+	return result, nil
 }

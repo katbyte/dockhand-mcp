@@ -5,8 +5,8 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
+	"strconv"
 
 	"github.com/katbyte/pandorest/client"
 )
@@ -32,7 +32,7 @@ func (r PostSchedulesSystemByIdToggleResponse) Answered() bool { return r.Answer
 // error when the server answered none.
 func (r PostSchedulesSystemByIdToggleResponse) Record() (PostSchedulesSystemByIdToggleAnswer, error) {
 	if r.Answer == nil {
-		return PostSchedulesSystemByIdToggleAnswer{}, errors.New("PostSchedulesSystemByIdToggle answered no PostSchedulesSystemByIdToggleAnswer")
+		return PostSchedulesSystemByIdToggleAnswer{}, errors.New("no PostSchedulesSystemByIdToggleAnswer answered by PostSchedulesSystemByIdToggle")
 	}
 
 	return *r.Answer, nil
@@ -47,12 +47,12 @@ func (c Client) PostSchedulesSystemByIdToggle(ctx context.Context, id int) (resu
 		},
 		HTTPMethod: http.MethodPost,
 		Operation:  "PostSchedulesSystemByIdToggle",
-		Path:       fmt.Sprintf("/api/schedules/system/%d/toggle", id),
+		Path:       "/api/schedules/system/" + strconv.Itoa(id) + "/toggle",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -61,15 +61,15 @@ func (c Client) PostSchedulesSystemByIdToggle(ctx context.Context, id int) (resu
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostSchedulesSystemByIdToggleAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostSchedulesSystemByIdToggleAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostContainersByIdExecRunResponse) Answered() bool { return r.Answer != 
 // error when the server answered none.
 func (r PostContainersByIdExecRunResponse) Record() (PostContainersByIdExecRunAnswer, error) {
 	if r.Answer == nil {
-		return PostContainersByIdExecRunAnswer{}, errors.New("PostContainersByIdExecRun answered no PostContainersByIdExecRunAnswer")
+		return PostContainersByIdExecRunAnswer{}, errors.New("no PostContainersByIdExecRunAnswer answered by PostContainersByIdExecRun")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +47,7 @@ type PostContainersByIdExecRunOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostContainersByIdExecRunOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -72,16 +70,16 @@ func (c Client) PostContainersByIdExecRun(ctx context.Context, id string, input 
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostContainersByIdExecRun",
 		OptionsObject: options,
-		Path:          fmt.Sprintf("/api/containers/%s/exec/run", url.PathEscape(id)),
+		Path:          "/api/containers/" + url.PathEscape(id) + "/exec/run",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -90,15 +88,15 @@ func (c Client) PostContainersByIdExecRun(ctx context.Context, id string, input 
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostContainersByIdExecRunAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostContainersByIdExecRunAnswer = result.Answer
 
-	return
+	return result, nil
 }

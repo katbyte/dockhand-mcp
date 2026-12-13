@@ -31,7 +31,7 @@ func (r DeletePreferencesSidebarResponse) Answered() bool { return r.Answer != n
 // error when the server answered none.
 func (r DeletePreferencesSidebarResponse) Record() (DeletePreferencesSidebarAnswer, error) {
 	if r.Answer == nil {
-		return DeletePreferencesSidebarAnswer{}, errors.New("DeletePreferencesSidebar answered no DeletePreferencesSidebarAnswer")
+		return DeletePreferencesSidebarAnswer{}, errors.New("no DeletePreferencesSidebarAnswer answered by DeletePreferencesSidebar")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) DeletePreferencesSidebar(ctx context.Context) (result DeletePref
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) DeletePreferencesSidebar(ctx context.Context) (result DeletePref
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeletePreferencesSidebarAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeletePreferencesSidebarAnswer = result.Answer
 
-	return
+	return result, nil
 }

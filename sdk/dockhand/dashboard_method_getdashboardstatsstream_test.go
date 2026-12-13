@@ -25,7 +25,7 @@ func TestOperationGetDashboardStatsStream(t *testing.T) {
 	if got := r.Header.Get("Accept"); !strings.HasPrefix(got, "text/event-stream") {
 		t.Errorf("Accept = %q, want text/event-stream asked for first", got)
 	}
-	if result.HttpResponse == nil || result.HttpResponse.StatusCode != 200 {
+	if result.HttpResponse == nil || result.HttpResponse.StatusCode != http.StatusOK {
 		t.Fatalf("HttpResponse = %+v", result.HttpResponse)
 	}
 	stream, contentType := result.Reader()

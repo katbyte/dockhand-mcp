@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"strconv"
 
 	"github.com/katbyte/pandorest/client"
 )
@@ -23,8 +24,7 @@ type GetAuthOidcByIdInitiateOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetAuthOidcByIdInitiateOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -39,8 +39,7 @@ func (o GetAuthOidcByIdInitiateOptions) ToQuery() *client.QueryParams {
 // GetAuthOidcByIdInitiate calls GET /api/auth/oidc/{id}/initiate. Start the OIDC login flow for a provider — on success throws a 302 redirect to the IdP authorization URL.
 func (c Client) GetAuthOidcByIdInitiate(ctx context.Context, id int, options ...GetAuthOidcByIdInitiateOptions) (result GetAuthOidcByIdInitiateResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetAuthOidcByIdInitiate takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetAuthOidcByIdInitiate, not %d", len(options))
 	}
 	var option GetAuthOidcByIdInitiateOptions
 	if len(options) == 1 {
@@ -54,12 +53,12 @@ func (c Client) GetAuthOidcByIdInitiate(ctx context.Context, id int, options ...
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetAuthOidcByIdInitiate",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/auth/oidc/%d/initiate", id),
+		Path:          "/api/auth/oidc/" + strconv.Itoa(id) + "/initiate",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -68,8 +67,8 @@ func (c Client) GetAuthOidcByIdInitiate(ctx context.Context, id int, options ...
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	return
+	return result, nil
 }

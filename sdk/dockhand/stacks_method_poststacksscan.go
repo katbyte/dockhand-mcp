@@ -31,7 +31,7 @@ func (r PostStacksScanResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostStacksScanResponse) Record() (PostStacksScanAnswer, error) {
 	if r.Answer == nil {
-		return PostStacksScanAnswer{}, errors.New("PostStacksScan answered no PostStacksScanAnswer")
+		return PostStacksScanAnswer{}, errors.New("no PostStacksScanAnswer answered by PostStacksScan")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostStacksScan(ctx context.Context, input PostStacksScanRequest)
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostStacksScan(ctx context.Context, input PostStacksScanRequest)
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostStacksScanAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostStacksScanAnswer = result.Answer
 
-	return
+	return result, nil
 }

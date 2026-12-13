@@ -29,8 +29,7 @@ type GetVolumesOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetVolumesOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -45,8 +44,7 @@ func (o GetVolumesOptions) ToQuery() *client.QueryParams {
 // GetVolumes calls GET /api/volumes. List Docker volumes for an environment; returns an empty array when no environment is specified.
 func (c Client) GetVolumes(ctx context.Context, options ...GetVolumesOptions) (result GetVolumesResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetVolumes takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetVolumes, not %d", len(options))
 	}
 	var option GetVolumesOptions
 	if len(options) == 1 {
@@ -65,7 +63,7 @@ func (c Client) GetVolumes(ctx context.Context, options ...GetVolumesOptions) (r
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -74,12 +72,12 @@ func (c Client) GetVolumes(ctx context.Context, options ...GetVolumesOptions) (r
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = resp.Unmarshal(&result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(&result.Answer); err != nil {
+		return result, err
 	}
 
-	return
+	return result, nil
 }

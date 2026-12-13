@@ -32,7 +32,7 @@ func (r PutSettingsNavigationResponse) Answered() bool { return r.Answer != nil 
 // error when the server answered none.
 func (r PutSettingsNavigationResponse) Record() (PutSettingsNavigationAnswer, error) {
 	if r.Answer == nil {
-		return PutSettingsNavigationAnswer{}, errors.New("PutSettingsNavigation answered no PutSettingsNavigationAnswer")
+		return PutSettingsNavigationAnswer{}, errors.New("no PutSettingsNavigationAnswer answered by PutSettingsNavigation")
 	}
 
 	return *r.Answer, nil
@@ -46,8 +46,7 @@ type PutSettingsNavigationOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PutSettingsNavigationOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -62,8 +61,7 @@ func (o PutSettingsNavigationOptions) ToQuery() *client.QueryParams {
 // PutSettingsNavigation calls PUT /api/settings/navigation. Update navigation preferences (landing page, env-click target) at global or per-user scope.
 func (c Client) PutSettingsNavigation(ctx context.Context, input PutSettingsNavigationRequest, options ...PutSettingsNavigationOptions) (result PutSettingsNavigationResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PutSettingsNavigation takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PutSettingsNavigation, not %d", len(options))
 	}
 	var option PutSettingsNavigationOptions
 	if len(options) == 1 {
@@ -84,11 +82,11 @@ func (c Client) PutSettingsNavigation(ctx context.Context, input PutSettingsNavi
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -97,15 +95,15 @@ func (c Client) PutSettingsNavigation(ctx context.Context, input PutSettingsNavi
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PutSettingsNavigationAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PutSettingsNavigationAnswer = result.Answer
 
-	return
+	return result, nil
 }

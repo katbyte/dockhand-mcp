@@ -31,7 +31,7 @@ func (r GetSettingsNavigationResponse) Answered() bool { return r.Answer != nil 
 // error when the server answered none.
 func (r GetSettingsNavigationResponse) Record() (GetSettingsNavigationAnswer, error) {
 	if r.Answer == nil {
-		return GetSettingsNavigationAnswer{}, errors.New("GetSettingsNavigation answered no GetSettingsNavigationAnswer")
+		return GetSettingsNavigationAnswer{}, errors.New("no GetSettingsNavigationAnswer answered by GetSettingsNavigation")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) GetSettingsNavigation(ctx context.Context) (result GetSettingsNa
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) GetSettingsNavigation(ctx context.Context) (result GetSettingsNa
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetSettingsNavigationAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetSettingsNavigationAnswer = result.Answer
 
-	return
+	return result, nil
 }

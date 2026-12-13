@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -35,7 +34,7 @@ func (r PostContainersByIdFilesUploadResponse) Answered() bool { return r.Answer
 // error when the server answered none.
 func (r PostContainersByIdFilesUploadResponse) Record() (PostContainersByIdFilesUploadAnswer, error) {
 	if r.Answer == nil {
-		return PostContainersByIdFilesUploadAnswer{}, errors.New("PostContainersByIdFilesUpload answered no PostContainersByIdFilesUploadAnswer")
+		return PostContainersByIdFilesUploadAnswer{}, errors.New("no PostContainersByIdFilesUploadAnswer answered by PostContainersByIdFilesUpload")
 	}
 
 	return *r.Answer, nil
@@ -52,8 +51,7 @@ type PostContainersByIdFilesUploadOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostContainersByIdFilesUploadOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -81,16 +79,16 @@ func (c Client) PostContainersByIdFilesUpload(ctx context.Context, id string, in
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostContainersByIdFilesUpload",
 		OptionsObject: options,
-		Path:          fmt.Sprintf("/api/containers/%s/files/upload", url.PathEscape(id)),
+		Path:          "/api/containers/" + url.PathEscape(id) + "/files/upload",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.SetBody(input, contentType); err != nil {
-		return
+	if err := req.SetBody(input, contentType); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -99,15 +97,15 @@ func (c Client) PostContainersByIdFilesUpload(ctx context.Context, id string, in
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostContainersByIdFilesUploadAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostContainersByIdFilesUploadAnswer = result.Answer
 
-	return
+	return result, nil
 }

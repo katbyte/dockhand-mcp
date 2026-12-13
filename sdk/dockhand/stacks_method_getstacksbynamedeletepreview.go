@@ -34,7 +34,7 @@ func (r GetStacksByNameDeletePreviewResponse) Answered() bool { return r.Answer 
 // error when the server answered none.
 func (r GetStacksByNameDeletePreviewResponse) Record() (GetStacksByNameDeletePreviewAnswer, error) {
 	if r.Answer == nil {
-		return GetStacksByNameDeletePreviewAnswer{}, errors.New("GetStacksByNameDeletePreview answered no GetStacksByNameDeletePreviewAnswer")
+		return GetStacksByNameDeletePreviewAnswer{}, errors.New("no GetStacksByNameDeletePreviewAnswer answered by GetStacksByNameDeletePreview")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type GetStacksByNameDeletePreviewOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetStacksByNameDeletePreviewOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o GetStacksByNameDeletePreviewOptions) ToQuery() *client.QueryParams {
 // GetStacksByNameDeletePreview calls GET /api/stacks/{name}/delete-preview. Preview the on-disk directories and named volumes a delete-with-files would remove for a stack.
 func (c Client) GetStacksByNameDeletePreview(ctx context.Context, name string, options ...GetStacksByNameDeletePreviewOptions) (result GetStacksByNameDeletePreviewResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetStacksByNameDeletePreview takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetStacksByNameDeletePreview, not %d", len(options))
 	}
 	var option GetStacksByNameDeletePreviewOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) GetStacksByNameDeletePreview(ctx context.Context, name string, o
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetStacksByNameDeletePreview",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/stacks/%s/delete-preview", url.PathEscape(name)),
+		Path:          "/api/stacks/" + url.PathEscape(name) + "/delete-preview",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) GetStacksByNameDeletePreview(ctx context.Context, name string, o
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetStacksByNameDeletePreviewAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetStacksByNameDeletePreviewAnswer = result.Answer
 
-	return
+	return result, nil
 }

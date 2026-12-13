@@ -31,7 +31,7 @@ func (r PostRegistriesResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostRegistriesResponse) Record() (PostRegistriesAnswer, error) {
 	if r.Answer == nil {
-		return PostRegistriesAnswer{}, errors.New("PostRegistries answered no PostRegistriesAnswer")
+		return PostRegistriesAnswer{}, errors.New("no PostRegistriesAnswer answered by PostRegistries")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostRegistries(ctx context.Context, input PostRegistriesRequest)
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostRegistries(ctx context.Context, input PostRegistriesRequest)
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostRegistriesAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostRegistriesAnswer = result.Answer
 
-	return
+	return result, nil
 }

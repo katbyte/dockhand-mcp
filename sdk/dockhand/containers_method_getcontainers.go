@@ -32,8 +32,7 @@ type GetContainersOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetContainersOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -51,8 +50,7 @@ func (o GetContainersOptions) ToQuery() *client.QueryParams {
 // GetContainers calls GET /api/containers. List containers for one environment (dockhand.hidden=true label is filtered out).
 func (c Client) GetContainers(ctx context.Context, options ...GetContainersOptions) (result GetContainersResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetContainers takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetContainers, not %d", len(options))
 	}
 	var option GetContainersOptions
 	if len(options) == 1 {
@@ -71,7 +69,7 @@ func (c Client) GetContainers(ctx context.Context, options ...GetContainersOptio
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -80,12 +78,12 @@ func (c Client) GetContainers(ctx context.Context, options ...GetContainersOptio
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = resp.Unmarshal(&result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(&result.Answer); err != nil {
+		return result, err
 	}
 
-	return
+	return result, nil
 }

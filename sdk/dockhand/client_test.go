@@ -65,8 +65,8 @@ func newOperationServer(t *testing.T, status int, contentType, body string) (*Cl
 	return c, s
 }
 
-// only returns the one request the server received.
-func (s *operationServer) only(t *testing.T) (*http.Request, string) {
+// only returns the one request the server received, and its body.
+func (s *operationServer) only(t *testing.T) (r *http.Request, body string) {
 	t.Helper()
 
 	if len(s.requests) != 1 {

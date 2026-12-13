@@ -29,8 +29,7 @@ type GetActivityContainersOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetActivityContainersOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -45,8 +44,7 @@ func (o GetActivityContainersOptions) ToQuery() *client.QueryParams {
 // GetActivityContainers calls GET /api/activity/containers. List distinct container names that appear in the activity log, for filter dropdowns.
 func (c Client) GetActivityContainers(ctx context.Context, options ...GetActivityContainersOptions) (result GetActivityContainersResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetActivityContainers takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetActivityContainers, not %d", len(options))
 	}
 	var option GetActivityContainersOptions
 	if len(options) == 1 {
@@ -65,7 +63,7 @@ func (c Client) GetActivityContainers(ctx context.Context, options ...GetActivit
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -74,12 +72,12 @@ func (c Client) GetActivityContainers(ctx context.Context, options ...GetActivit
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = resp.Unmarshal(&result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(&result.Answer); err != nil {
+		return result, err
 	}
 
-	return
+	return result, nil
 }

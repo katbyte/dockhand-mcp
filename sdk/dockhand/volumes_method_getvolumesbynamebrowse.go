@@ -34,7 +34,7 @@ func (r GetVolumesByNameBrowseResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r GetVolumesByNameBrowseResponse) Record() (GetVolumesByNameBrowseAnswer, error) {
 	if r.Answer == nil {
-		return GetVolumesByNameBrowseAnswer{}, errors.New("GetVolumesByNameBrowse answered no GetVolumesByNameBrowseAnswer")
+		return GetVolumesByNameBrowseAnswer{}, errors.New("no GetVolumesByNameBrowseAnswer answered by GetVolumesByNameBrowse")
 	}
 
 	return *r.Answer, nil
@@ -51,8 +51,7 @@ type GetVolumesByNameBrowseOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetVolumesByNameBrowseOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -70,8 +69,7 @@ func (o GetVolumesByNameBrowseOptions) ToQuery() *client.QueryParams {
 // GetVolumesByNameBrowse calls GET /api/volumes/{name}/browse. Browse a directory inside a Docker volume via a cached helper container; the volume is mounted read-only when in use by other containers.
 func (c Client) GetVolumesByNameBrowse(ctx context.Context, name string, options ...GetVolumesByNameBrowseOptions) (result GetVolumesByNameBrowseResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetVolumesByNameBrowse takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetVolumesByNameBrowse, not %d", len(options))
 	}
 	var option GetVolumesByNameBrowseOptions
 	if len(options) == 1 {
@@ -86,12 +84,12 @@ func (c Client) GetVolumesByNameBrowse(ctx context.Context, name string, options
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetVolumesByNameBrowse",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/volumes/%s/browse", url.PathEscape(name)),
+		Path:          "/api/volumes/" + url.PathEscape(name) + "/browse",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -100,15 +98,15 @@ func (c Client) GetVolumesByNameBrowse(ctx context.Context, name string, options
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetVolumesByNameBrowseAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetVolumesByNameBrowseAnswer = result.Answer
 
-	return
+	return result, nil
 }

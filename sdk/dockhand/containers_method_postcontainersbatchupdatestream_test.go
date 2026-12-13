@@ -32,7 +32,7 @@ func TestOperationPostContainersBatchUpdateStream(t *testing.T) {
 	if body != "{\"containerIds\":null}" {
 		t.Errorf("an empty record sent %q, want %q: a field never set went out", body, "{\"containerIds\":null}")
 	}
-	if result.HttpResponse == nil || result.HttpResponse.StatusCode != 200 {
+	if result.HttpResponse == nil || result.HttpResponse.StatusCode != http.StatusOK {
 		t.Fatalf("HttpResponse = %+v", result.HttpResponse)
 	}
 

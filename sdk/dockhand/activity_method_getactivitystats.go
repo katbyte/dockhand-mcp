@@ -33,7 +33,7 @@ func (r GetActivityStatsResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetActivityStatsResponse) Record() (GetActivityStatsAnswer, error) {
 	if r.Answer == nil {
-		return GetActivityStatsAnswer{}, errors.New("GetActivityStats answered no GetActivityStatsAnswer")
+		return GetActivityStatsAnswer{}, errors.New("no GetActivityStatsAnswer answered by GetActivityStats")
 	}
 
 	return *r.Answer, nil
@@ -47,8 +47,7 @@ type GetActivityStatsOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetActivityStatsOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -63,8 +62,7 @@ func (o GetActivityStatsOptions) ToQuery() *client.QueryParams {
 // GetActivityStats calls GET /api/activity/stats. Get aggregate container activity statistics (totals and counts by action).
 func (c Client) GetActivityStats(ctx context.Context, options ...GetActivityStatsOptions) (result GetActivityStatsResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetActivityStats takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetActivityStats, not %d", len(options))
 	}
 	var option GetActivityStatsOptions
 	if len(options) == 1 {
@@ -84,7 +82,7 @@ func (c Client) GetActivityStats(ctx context.Context, options ...GetActivityStat
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -93,15 +91,15 @@ func (c Client) GetActivityStats(ctx context.Context, options ...GetActivityStat
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetActivityStatsAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetActivityStatsAnswer = result.Answer
 
-	return
+	return result, nil
 }

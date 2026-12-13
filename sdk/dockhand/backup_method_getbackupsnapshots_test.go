@@ -27,7 +27,7 @@ func TestOperationGetBackupSnapshots(t *testing.T) {
 	expectQuery(t, r, "configId", "7")
 	expectQuery(t, r, "destinationId", "7")
 	expectQuery(t, r, "allDestinations", "true")
-	if result.HttpResponse == nil || result.HttpResponse.StatusCode != 200 {
+	if result.HttpResponse == nil || result.HttpResponse.StatusCode != http.StatusOK {
 		t.Fatalf("HttpResponse = %+v", result.HttpResponse)
 	}
 	if result.Answer == nil || !result.Answered() {

@@ -33,7 +33,7 @@ func (r PostNetworksResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostNetworksResponse) Record() (PostNetworksAnswer, error) {
 	if r.Answer == nil {
-		return PostNetworksAnswer{}, errors.New("PostNetworks answered no PostNetworksAnswer")
+		return PostNetworksAnswer{}, errors.New("no PostNetworksAnswer answered by PostNetworks")
 	}
 
 	return *r.Answer, nil
@@ -47,8 +47,7 @@ type PostNetworksOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostNetworksOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -63,8 +62,7 @@ func (o PostNetworksOptions) ToQuery() *client.QueryParams {
 // PostNetworks calls POST /api/networks. Create a Docker network in the given environment.
 func (c Client) PostNetworks(ctx context.Context, input PostNetworksRequest, options ...PostNetworksOptions) (result PostNetworksResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostNetworks takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostNetworks, not %d", len(options))
 	}
 	var option PostNetworksOptions
 	if len(options) == 1 {
@@ -85,11 +83,11 @@ func (c Client) PostNetworks(ctx context.Context, input PostNetworksRequest, opt
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -98,15 +96,15 @@ func (c Client) PostNetworks(ctx context.Context, input PostNetworksRequest, opt
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostNetworksAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostNetworksAnswer = result.Answer
 
-	return
+	return result, nil
 }

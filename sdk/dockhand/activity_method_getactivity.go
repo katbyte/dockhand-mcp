@@ -33,7 +33,7 @@ func (r GetActivityResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetActivityResponse) Record() (GetActivityAnswer, error) {
 	if r.Answer == nil {
-		return GetActivityAnswer{}, errors.New("GetActivity answered no GetActivityAnswer")
+		return GetActivityAnswer{}, errors.New("no GetActivityAnswer answered by GetActivity")
 	}
 
 	return *r.Answer, nil
@@ -71,8 +71,7 @@ type GetActivityOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetActivityOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -111,8 +110,7 @@ func (o GetActivityOptions) ToQuery() *client.QueryParams {
 // GetActivity calls GET /api/activity. Query container activity events with filters and pagination.
 func (c Client) GetActivity(ctx context.Context, options ...GetActivityOptions) (result GetActivityResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetActivity takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetActivity, not %d", len(options))
 	}
 	var option GetActivityOptions
 	if len(options) == 1 {
@@ -132,7 +130,7 @@ func (c Client) GetActivity(ctx context.Context, options ...GetActivityOptions) 
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -141,15 +139,15 @@ func (c Client) GetActivity(ctx context.Context, options ...GetActivityOptions) 
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetActivityAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetActivityAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -31,7 +31,7 @@ func (r GetNotificationsTriggerTestResponse) Answered() bool { return r.Answer !
 // error when the server answered none.
 func (r GetNotificationsTriggerTestResponse) Record() (GetNotificationsTriggerTestAnswer, error) {
 	if r.Answer == nil {
-		return GetNotificationsTriggerTestAnswer{}, errors.New("GetNotificationsTriggerTest answered no GetNotificationsTriggerTestAnswer")
+		return GetNotificationsTriggerTestAnswer{}, errors.New("no GetNotificationsTriggerTestAnswer answered by GetNotificationsTriggerTest")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) GetNotificationsTriggerTest(ctx context.Context) (result GetNoti
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) GetNotificationsTriggerTest(ctx context.Context) (result GetNoti
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetNotificationsTriggerTestAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetNotificationsTriggerTestAnswer = result.Answer
 
-	return
+	return result, nil
 }

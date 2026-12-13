@@ -31,7 +31,7 @@ func (r PutSchedulesSettingsResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PutSchedulesSettingsResponse) Record() (PutSchedulesSettingsAnswer, error) {
 	if r.Answer == nil {
-		return PutSchedulesSettingsAnswer{}, errors.New("PutSchedulesSettings answered no PutSchedulesSettingsAnswer")
+		return PutSchedulesSettingsAnswer{}, errors.New("no PutSchedulesSettingsAnswer answered by PutSchedulesSettings")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PutSchedulesSettings(ctx context.Context, input PutSchedulesSett
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PutSchedulesSettings(ctx context.Context, input PutSchedulesSett
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PutSchedulesSettingsAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PutSchedulesSettingsAnswer = result.Answer
 
-	return
+	return result, nil
 }

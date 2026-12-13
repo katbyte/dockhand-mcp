@@ -31,7 +31,7 @@ func (r GetPreferencesEnvironmentOrderResponse) Answered() bool { return r.Answe
 // error when the server answered none.
 func (r GetPreferencesEnvironmentOrderResponse) Record() (GetPreferencesEnvironmentOrderAnswer, error) {
 	if r.Answer == nil {
-		return GetPreferencesEnvironmentOrderAnswer{}, errors.New("GetPreferencesEnvironmentOrder answered no GetPreferencesEnvironmentOrderAnswer")
+		return GetPreferencesEnvironmentOrderAnswer{}, errors.New("no GetPreferencesEnvironmentOrderAnswer answered by GetPreferencesEnvironmentOrder")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) GetPreferencesEnvironmentOrder(ctx context.Context) (result GetP
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) GetPreferencesEnvironmentOrder(ctx context.Context) (result GetP
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetPreferencesEnvironmentOrderAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetPreferencesEnvironmentOrderAnswer = result.Answer
 
-	return
+	return result, nil
 }

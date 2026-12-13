@@ -32,7 +32,7 @@ func (r GetRegistryTagInfoResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetRegistryTagInfoResponse) Record() (GetRegistryTagInfoAnswer, error) {
 	if r.Answer == nil {
-		return GetRegistryTagInfoAnswer{}, errors.New("GetRegistryTagInfo answered no GetRegistryTagInfoAnswer")
+		return GetRegistryTagInfoAnswer{}, errors.New("no GetRegistryTagInfoAnswer answered by GetRegistryTagInfo")
 	}
 
 	return *r.Answer, nil
@@ -52,8 +52,7 @@ type GetRegistryTagInfoOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetRegistryTagInfoOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -86,7 +85,7 @@ func (c Client) GetRegistryTagInfo(ctx context.Context, options GetRegistryTagIn
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -95,15 +94,15 @@ func (c Client) GetRegistryTagInfo(ctx context.Context, options GetRegistryTagIn
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetRegistryTagInfoAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetRegistryTagInfoAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -31,7 +31,7 @@ func (r PostAuthOidcResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostAuthOidcResponse) Record() (PostAuthOidcAnswer, error) {
 	if r.Answer == nil {
-		return PostAuthOidcAnswer{}, errors.New("PostAuthOidc answered no PostAuthOidcAnswer")
+		return PostAuthOidcAnswer{}, errors.New("no PostAuthOidcAnswer answered by PostAuthOidc")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostAuthOidc(ctx context.Context, input PostAuthOidcRequest) (re
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostAuthOidc(ctx context.Context, input PostAuthOidcRequest) (re
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostAuthOidcAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostAuthOidcAnswer = result.Answer
 
-	return
+	return result, nil
 }

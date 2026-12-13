@@ -29,8 +29,7 @@ type GetNetworksOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetNetworksOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -45,8 +44,7 @@ func (o GetNetworksOptions) ToQuery() *client.QueryParams {
 // GetNetworks calls GET /api/networks. List Docker networks for an environment (returns an empty array when no env is given).
 func (c Client) GetNetworks(ctx context.Context, options ...GetNetworksOptions) (result GetNetworksResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetNetworks takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetNetworks, not %d", len(options))
 	}
 	var option GetNetworksOptions
 	if len(options) == 1 {
@@ -65,7 +63,7 @@ func (c Client) GetNetworks(ctx context.Context, options ...GetNetworksOptions) 
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -74,12 +72,12 @@ func (c Client) GetNetworks(ctx context.Context, options ...GetNetworksOptions) 
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = resp.Unmarshal(&result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(&result.Answer); err != nil {
+		return result, err
 	}
 
-	return
+	return result, nil
 }

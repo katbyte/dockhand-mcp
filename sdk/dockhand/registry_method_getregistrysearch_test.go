@@ -27,7 +27,7 @@ func TestOperationGetRegistrySearch(t *testing.T) {
 	expectQuery(t, r, "term", "v-Term")
 	expectQuery(t, r, "limit", "7")
 	expectQuery(t, r, "registry", "7")
-	if result.HttpResponse == nil || result.HttpResponse.StatusCode != 200 {
+	if result.HttpResponse == nil || result.HttpResponse.StatusCode != http.StatusOK {
 		t.Fatalf("HttpResponse = %+v", result.HttpResponse)
 	}
 	if result.Answer == nil || !result.Answered() {

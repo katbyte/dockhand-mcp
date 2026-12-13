@@ -25,7 +25,7 @@ type GetEventsResponse struct {
 // answer, so a deferred Close is always safe. The body stays readable after
 // the result goes out of scope, and has no size or time limit of the client's:
 // the caller's context is the one bound on a slow read.
-func (r GetEventsResponse) Reader() (io.ReadCloser, string) {
+func (r GetEventsResponse) Reader() (body io.ReadCloser, contentType string) {
 	if r.HttpResponse == nil || r.HttpResponse.Body == nil {
 		return http.NoBody, ""
 	}
@@ -61,8 +61,7 @@ type GetEventsOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetEventsOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -77,8 +76,7 @@ func (o GetEventsOptions) ToQuery() *client.QueryParams {
 // GetEvents calls GET /api/events. Stream live Docker events (container/image/volume/network) for an environment via SSE, with periodic heartbeats.
 func (c Client) GetEvents(ctx context.Context, options ...GetEventsOptions) (result GetEventsResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetEvents takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetEvents, not %d", len(options))
 	}
 	var option GetEventsOptions
 	if len(options) == 1 {
@@ -99,7 +97,7 @@ func (c Client) GetEvents(ctx context.Context, options ...GetEventsOptions) (res
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -108,8 +106,8 @@ func (c Client) GetEvents(ctx context.Context, options ...GetEventsOptions) (res
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	return
+	return result, nil
 }

@@ -34,7 +34,7 @@ func (r PostStacksByNameStopResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostStacksByNameStopResponse) Record() (PostStacksByNameStopAnswer, error) {
 	if r.Answer == nil {
-		return PostStacksByNameStopAnswer{}, errors.New("PostStacksByNameStop answered no PostStacksByNameStopAnswer")
+		return PostStacksByNameStopAnswer{}, errors.New("no PostStacksByNameStopAnswer answered by PostStacksByNameStop")
 	}
 
 	return *r.Answer, nil
@@ -70,8 +70,7 @@ func (o PostStacksByNameStopOptions) ToQuery() *client.QueryParams {
 // PostStacksByNameStop calls POST /api/stacks/{name}/stop. Stop a stack (docker compose stop), asynchronously.
 func (c Client) PostStacksByNameStop(ctx context.Context, name string, options ...PostStacksByNameStopOptions) (result PostStacksByNameStopResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostStacksByNameStop takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostStacksByNameStop, not %d", len(options))
 	}
 	var option PostStacksByNameStopOptions
 	if len(options) == 1 {
@@ -86,12 +85,12 @@ func (c Client) PostStacksByNameStop(ctx context.Context, name string, options .
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostStacksByNameStop",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/stacks/%s/stop", url.PathEscape(name)),
+		Path:          "/api/stacks/" + url.PathEscape(name) + "/stop",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -100,15 +99,15 @@ func (c Client) PostStacksByNameStop(ctx context.Context, name string, options .
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostStacksByNameStopAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostStacksByNameStopAnswer = result.Answer
 
-	return
+	return result, nil
 }

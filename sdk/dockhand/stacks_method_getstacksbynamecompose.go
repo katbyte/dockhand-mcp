@@ -34,7 +34,7 @@ func (r GetStacksByNameComposeResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r GetStacksByNameComposeResponse) Record() (GetStacksByNameComposeAnswer, error) {
 	if r.Answer == nil {
-		return GetStacksByNameComposeAnswer{}, errors.New("GetStacksByNameCompose answered no GetStacksByNameComposeAnswer")
+		return GetStacksByNameComposeAnswer{}, errors.New("no GetStacksByNameComposeAnswer answered by GetStacksByNameCompose")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type GetStacksByNameComposeOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetStacksByNameComposeOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o GetStacksByNameComposeOptions) ToQuery() *client.QueryParams {
 // GetStacksByNameCompose calls GET /api/stacks/{name}/compose. Get a stack's compose file content plus its resolved compose/env paths.
 func (c Client) GetStacksByNameCompose(ctx context.Context, name string, options ...GetStacksByNameComposeOptions) (result GetStacksByNameComposeResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetStacksByNameCompose takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetStacksByNameCompose, not %d", len(options))
 	}
 	var option GetStacksByNameComposeOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) GetStacksByNameCompose(ctx context.Context, name string, options
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetStacksByNameCompose",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/stacks/%s/compose", url.PathEscape(name)),
+		Path:          "/api/stacks/" + url.PathEscape(name) + "/compose",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) GetStacksByNameCompose(ctx context.Context, name string, options
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetStacksByNameComposeAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetStacksByNameComposeAnswer = result.Answer
 
-	return
+	return result, nil
 }

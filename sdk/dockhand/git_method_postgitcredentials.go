@@ -31,7 +31,7 @@ func (r PostGitCredentialsResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostGitCredentialsResponse) Record() (PostGitCredentialsAnswer, error) {
 	if r.Answer == nil {
-		return PostGitCredentialsAnswer{}, errors.New("PostGitCredentials answered no PostGitCredentialsAnswer")
+		return PostGitCredentialsAnswer{}, errors.New("no PostGitCredentialsAnswer answered by PostGitCredentials")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostGitCredentials(ctx context.Context, input PostGitCredentials
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostGitCredentials(ctx context.Context, input PostGitCredentials
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostGitCredentialsAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostGitCredentialsAnswer = result.Answer
 
-	return
+	return result, nil
 }

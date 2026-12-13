@@ -31,7 +31,7 @@ func (r GetSettingsSemverResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetSettingsSemverResponse) Record() (GetSettingsSemverAnswer, error) {
 	if r.Answer == nil {
-		return GetSettingsSemverAnswer{}, errors.New("GetSettingsSemver answered no GetSettingsSemverAnswer")
+		return GetSettingsSemverAnswer{}, errors.New("no GetSettingsSemverAnswer answered by GetSettingsSemver")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) GetSettingsSemver(ctx context.Context) (result GetSettingsSemver
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) GetSettingsSemver(ctx context.Context) (result GetSettingsSemver
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetSettingsSemverAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetSettingsSemverAnswer = result.Answer
 
-	return
+	return result, nil
 }

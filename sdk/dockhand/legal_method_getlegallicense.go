@@ -32,7 +32,7 @@ func (r GetLegalLicenseResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetLegalLicenseResponse) Record() (GetLegalLicenseAnswer, error) {
 	if r.Answer == nil {
-		return GetLegalLicenseAnswer{}, errors.New("GetLegalLicense answered no GetLegalLicenseAnswer")
+		return GetLegalLicenseAnswer{}, errors.New("no GetLegalLicenseAnswer answered by GetLegalLicense")
 	}
 
 	return *r.Answer, nil
@@ -46,8 +46,7 @@ type GetLegalLicenseOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetLegalLicenseOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -62,8 +61,7 @@ func (o GetLegalLicenseOptions) ToQuery() *client.QueryParams {
 // GetLegalLicense calls GET /api/legal/license. Return the bundled LICENSE.txt — as JSON by default, or as raw text/plain when format=text.
 func (c Client) GetLegalLicense(ctx context.Context, options ...GetLegalLicenseOptions) (result GetLegalLicenseResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetLegalLicense takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetLegalLicense, not %d", len(options))
 	}
 	var option GetLegalLicenseOptions
 	if len(options) == 1 {
@@ -83,7 +81,7 @@ func (c Client) GetLegalLicense(ctx context.Context, options ...GetLegalLicenseO
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -92,15 +90,15 @@ func (c Client) GetLegalLicense(ctx context.Context, options ...GetLegalLicenseO
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetLegalLicenseAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetLegalLicenseAnswer = result.Answer
 
-	return
+	return result, nil
 }

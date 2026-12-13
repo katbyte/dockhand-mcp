@@ -34,7 +34,7 @@ func (r PostContainersByIdUpdateRuntimeResponse) Answered() bool { return r.Answ
 // error when the server answered none.
 func (r PostContainersByIdUpdateRuntimeResponse) Record() (PostContainersByIdUpdateRuntimeAnswer, error) {
 	if r.Answer == nil {
-		return PostContainersByIdUpdateRuntimeAnswer{}, errors.New("PostContainersByIdUpdateRuntime answered no PostContainersByIdUpdateRuntimeAnswer")
+		return PostContainersByIdUpdateRuntimeAnswer{}, errors.New("no PostContainersByIdUpdateRuntimeAnswer answered by PostContainersByIdUpdateRuntime")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type PostContainersByIdUpdateRuntimeOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostContainersByIdUpdateRuntimeOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o PostContainersByIdUpdateRuntimeOptions) ToQuery() *client.QueryParams {
 // PostContainersByIdUpdateRuntime calls POST /api/containers/{id}/update-runtime. Update a running container's restart policy and/or CPU/memory/blkio/pids limits in-place (no recreate).
 func (c Client) PostContainersByIdUpdateRuntime(ctx context.Context, id string, input PostContainersByIdUpdateRuntimeRequest, options ...PostContainersByIdUpdateRuntimeOptions) (result PostContainersByIdUpdateRuntimeResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostContainersByIdUpdateRuntime takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostContainersByIdUpdateRuntime, not %d", len(options))
 	}
 	var option PostContainersByIdUpdateRuntimeOptions
 	if len(options) == 1 {
@@ -81,16 +79,16 @@ func (c Client) PostContainersByIdUpdateRuntime(ctx context.Context, id string, 
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostContainersByIdUpdateRuntime",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/containers/%s/update-runtime", url.PathEscape(id)),
+		Path:          "/api/containers/" + url.PathEscape(id) + "/update-runtime",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -99,15 +97,15 @@ func (c Client) PostContainersByIdUpdateRuntime(ctx context.Context, id string, 
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostContainersByIdUpdateRuntimeAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostContainersByIdUpdateRuntimeAnswer = result.Answer
 
-	return
+	return result, nil
 }

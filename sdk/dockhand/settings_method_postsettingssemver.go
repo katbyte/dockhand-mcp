@@ -31,7 +31,7 @@ func (r PostSettingsSemverResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostSettingsSemverResponse) Record() (PostSettingsSemverAnswer, error) {
 	if r.Answer == nil {
-		return PostSettingsSemverAnswer{}, errors.New("PostSettingsSemver answered no PostSettingsSemverAnswer")
+		return PostSettingsSemverAnswer{}, errors.New("no PostSettingsSemverAnswer answered by PostSettingsSemver")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostSettingsSemver(ctx context.Context, input PostSettingsSemver
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostSettingsSemver(ctx context.Context, input PostSettingsSemver
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostSettingsSemverAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostSettingsSemverAnswer = result.Answer
 
-	return
+	return result, nil
 }

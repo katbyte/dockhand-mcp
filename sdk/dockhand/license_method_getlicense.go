@@ -31,7 +31,7 @@ func (r GetLicenseResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetLicenseResponse) Record() (GetLicenseAnswer, error) {
 	if r.Answer == nil {
-		return GetLicenseAnswer{}, errors.New("GetLicense answered no GetLicenseAnswer")
+		return GetLicenseAnswer{}, errors.New("no GetLicenseAnswer answered by GetLicense")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) GetLicense(ctx context.Context) (result GetLicenseResponse, err 
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) GetLicense(ctx context.Context) (result GetLicenseResponse, err 
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetLicenseAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetLicenseAnswer = result.Answer
 
-	return
+	return result, nil
 }

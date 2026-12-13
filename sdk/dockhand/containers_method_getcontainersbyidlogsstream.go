@@ -4,7 +4,6 @@ package dockhand
 
 import (
 	"context"
-	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -26,7 +25,7 @@ type GetContainersByIdLogsStreamResponse struct {
 // answer, so a deferred Close is always safe. The body stays readable after
 // the result goes out of scope, and has no size or time limit of the client's:
 // the caller's context is the one bound on a slow read.
-func (r GetContainersByIdLogsStreamResponse) Reader() (io.ReadCloser, string) {
+func (r GetContainersByIdLogsStreamResponse) Reader() (body io.ReadCloser, contentType string) {
 	if r.HttpResponse == nil || r.HttpResponse.Body == nil {
 		return http.NoBody, ""
 	}
@@ -71,8 +70,7 @@ type GetContainersByIdLogsStreamOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetContainersByIdLogsStreamOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -103,13 +101,13 @@ func (c Client) GetContainersByIdLogsStream(ctx context.Context, id string, opti
 		HTTPMethod:     http.MethodGet,
 		Operation:      "GetContainersByIdLogsStream",
 		OptionsObject:  options,
-		Path:           fmt.Sprintf("/api/containers/%s/logs/stream", url.PathEscape(id)),
+		Path:           "/api/containers/" + url.PathEscape(id) + "/logs/stream",
 		StreamResponse: true,
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -118,8 +116,8 @@ func (c Client) GetContainersByIdLogsStream(ctx context.Context, id string, opti
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	return
+	return result, nil
 }

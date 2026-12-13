@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r DeleteConfigSetsByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r DeleteConfigSetsByIdResponse) Record() (DeleteConfigSetsByIdAnswer, error) {
 	if r.Answer == nil {
-		return DeleteConfigSetsByIdAnswer{}, errors.New("DeleteConfigSetsById answered no DeleteConfigSetsByIdAnswer")
+		return DeleteConfigSetsByIdAnswer{}, errors.New("no DeleteConfigSetsByIdAnswer answered by DeleteConfigSetsById")
 	}
 
 	return *r.Answer, nil
@@ -49,12 +48,12 @@ func (c Client) DeleteConfigSetsById(ctx context.Context, id ConfigSetID) (resul
 		},
 		HTTPMethod: http.MethodDelete,
 		Operation:  "DeleteConfigSetsById",
-		Path:       fmt.Sprintf("/api/config-sets/%s", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/config-sets/" + url.PathEscape(strconv.Itoa(int(id))),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -63,15 +62,15 @@ func (c Client) DeleteConfigSetsById(ctx context.Context, id ConfigSetID) (resul
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteConfigSetsByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteConfigSetsByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

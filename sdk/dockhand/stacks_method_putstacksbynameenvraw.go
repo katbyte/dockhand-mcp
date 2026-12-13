@@ -34,7 +34,7 @@ func (r PutStacksByNameEnvRawResponse) Answered() bool { return r.Answer != nil 
 // error when the server answered none.
 func (r PutStacksByNameEnvRawResponse) Record() (PutStacksByNameEnvRawAnswer, error) {
 	if r.Answer == nil {
-		return PutStacksByNameEnvRawAnswer{}, errors.New("PutStacksByNameEnvRaw answered no PutStacksByNameEnvRawAnswer")
+		return PutStacksByNameEnvRawAnswer{}, errors.New("no PutStacksByNameEnvRawAnswer answered by PutStacksByNameEnvRaw")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type PutStacksByNameEnvRawOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PutStacksByNameEnvRawOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o PutStacksByNameEnvRawOptions) ToQuery() *client.QueryParams {
 // PutStacksByNameEnvRaw calls PUT /api/stacks/{name}/env/raw. Write raw .env file content to disk for a stack; empty content deletes the .env file, and masked "***" placeholders are rejected to avoid corrupting secrets.
 func (c Client) PutStacksByNameEnvRaw(ctx context.Context, name string, input PutStacksByNameEnvRawRequest, options ...PutStacksByNameEnvRawOptions) (result PutStacksByNameEnvRawResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PutStacksByNameEnvRaw takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PutStacksByNameEnvRaw, not %d", len(options))
 	}
 	var option PutStacksByNameEnvRawOptions
 	if len(options) == 1 {
@@ -81,16 +79,16 @@ func (c Client) PutStacksByNameEnvRaw(ctx context.Context, name string, input Pu
 		HTTPMethod:    http.MethodPut,
 		Operation:     "PutStacksByNameEnvRaw",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/stacks/%s/env/raw", url.PathEscape(name)),
+		Path:          "/api/stacks/" + url.PathEscape(name) + "/env/raw",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -99,15 +97,15 @@ func (c Client) PutStacksByNameEnvRaw(ctx context.Context, name string, input Pu
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PutStacksByNameEnvRawAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PutStacksByNameEnvRawAnswer = result.Answer
 
-	return
+	return result, nil
 }

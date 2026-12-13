@@ -29,7 +29,7 @@ func TestOperationGetAuthOidcCallback(t *testing.T) {
 	expectQuery(t, r, "state", "v-State")
 	expectQuery(t, r, "error", "v-Error")
 	expectQuery(t, r, "error_description", "v-ErrorDescription")
-	if result.HttpResponse == nil || result.HttpResponse.StatusCode != 302 {
+	if result.HttpResponse == nil || result.HttpResponse.StatusCode != http.StatusFound {
 		t.Fatalf("HttpResponse = %+v", result.HttpResponse)
 	}
 

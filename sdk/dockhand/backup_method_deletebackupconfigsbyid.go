@@ -34,7 +34,7 @@ func (r DeleteBackupConfigsByIdResponse) Answered() bool { return r.Answer != ni
 // error when the server answered none.
 func (r DeleteBackupConfigsByIdResponse) Record() (DeleteBackupConfigsByIdAnswer, error) {
 	if r.Answer == nil {
-		return DeleteBackupConfigsByIdAnswer{}, errors.New("DeleteBackupConfigsById answered no DeleteBackupConfigsByIdAnswer")
+		return DeleteBackupConfigsByIdAnswer{}, errors.New("no DeleteBackupConfigsByIdAnswer answered by DeleteBackupConfigsById")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type DeleteBackupConfigsByIdOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o DeleteBackupConfigsByIdOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o DeleteBackupConfigsByIdOptions) ToQuery() *client.QueryParams {
 // DeleteBackupConfigsById calls DELETE /api/backup/configs/{id}. Delete a backup configuration and unregister its schedule, optionally forgetting its snapshots too.
 func (c Client) DeleteBackupConfigsById(ctx context.Context, id BackupConfigID, options ...DeleteBackupConfigsByIdOptions) (result DeleteBackupConfigsByIdResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("DeleteBackupConfigsById takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for DeleteBackupConfigsById, not %d", len(options))
 	}
 	var option DeleteBackupConfigsByIdOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) DeleteBackupConfigsById(ctx context.Context, id BackupConfigID, 
 		HTTPMethod:    http.MethodDelete,
 		Operation:     "DeleteBackupConfigsById",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/backup/configs/%s", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:          "/api/backup/configs/" + url.PathEscape(strconv.Itoa(int(id))),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) DeleteBackupConfigsById(ctx context.Context, id BackupConfigID, 
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteBackupConfigsByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteBackupConfigsByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

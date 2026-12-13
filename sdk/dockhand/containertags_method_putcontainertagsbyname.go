@@ -34,7 +34,7 @@ func (r PutContainerTagsByNameResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r PutContainerTagsByNameResponse) Record() (PutContainerTagsByNameAnswer, error) {
 	if r.Answer == nil {
-		return PutContainerTagsByNameAnswer{}, errors.New("PutContainerTagsByName answered no PutContainerTagsByNameAnswer")
+		return PutContainerTagsByNameAnswer{}, errors.New("no PutContainerTagsByNameAnswer answered by PutContainerTagsByName")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type PutContainerTagsByNameOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PutContainerTagsByNameOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o PutContainerTagsByNameOptions) ToQuery() *client.QueryParams {
 // PutContainerTagsByName calls PUT /api/container-tags/{name}. Replace the tag ids assigned to one container (by name).
 func (c Client) PutContainerTagsByName(ctx context.Context, name string, input PutContainerTagsByNameRequest, options ...PutContainerTagsByNameOptions) (result PutContainerTagsByNameResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PutContainerTagsByName takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PutContainerTagsByName, not %d", len(options))
 	}
 	var option PutContainerTagsByNameOptions
 	if len(options) == 1 {
@@ -81,16 +79,16 @@ func (c Client) PutContainerTagsByName(ctx context.Context, name string, input P
 		HTTPMethod:    http.MethodPut,
 		Operation:     "PutContainerTagsByName",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/container-tags/%s", url.PathEscape(name)),
+		Path:          "/api/container-tags/" + url.PathEscape(name),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -99,15 +97,15 @@ func (c Client) PutContainerTagsByName(ctx context.Context, name string, input P
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PutContainerTagsByNameAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PutContainerTagsByNameAnswer = result.Answer
 
-	return
+	return result, nil
 }

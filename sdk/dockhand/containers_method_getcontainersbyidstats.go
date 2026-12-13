@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r GetContainersByIdStatsResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r GetContainersByIdStatsResponse) Record() (GetContainersByIdStatsAnswer, error) {
 	if r.Answer == nil {
-		return GetContainersByIdStatsAnswer{}, errors.New("GetContainersByIdStats answered no GetContainersByIdStatsAnswer")
+		return GetContainersByIdStatsAnswer{}, errors.New("no GetContainersByIdStatsAnswer answered by GetContainersByIdStats")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +47,7 @@ type GetContainersByIdStatsOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetContainersByIdStatsOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -71,12 +69,12 @@ func (c Client) GetContainersByIdStats(ctx context.Context, id string, options G
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetContainersByIdStats",
 		OptionsObject: options,
-		Path:          fmt.Sprintf("/api/containers/%s/stats", url.PathEscape(id)),
+		Path:          "/api/containers/" + url.PathEscape(id) + "/stats",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -85,15 +83,15 @@ func (c Client) GetContainersByIdStats(ctx context.Context, id string, options G
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetContainersByIdStatsAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetContainersByIdStatsAnswer = result.Answer
 
-	return
+	return result, nil
 }

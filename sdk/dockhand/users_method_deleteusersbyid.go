@@ -34,7 +34,7 @@ func (r DeleteUsersByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r DeleteUsersByIdResponse) Record() (DeleteUsersByIdAnswer, error) {
 	if r.Answer == nil {
-		return DeleteUsersByIdAnswer{}, errors.New("DeleteUsersById answered no DeleteUsersByIdAnswer")
+		return DeleteUsersByIdAnswer{}, errors.New("no DeleteUsersByIdAnswer answered by DeleteUsersById")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type DeleteUsersByIdOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o DeleteUsersByIdOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o DeleteUsersByIdOptions) ToQuery() *client.QueryParams {
 // DeleteUsersById calls DELETE /api/users/{id}. Delete a user by id; deleting the last admin while auth is enabled disables authentication and requires confirmDisableAuth.
 func (c Client) DeleteUsersById(ctx context.Context, id UserID, options ...DeleteUsersByIdOptions) (result DeleteUsersByIdResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("DeleteUsersById takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for DeleteUsersById, not %d", len(options))
 	}
 	var option DeleteUsersByIdOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) DeleteUsersById(ctx context.Context, id UserID, options ...Delet
 		HTTPMethod:    http.MethodDelete,
 		Operation:     "DeleteUsersById",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/users/%s", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:          "/api/users/" + url.PathEscape(strconv.Itoa(int(id))),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) DeleteUsersById(ctx context.Context, id UserID, options ...Delet
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteUsersByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteUsersByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

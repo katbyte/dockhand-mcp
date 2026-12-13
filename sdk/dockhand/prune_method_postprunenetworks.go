@@ -33,7 +33,7 @@ func (r PostPruneNetworksResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostPruneNetworksResponse) Record() (PostPruneNetworksAnswer, error) {
 	if r.Answer == nil {
-		return PostPruneNetworksAnswer{}, errors.New("PostPruneNetworks answered no PostPruneNetworksAnswer")
+		return PostPruneNetworksAnswer{}, errors.New("no PostPruneNetworksAnswer answered by PostPruneNetworks")
 	}
 
 	return *r.Answer, nil
@@ -47,8 +47,7 @@ type PostPruneNetworksOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostPruneNetworksOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -63,8 +62,7 @@ func (o PostPruneNetworksOptions) ToQuery() *client.QueryParams {
 // PostPruneNetworks calls POST /api/prune/networks. Prune (delete) all unused Docker networks in the target environment.
 func (c Client) PostPruneNetworks(ctx context.Context, options ...PostPruneNetworksOptions) (result PostPruneNetworksResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostPruneNetworks takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostPruneNetworks, not %d", len(options))
 	}
 	var option PostPruneNetworksOptions
 	if len(options) == 1 {
@@ -84,7 +82,7 @@ func (c Client) PostPruneNetworks(ctx context.Context, options ...PostPruneNetwo
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -93,15 +91,15 @@ func (c Client) PostPruneNetworks(ctx context.Context, options ...PostPruneNetwo
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostPruneNetworksAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostPruneNetworksAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -4,7 +4,6 @@ package dockhand
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -30,12 +29,12 @@ func (c Client) GetEnvironmentsByIdNotifications(ctx context.Context, id Environ
 		},
 		HTTPMethod: http.MethodGet,
 		Operation:  "GetEnvironmentsByIdNotifications",
-		Path:       fmt.Sprintf("/api/environments/%s/notifications", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/environments/" + url.PathEscape(strconv.Itoa(int(id))) + "/notifications",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -44,12 +43,12 @@ func (c Client) GetEnvironmentsByIdNotifications(ctx context.Context, id Environ
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = resp.Unmarshal(&result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(&result.Answer); err != nil {
+		return result, err
 	}
 
-	return
+	return result, nil
 }

@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r GetContainersByIdComposeResponse) Answered() bool { return r.Answer != n
 // error when the server answered none.
 func (r GetContainersByIdComposeResponse) Record() (GetContainersByIdComposeAnswer, error) {
 	if r.Answer == nil {
-		return GetContainersByIdComposeAnswer{}, errors.New("GetContainersByIdCompose answered no GetContainersByIdComposeAnswer")
+		return GetContainersByIdComposeAnswer{}, errors.New("no GetContainersByIdComposeAnswer answered by GetContainersByIdCompose")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +47,7 @@ type GetContainersByIdComposeOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetContainersByIdComposeOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -71,12 +69,12 @@ func (c Client) GetContainersByIdCompose(ctx context.Context, id string, options
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetContainersByIdCompose",
 		OptionsObject: options,
-		Path:          fmt.Sprintf("/api/containers/%s/compose", url.PathEscape(id)),
+		Path:          "/api/containers/" + url.PathEscape(id) + "/compose",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -85,15 +83,15 @@ func (c Client) GetContainersByIdCompose(ctx context.Context, id string, options
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetContainersByIdComposeAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetContainersByIdComposeAnswer = result.Answer
 
-	return
+	return result, nil
 }

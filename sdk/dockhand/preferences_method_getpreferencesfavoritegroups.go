@@ -32,7 +32,7 @@ func (r GetPreferencesFavoriteGroupsResponse) Answered() bool { return r.Answer 
 // error when the server answered none.
 func (r GetPreferencesFavoriteGroupsResponse) Record() (GetPreferencesFavoriteGroupsAnswer, error) {
 	if r.Answer == nil {
-		return GetPreferencesFavoriteGroupsAnswer{}, errors.New("GetPreferencesFavoriteGroups answered no GetPreferencesFavoriteGroupsAnswer")
+		return GetPreferencesFavoriteGroupsAnswer{}, errors.New("no GetPreferencesFavoriteGroupsAnswer answered by GetPreferencesFavoriteGroups")
 	}
 
 	return *r.Answer, nil
@@ -46,8 +46,7 @@ type GetPreferencesFavoriteGroupsOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetPreferencesFavoriteGroupsOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -74,7 +73,7 @@ func (c Client) GetPreferencesFavoriteGroups(ctx context.Context, options GetPre
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -83,15 +82,15 @@ func (c Client) GetPreferencesFavoriteGroups(ctx context.Context, options GetPre
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetPreferencesFavoriteGroupsAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetPreferencesFavoriteGroupsAnswer = result.Answer
 
-	return
+	return result, nil
 }

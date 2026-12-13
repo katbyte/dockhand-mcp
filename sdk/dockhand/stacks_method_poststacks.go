@@ -33,7 +33,7 @@ func (r PostStacksResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostStacksResponse) Record() (PostStacksAnswer, error) {
 	if r.Answer == nil {
-		return PostStacksAnswer{}, errors.New("PostStacks answered no PostStacksAnswer")
+		return PostStacksAnswer{}, errors.New("no PostStacksAnswer answered by PostStacks")
 	}
 
 	return *r.Answer, nil
@@ -69,8 +69,7 @@ func (o PostStacksOptions) ToQuery() *client.QueryParams {
 // PostStacks calls POST /api/stacks. Create and (optionally) deploy a compose stack.
 func (c Client) PostStacks(ctx context.Context, input PostStacksRequest, options ...PostStacksOptions) (result PostStacksResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostStacks takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostStacks, not %d", len(options))
 	}
 	var option PostStacksOptions
 	if len(options) == 1 {
@@ -91,11 +90,11 @@ func (c Client) PostStacks(ctx context.Context, input PostStacksRequest, options
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -104,15 +103,15 @@ func (c Client) PostStacks(ctx context.Context, input PostStacksRequest, options
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostStacksAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostStacksAnswer = result.Answer
 
-	return
+	return result, nil
 }

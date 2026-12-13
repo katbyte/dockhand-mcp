@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r DeleteTagsByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r DeleteTagsByIdResponse) Record() (DeleteTagsByIdAnswer, error) {
 	if r.Answer == nil {
-		return DeleteTagsByIdAnswer{}, errors.New("DeleteTagsById answered no DeleteTagsByIdAnswer")
+		return DeleteTagsByIdAnswer{}, errors.New("no DeleteTagsByIdAnswer answered by DeleteTagsById")
 	}
 
 	return *r.Answer, nil
@@ -49,12 +48,12 @@ func (c Client) DeleteTagsById(ctx context.Context, id TagID) (result DeleteTags
 		},
 		HTTPMethod: http.MethodDelete,
 		Operation:  "DeleteTagsById",
-		Path:       fmt.Sprintf("/api/tags/%s", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/tags/" + url.PathEscape(strconv.Itoa(int(id))),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -63,15 +62,15 @@ func (c Client) DeleteTagsById(ctx context.Context, id TagID) (result DeleteTags
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteTagsByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteTagsByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -32,8 +32,7 @@ type GetAuthOidcCallbackOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetAuthOidcCallbackOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -57,8 +56,7 @@ func (o GetAuthOidcCallbackOptions) ToQuery() *client.QueryParams {
 // GetAuthOidcCallback calls GET /api/auth/oidc/callback. Handle the OIDC redirect callback from the IdP — always responds with a 302 redirect (to the original destination on success, or to /login with an error query param on failure).
 func (c Client) GetAuthOidcCallback(ctx context.Context, options ...GetAuthOidcCallbackOptions) (result GetAuthOidcCallbackResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetAuthOidcCallback takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetAuthOidcCallback, not %d", len(options))
 	}
 	var option GetAuthOidcCallbackOptions
 	if len(options) == 1 {
@@ -77,7 +75,7 @@ func (c Client) GetAuthOidcCallback(ctx context.Context, options ...GetAuthOidcC
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -86,8 +84,8 @@ func (c Client) GetAuthOidcCallback(ctx context.Context, options ...GetAuthOidcC
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	return
+	return result, nil
 }

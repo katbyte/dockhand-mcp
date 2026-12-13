@@ -34,7 +34,7 @@ func (r PostStacksByNameDownResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostStacksByNameDownResponse) Record() (PostStacksByNameDownAnswer, error) {
 	if r.Answer == nil {
-		return PostStacksByNameDownAnswer{}, errors.New("PostStacksByNameDown answered no PostStacksByNameDownAnswer")
+		return PostStacksByNameDownAnswer{}, errors.New("no PostStacksByNameDownAnswer answered by PostStacksByNameDown")
 	}
 
 	return *r.Answer, nil
@@ -70,8 +70,7 @@ func (o PostStacksByNameDownOptions) ToQuery() *client.QueryParams {
 // PostStacksByNameDown calls POST /api/stacks/{name}/down. Take a stack down (docker compose down — removes containers, keeps files), asynchronously.
 func (c Client) PostStacksByNameDown(ctx context.Context, name string, input PostStacksByNameDownRequest, options ...PostStacksByNameDownOptions) (result PostStacksByNameDownResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostStacksByNameDown takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostStacksByNameDown, not %d", len(options))
 	}
 	var option PostStacksByNameDownOptions
 	if len(options) == 1 {
@@ -87,16 +86,16 @@ func (c Client) PostStacksByNameDown(ctx context.Context, name string, input Pos
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostStacksByNameDown",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/stacks/%s/down", url.PathEscape(name)),
+		Path:          "/api/stacks/" + url.PathEscape(name) + "/down",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -105,15 +104,15 @@ func (c Client) PostStacksByNameDown(ctx context.Context, name string, input Pos
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostStacksByNameDownAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostStacksByNameDownAnswer = result.Answer
 
-	return
+	return result, nil
 }

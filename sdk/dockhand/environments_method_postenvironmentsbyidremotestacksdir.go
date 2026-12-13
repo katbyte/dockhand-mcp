@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostEnvironmentsByIdRemoteStacksDirResponse) Answered() bool { return r.
 // error when the server answered none.
 func (r PostEnvironmentsByIdRemoteStacksDirResponse) Record() (PostEnvironmentsByIdRemoteStacksDirAnswer, error) {
 	if r.Answer == nil {
-		return PostEnvironmentsByIdRemoteStacksDirAnswer{}, errors.New("PostEnvironmentsByIdRemoteStacksDir answered no PostEnvironmentsByIdRemoteStacksDirAnswer")
+		return PostEnvironmentsByIdRemoteStacksDirAnswer{}, errors.New("no PostEnvironmentsByIdRemoteStacksDirAnswer answered by PostEnvironmentsByIdRemoteStacksDir")
 	}
 
 	return *r.Answer, nil
@@ -50,16 +49,16 @@ func (c Client) PostEnvironmentsByIdRemoteStacksDir(ctx context.Context, id Envi
 		},
 		HTTPMethod: http.MethodPost,
 		Operation:  "PostEnvironmentsByIdRemoteStacksDir",
-		Path:       fmt.Sprintf("/api/environments/%s/remote-stacks-dir", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/environments/" + url.PathEscape(strconv.Itoa(int(id))) + "/remote-stacks-dir",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -68,15 +67,15 @@ func (c Client) PostEnvironmentsByIdRemoteStacksDir(ctx context.Context, id Envi
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostEnvironmentsByIdRemoteStacksDirAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostEnvironmentsByIdRemoteStacksDirAnswer = result.Answer
 
-	return
+	return result, nil
 }

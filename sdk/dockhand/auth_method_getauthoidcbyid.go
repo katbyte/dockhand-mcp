@@ -5,8 +5,8 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
+	"strconv"
 
 	"github.com/katbyte/pandorest/client"
 )
@@ -32,7 +32,7 @@ func (r GetAuthOidcByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetAuthOidcByIdResponse) Record() (GetAuthOidcByIdAnswer, error) {
 	if r.Answer == nil {
-		return GetAuthOidcByIdAnswer{}, errors.New("GetAuthOidcById answered no GetAuthOidcByIdAnswer")
+		return GetAuthOidcByIdAnswer{}, errors.New("no GetAuthOidcByIdAnswer answered by GetAuthOidcById")
 	}
 
 	return *r.Answer, nil
@@ -47,12 +47,12 @@ func (c Client) GetAuthOidcById(ctx context.Context, id int) (result GetAuthOidc
 		},
 		HTTPMethod: http.MethodGet,
 		Operation:  "GetAuthOidcById",
-		Path:       fmt.Sprintf("/api/auth/oidc/%d", id),
+		Path:       "/api/auth/oidc/" + strconv.Itoa(id),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -61,15 +61,15 @@ func (c Client) GetAuthOidcById(ctx context.Context, id int) (result GetAuthOidc
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetAuthOidcByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetAuthOidcByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

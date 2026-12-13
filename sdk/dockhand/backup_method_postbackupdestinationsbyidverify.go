@@ -34,7 +34,7 @@ func (r PostBackupDestinationsByIdVerifyResponse) Answered() bool { return r.Ans
 // error when the server answered none.
 func (r PostBackupDestinationsByIdVerifyResponse) Record() (PostBackupDestinationsByIdVerifyAnswer, error) {
 	if r.Answer == nil {
-		return PostBackupDestinationsByIdVerifyAnswer{}, errors.New("PostBackupDestinationsByIdVerify answered no PostBackupDestinationsByIdVerifyAnswer")
+		return PostBackupDestinationsByIdVerifyAnswer{}, errors.New("no PostBackupDestinationsByIdVerifyAnswer answered by PostBackupDestinationsByIdVerify")
 	}
 
 	return *r.Answer, nil
@@ -57,15 +57,13 @@ func (o PostBackupDestinationsByIdVerifyOptions) ToHeaders() *client.Headers {
 
 // ToQuery returns the query parameters the options set.
 func (o PostBackupDestinationsByIdVerifyOptions) ToQuery() *client.QueryParams {
-	out := client.QueryParams{}
-	return &out
+	return &client.QueryParams{}
 }
 
 // PostBackupDestinationsByIdVerify calls POST /api/backup/destinations/{id}/verify. Verify the integrity of a destination's backups by reading a data subset, streaming progress as a Server-Sent Events job.
 func (c Client) PostBackupDestinationsByIdVerify(ctx context.Context, id BackupDestinationID, input PostBackupDestinationsByIdVerifyRequest, options ...PostBackupDestinationsByIdVerifyOptions) (result PostBackupDestinationsByIdVerifyResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostBackupDestinationsByIdVerify takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostBackupDestinationsByIdVerify, not %d", len(options))
 	}
 	var option PostBackupDestinationsByIdVerifyOptions
 	if len(options) == 1 {
@@ -81,16 +79,16 @@ func (c Client) PostBackupDestinationsByIdVerify(ctx context.Context, id BackupD
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostBackupDestinationsByIdVerify",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/backup/destinations/%s/verify", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:          "/api/backup/destinations/" + url.PathEscape(strconv.Itoa(int(id))) + "/verify",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -99,15 +97,15 @@ func (c Client) PostBackupDestinationsByIdVerify(ctx context.Context, id BackupD
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostBackupDestinationsByIdVerifyAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostBackupDestinationsByIdVerifyAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -31,7 +31,7 @@ func (r GetAuthProvidersResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetAuthProvidersResponse) Record() (GetAuthProvidersAnswer, error) {
 	if r.Answer == nil {
-		return GetAuthProvidersAnswer{}, errors.New("GetAuthProviders answered no GetAuthProvidersAnswer")
+		return GetAuthProvidersAnswer{}, errors.New("no GetAuthProvidersAnswer answered by GetAuthProviders")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) GetAuthProviders(ctx context.Context) (result GetAuthProvidersRe
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) GetAuthProviders(ctx context.Context) (result GetAuthProvidersRe
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetAuthProvidersAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetAuthProvidersAnswer = result.Answer
 
-	return
+	return result, nil
 }

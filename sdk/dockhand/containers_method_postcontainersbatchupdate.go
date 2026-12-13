@@ -32,7 +32,7 @@ func (r PostContainersBatchUpdateResponse) Answered() bool { return r.Answer != 
 // error when the server answered none.
 func (r PostContainersBatchUpdateResponse) Record() (PostContainersBatchUpdateAnswer, error) {
 	if r.Answer == nil {
-		return PostContainersBatchUpdateAnswer{}, errors.New("PostContainersBatchUpdate answered no PostContainersBatchUpdateAnswer")
+		return PostContainersBatchUpdateAnswer{}, errors.New("no PostContainersBatchUpdateAnswer answered by PostContainersBatchUpdate")
 	}
 
 	return *r.Answer, nil
@@ -46,8 +46,7 @@ type PostContainersBatchUpdateOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostContainersBatchUpdateOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -75,11 +74,11 @@ func (c Client) PostContainersBatchUpdate(ctx context.Context, input PostContain
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -88,15 +87,15 @@ func (c Client) PostContainersBatchUpdate(ctx context.Context, input PostContain
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostContainersBatchUpdateAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostContainersBatchUpdateAnswer = result.Answer
 
-	return
+	return result, nil
 }

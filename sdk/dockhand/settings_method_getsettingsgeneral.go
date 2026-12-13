@@ -31,7 +31,7 @@ func (r GetSettingsGeneralResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetSettingsGeneralResponse) Record() (GetSettingsGeneralAnswer, error) {
 	if r.Answer == nil {
-		return GetSettingsGeneralAnswer{}, errors.New("GetSettingsGeneral answered no GetSettingsGeneralAnswer")
+		return GetSettingsGeneralAnswer{}, errors.New("no GetSettingsGeneralAnswer answered by GetSettingsGeneral")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) GetSettingsGeneral(ctx context.Context) (result GetSettingsGener
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) GetSettingsGeneral(ctx context.Context) (result GetSettingsGener
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetSettingsGeneralAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetSettingsGeneralAnswer = result.Answer
 
-	return
+	return result, nil
 }

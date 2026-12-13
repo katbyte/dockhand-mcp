@@ -34,7 +34,7 @@ func (r GetStacksByNameEnvRawResponse) Answered() bool { return r.Answer != nil 
 // error when the server answered none.
 func (r GetStacksByNameEnvRawResponse) Record() (GetStacksByNameEnvRawAnswer, error) {
 	if r.Answer == nil {
-		return GetStacksByNameEnvRawAnswer{}, errors.New("GetStacksByNameEnvRaw answered no GetStacksByNameEnvRawAnswer")
+		return GetStacksByNameEnvRawAnswer{}, errors.New("no GetStacksByNameEnvRawAnswer answered by GetStacksByNameEnvRaw")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type GetStacksByNameEnvRawOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetStacksByNameEnvRawOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o GetStacksByNameEnvRawOptions) ToQuery() *client.QueryParams {
 // GetStacksByNameEnvRaw calls GET /api/stacks/{name}/env/raw. Get the raw .env file content as-is (comments and formatting preserved) for a stack.
 func (c Client) GetStacksByNameEnvRaw(ctx context.Context, name string, options ...GetStacksByNameEnvRawOptions) (result GetStacksByNameEnvRawResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetStacksByNameEnvRaw takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetStacksByNameEnvRaw, not %d", len(options))
 	}
 	var option GetStacksByNameEnvRawOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) GetStacksByNameEnvRaw(ctx context.Context, name string, options 
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetStacksByNameEnvRaw",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/stacks/%s/env/raw", url.PathEscape(name)),
+		Path:          "/api/stacks/" + url.PathEscape(name) + "/env/raw",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) GetStacksByNameEnvRaw(ctx context.Context, name string, options 
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetStacksByNameEnvRawAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetStacksByNameEnvRawAnswer = result.Answer
 
-	return
+	return result, nil
 }

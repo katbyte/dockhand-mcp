@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostContainersByIdFilesRenameResponse) Answered() bool { return r.Answer
 // error when the server answered none.
 func (r PostContainersByIdFilesRenameResponse) Record() (PostContainersByIdFilesRenameAnswer, error) {
 	if r.Answer == nil {
-		return PostContainersByIdFilesRenameAnswer{}, errors.New("PostContainersByIdFilesRename answered no PostContainersByIdFilesRenameAnswer")
+		return PostContainersByIdFilesRenameAnswer{}, errors.New("no PostContainersByIdFilesRenameAnswer answered by PostContainersByIdFilesRename")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +47,7 @@ type PostContainersByIdFilesRenameOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostContainersByIdFilesRenameOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -72,16 +70,16 @@ func (c Client) PostContainersByIdFilesRename(ctx context.Context, id string, in
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostContainersByIdFilesRename",
 		OptionsObject: options,
-		Path:          fmt.Sprintf("/api/containers/%s/files/rename", url.PathEscape(id)),
+		Path:          "/api/containers/" + url.PathEscape(id) + "/files/rename",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -90,15 +88,15 @@ func (c Client) PostContainersByIdFilesRename(ctx context.Context, id string, in
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostContainersByIdFilesRenameAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostContainersByIdFilesRenameAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -31,7 +31,7 @@ func (r PostIconsSelfhstBatchResponse) Answered() bool { return r.Answer != nil 
 // error when the server answered none.
 func (r PostIconsSelfhstBatchResponse) Record() (PostIconsSelfhstBatchAnswer, error) {
 	if r.Answer == nil {
-		return PostIconsSelfhstBatchAnswer{}, errors.New("PostIconsSelfhstBatch answered no PostIconsSelfhstBatchAnswer")
+		return PostIconsSelfhstBatchAnswer{}, errors.New("no PostIconsSelfhstBatchAnswer answered by PostIconsSelfhstBatch")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostIconsSelfhstBatch(ctx context.Context, input PostIconsSelfhs
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostIconsSelfhstBatch(ctx context.Context, input PostIconsSelfhs
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostIconsSelfhstBatchAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostIconsSelfhstBatchAnswer = result.Answer
 
-	return
+	return result, nil
 }

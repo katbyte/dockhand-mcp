@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PutRegistriesByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PutRegistriesByIdResponse) Record() (PutRegistriesByIdAnswer, error) {
 	if r.Answer == nil {
-		return PutRegistriesByIdAnswer{}, errors.New("PutRegistriesById answered no PutRegistriesByIdAnswer")
+		return PutRegistriesByIdAnswer{}, errors.New("no PutRegistriesByIdAnswer answered by PutRegistriesById")
 	}
 
 	return *r.Answer, nil
@@ -50,16 +49,16 @@ func (c Client) PutRegistriesById(ctx context.Context, id RegistryID, input PutR
 		},
 		HTTPMethod: http.MethodPut,
 		Operation:  "PutRegistriesById",
-		Path:       fmt.Sprintf("/api/registries/%s", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/registries/" + url.PathEscape(strconv.Itoa(int(id))),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -68,15 +67,15 @@ func (c Client) PutRegistriesById(ctx context.Context, id RegistryID, input PutR
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PutRegistriesByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PutRegistriesByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

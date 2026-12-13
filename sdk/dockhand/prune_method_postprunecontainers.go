@@ -33,7 +33,7 @@ func (r PostPruneContainersResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostPruneContainersResponse) Record() (PostPruneContainersAnswer, error) {
 	if r.Answer == nil {
-		return PostPruneContainersAnswer{}, errors.New("PostPruneContainers answered no PostPruneContainersAnswer")
+		return PostPruneContainersAnswer{}, errors.New("no PostPruneContainersAnswer answered by PostPruneContainers")
 	}
 
 	return *r.Answer, nil
@@ -47,8 +47,7 @@ type PostPruneContainersOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostPruneContainersOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -63,8 +62,7 @@ func (o PostPruneContainersOptions) ToQuery() *client.QueryParams {
 // PostPruneContainers calls POST /api/prune/containers. Prune (delete) all stopped containers in the target environment.
 func (c Client) PostPruneContainers(ctx context.Context, options ...PostPruneContainersOptions) (result PostPruneContainersResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostPruneContainers takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostPruneContainers, not %d", len(options))
 	}
 	var option PostPruneContainersOptions
 	if len(options) == 1 {
@@ -84,7 +82,7 @@ func (c Client) PostPruneContainers(ctx context.Context, options ...PostPruneCon
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -93,15 +91,15 @@ func (c Client) PostPruneContainers(ctx context.Context, options ...PostPruneCon
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostPruneContainersAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostPruneContainersAnswer = result.Answer
 
-	return
+	return result, nil
 }

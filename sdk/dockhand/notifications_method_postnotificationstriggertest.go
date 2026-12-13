@@ -31,7 +31,7 @@ func (r PostNotificationsTriggerTestResponse) Answered() bool { return r.Answer 
 // error when the server answered none.
 func (r PostNotificationsTriggerTestResponse) Record() (PostNotificationsTriggerTestAnswer, error) {
 	if r.Answer == nil {
-		return PostNotificationsTriggerTestAnswer{}, errors.New("PostNotificationsTriggerTest answered no PostNotificationsTriggerTestAnswer")
+		return PostNotificationsTriggerTestAnswer{}, errors.New("no PostNotificationsTriggerTestAnswer answered by PostNotificationsTriggerTest")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostNotificationsTriggerTest(ctx context.Context, input PostNoti
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostNotificationsTriggerTest(ctx context.Context, input PostNoti
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostNotificationsTriggerTestAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostNotificationsTriggerTestAnswer = result.Answer
 
-	return
+	return result, nil
 }

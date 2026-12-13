@@ -4,8 +4,8 @@ package dockhand
 
 import (
 	"context"
-	"fmt"
 	"net/http"
+	"strconv"
 
 	"github.com/katbyte/pandorest/client"
 )
@@ -23,12 +23,12 @@ func (c Client) PostAuthLdapByIdTest(ctx context.Context, id int) (result PostAu
 		},
 		HTTPMethod: http.MethodPost,
 		Operation:  "PostAuthLdapByIdTest",
-		Path:       fmt.Sprintf("/api/auth/ldap/%d/test", id),
+		Path:       "/api/auth/ldap/" + strconv.Itoa(id) + "/test",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -37,8 +37,8 @@ func (c Client) PostAuthLdapByIdTest(ctx context.Context, id int) (result PostAu
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	return
+	return result, nil
 }

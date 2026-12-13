@@ -5,9 +5,9 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
+	"strconv"
 
 	"github.com/katbyte/pandorest/client"
 )
@@ -33,7 +33,7 @@ func (r DeleteSchedulesByTypeByIdResponse) Answered() bool { return r.Answer != 
 // error when the server answered none.
 func (r DeleteSchedulesByTypeByIdResponse) Record() (DeleteSchedulesByTypeByIdAnswer, error) {
 	if r.Answer == nil {
-		return DeleteSchedulesByTypeByIdAnswer{}, errors.New("DeleteSchedulesByTypeById answered no DeleteSchedulesByTypeByIdAnswer")
+		return DeleteSchedulesByTypeByIdAnswer{}, errors.New("no DeleteSchedulesByTypeByIdAnswer answered by DeleteSchedulesByTypeById")
 	}
 
 	return *r.Answer, nil
@@ -48,12 +48,12 @@ func (c Client) DeleteSchedulesByTypeById(ctx context.Context, typeParam string,
 		},
 		HTTPMethod: http.MethodDelete,
 		Operation:  "DeleteSchedulesByTypeById",
-		Path:       fmt.Sprintf("/api/schedules/%s/%d", url.PathEscape(typeParam), id),
+		Path:       "/api/schedules/" + url.PathEscape(typeParam) + "/" + strconv.Itoa(id),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -62,15 +62,15 @@ func (c Client) DeleteSchedulesByTypeById(ctx context.Context, typeParam string,
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteSchedulesByTypeByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteSchedulesByTypeByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

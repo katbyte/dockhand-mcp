@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostEnvironmentsByIdIconResponse) Answered() bool { return r.Answer != n
 // error when the server answered none.
 func (r PostEnvironmentsByIdIconResponse) Record() (PostEnvironmentsByIdIconAnswer, error) {
 	if r.Answer == nil {
-		return PostEnvironmentsByIdIconAnswer{}, errors.New("PostEnvironmentsByIdIcon answered no PostEnvironmentsByIdIconAnswer")
+		return PostEnvironmentsByIdIconAnswer{}, errors.New("no PostEnvironmentsByIdIconAnswer answered by PostEnvironmentsByIdIcon")
 	}
 
 	return *r.Answer, nil
@@ -50,16 +49,16 @@ func (c Client) PostEnvironmentsByIdIcon(ctx context.Context, id EnvironmentID, 
 		},
 		HTTPMethod: http.MethodPost,
 		Operation:  "PostEnvironmentsByIdIcon",
-		Path:       fmt.Sprintf("/api/environments/%s/icon", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/environments/" + url.PathEscape(strconv.Itoa(int(id))) + "/icon",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -68,15 +67,15 @@ func (c Client) PostEnvironmentsByIdIcon(ctx context.Context, id EnvironmentID, 
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostEnvironmentsByIdIconAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostEnvironmentsByIdIconAnswer = result.Answer
 
-	return
+	return result, nil
 }

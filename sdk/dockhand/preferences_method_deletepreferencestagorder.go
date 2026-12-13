@@ -31,7 +31,7 @@ func (r DeletePreferencesTagOrderResponse) Answered() bool { return r.Answer != 
 // error when the server answered none.
 func (r DeletePreferencesTagOrderResponse) Record() (DeletePreferencesTagOrderAnswer, error) {
 	if r.Answer == nil {
-		return DeletePreferencesTagOrderAnswer{}, errors.New("DeletePreferencesTagOrder answered no DeletePreferencesTagOrderAnswer")
+		return DeletePreferencesTagOrderAnswer{}, errors.New("no DeletePreferencesTagOrderAnswer answered by DeletePreferencesTagOrder")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) DeletePreferencesTagOrder(ctx context.Context) (result DeletePre
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) DeletePreferencesTagOrder(ctx context.Context) (result DeletePre
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeletePreferencesTagOrderAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeletePreferencesTagOrderAnswer = result.Answer
 
-	return
+	return result, nil
 }

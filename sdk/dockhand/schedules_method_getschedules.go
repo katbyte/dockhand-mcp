@@ -31,7 +31,7 @@ func (r GetSchedulesResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetSchedulesResponse) Record() (GetSchedulesAnswer, error) {
 	if r.Answer == nil {
-		return GetSchedulesAnswer{}, errors.New("GetSchedules answered no GetSchedulesAnswer")
+		return GetSchedulesAnswer{}, errors.New("no GetSchedulesAnswer answered by GetSchedules")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) GetSchedules(ctx context.Context) (result GetSchedulesResponse, 
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) GetSchedules(ctx context.Context) (result GetSchedulesResponse, 
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetSchedulesAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetSchedulesAnswer = result.Answer
 
-	return
+	return result, nil
 }

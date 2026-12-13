@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r GetGitStacksByIdEnvFilesResponse) Answered() bool { return r.Answer != n
 // error when the server answered none.
 func (r GetGitStacksByIdEnvFilesResponse) Record() (GetGitStacksByIdEnvFilesAnswer, error) {
 	if r.Answer == nil {
-		return GetGitStacksByIdEnvFilesAnswer{}, errors.New("GetGitStacksByIdEnvFiles answered no GetGitStacksByIdEnvFilesAnswer")
+		return GetGitStacksByIdEnvFilesAnswer{}, errors.New("no GetGitStacksByIdEnvFilesAnswer answered by GetGitStacksByIdEnvFiles")
 	}
 
 	return *r.Answer, nil
@@ -49,12 +48,12 @@ func (c Client) GetGitStacksByIdEnvFiles(ctx context.Context, id GitStackID) (re
 		},
 		HTTPMethod: http.MethodGet,
 		Operation:  "GetGitStacksByIdEnvFiles",
-		Path:       fmt.Sprintf("/api/git/stacks/%s/env-files", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/git/stacks/" + url.PathEscape(strconv.Itoa(int(id))) + "/env-files",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -63,15 +62,15 @@ func (c Client) GetGitStacksByIdEnvFiles(ctx context.Context, id GitStackID) (re
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetGitStacksByIdEnvFilesAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetGitStacksByIdEnvFilesAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostEnvironmentsByIdUpdateCheckResponse) Answered() bool { return r.Answ
 // error when the server answered none.
 func (r PostEnvironmentsByIdUpdateCheckResponse) Record() (PostEnvironmentsByIdUpdateCheckAnswer, error) {
 	if r.Answer == nil {
-		return PostEnvironmentsByIdUpdateCheckAnswer{}, errors.New("PostEnvironmentsByIdUpdateCheck answered no PostEnvironmentsByIdUpdateCheckAnswer")
+		return PostEnvironmentsByIdUpdateCheckAnswer{}, errors.New("no PostEnvironmentsByIdUpdateCheckAnswer answered by PostEnvironmentsByIdUpdateCheck")
 	}
 
 	return *r.Answer, nil
@@ -50,16 +49,16 @@ func (c Client) PostEnvironmentsByIdUpdateCheck(ctx context.Context, id Environm
 		},
 		HTTPMethod: http.MethodPost,
 		Operation:  "PostEnvironmentsByIdUpdateCheck",
-		Path:       fmt.Sprintf("/api/environments/%s/update-check", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/environments/" + url.PathEscape(strconv.Itoa(int(id))) + "/update-check",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -68,15 +67,15 @@ func (c Client) PostEnvironmentsByIdUpdateCheck(ctx context.Context, id Environm
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostEnvironmentsByIdUpdateCheckAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostEnvironmentsByIdUpdateCheckAnswer = result.Answer
 
-	return
+	return result, nil
 }

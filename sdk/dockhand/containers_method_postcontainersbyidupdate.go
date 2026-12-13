@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostContainersByIdUpdateResponse) Answered() bool { return r.Answer != n
 // error when the server answered none.
 func (r PostContainersByIdUpdateResponse) Record() (PostContainersByIdUpdateAnswer, error) {
 	if r.Answer == nil {
-		return PostContainersByIdUpdateAnswer{}, errors.New("PostContainersByIdUpdate answered no PostContainersByIdUpdateAnswer")
+		return PostContainersByIdUpdateAnswer{}, errors.New("no PostContainersByIdUpdateAnswer answered by PostContainersByIdUpdate")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +47,7 @@ type PostContainersByIdUpdateOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostContainersByIdUpdateOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -72,16 +70,16 @@ func (c Client) PostContainersByIdUpdate(ctx context.Context, id string, input P
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostContainersByIdUpdate",
 		OptionsObject: options,
-		Path:          fmt.Sprintf("/api/containers/%s/update", url.PathEscape(id)),
+		Path:          "/api/containers/" + url.PathEscape(id) + "/update",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -90,15 +88,15 @@ func (c Client) PostContainersByIdUpdate(ctx context.Context, id string, input P
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostContainersByIdUpdateAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostContainersByIdUpdateAnswer = result.Answer
 
-	return
+	return result, nil
 }

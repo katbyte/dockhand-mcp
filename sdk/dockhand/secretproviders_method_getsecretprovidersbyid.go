@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r GetSecretProvidersByIdResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r GetSecretProvidersByIdResponse) Record() (GetSecretProvidersByIdAnswer, error) {
 	if r.Answer == nil {
-		return GetSecretProvidersByIdAnswer{}, errors.New("GetSecretProvidersById answered no GetSecretProvidersByIdAnswer")
+		return GetSecretProvidersByIdAnswer{}, errors.New("no GetSecretProvidersByIdAnswer answered by GetSecretProvidersById")
 	}
 
 	return *r.Answer, nil
@@ -49,12 +48,12 @@ func (c Client) GetSecretProvidersById(ctx context.Context, id SecretProviderID)
 		},
 		HTTPMethod: http.MethodGet,
 		Operation:  "GetSecretProvidersById",
-		Path:       fmt.Sprintf("/api/secret-providers/%s", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/secret-providers/" + url.PathEscape(strconv.Itoa(int(id))),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -63,15 +62,15 @@ func (c Client) GetSecretProvidersById(ctx context.Context, id SecretProviderID)
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetSecretProvidersByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetSecretProvidersByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

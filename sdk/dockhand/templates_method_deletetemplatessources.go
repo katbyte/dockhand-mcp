@@ -32,7 +32,7 @@ func (r DeleteTemplatesSourcesResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r DeleteTemplatesSourcesResponse) Record() (DeleteTemplatesSourcesAnswer, error) {
 	if r.Answer == nil {
-		return DeleteTemplatesSourcesAnswer{}, errors.New("DeleteTemplatesSources answered no DeleteTemplatesSourcesAnswer")
+		return DeleteTemplatesSourcesAnswer{}, errors.New("no DeleteTemplatesSourcesAnswer answered by DeleteTemplatesSources")
 	}
 
 	return *r.Answer, nil
@@ -46,8 +46,7 @@ type DeleteTemplatesSourcesOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o DeleteTemplatesSourcesOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -74,7 +73,7 @@ func (c Client) DeleteTemplatesSources(ctx context.Context, options DeleteTempla
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -83,15 +82,15 @@ func (c Client) DeleteTemplatesSources(ctx context.Context, options DeleteTempla
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteTemplatesSourcesAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteTemplatesSourcesAnswer = result.Answer
 
-	return
+	return result, nil
 }

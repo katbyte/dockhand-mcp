@@ -34,7 +34,7 @@ func (r PostStacksByNameIconResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostStacksByNameIconResponse) Record() (PostStacksByNameIconAnswer, error) {
 	if r.Answer == nil {
-		return PostStacksByNameIconAnswer{}, errors.New("PostStacksByNameIcon answered no PostStacksByNameIconAnswer")
+		return PostStacksByNameIconAnswer{}, errors.New("no PostStacksByNameIconAnswer answered by PostStacksByNameIcon")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type PostStacksByNameIconOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostStacksByNameIconOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o PostStacksByNameIconOptions) ToQuery() *client.QueryParams {
 // PostStacksByNameIcon calls POST /api/stacks/{name}/icon. Set a stack's icon - either a name reference or an uploaded image.
 func (c Client) PostStacksByNameIcon(ctx context.Context, name string, input PostStacksByNameIconRequest, options ...PostStacksByNameIconOptions) (result PostStacksByNameIconResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostStacksByNameIcon takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostStacksByNameIcon, not %d", len(options))
 	}
 	var option PostStacksByNameIconOptions
 	if len(options) == 1 {
@@ -81,16 +79,16 @@ func (c Client) PostStacksByNameIcon(ctx context.Context, name string, input Pos
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostStacksByNameIcon",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/stacks/%s/icon", url.PathEscape(name)),
+		Path:          "/api/stacks/" + url.PathEscape(name) + "/icon",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -99,15 +97,15 @@ func (c Client) PostStacksByNameIcon(ctx context.Context, name string, input Pos
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostStacksByNameIconAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostStacksByNameIconAnswer = result.Answer
 
-	return
+	return result, nil
 }

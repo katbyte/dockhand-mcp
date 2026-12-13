@@ -33,7 +33,7 @@ func (r PostImagesScanResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostImagesScanResponse) Record() (PostImagesScanAnswer, error) {
 	if r.Answer == nil {
-		return PostImagesScanAnswer{}, errors.New("PostImagesScan answered no PostImagesScanAnswer")
+		return PostImagesScanAnswer{}, errors.New("no PostImagesScanAnswer answered by PostImagesScan")
 	}
 
 	return *r.Answer, nil
@@ -69,8 +69,7 @@ func (o PostImagesScanOptions) ToQuery() *client.QueryParams {
 // PostImagesScan calls POST /api/images/scan. Start a vulnerability scan of an image and stream scan progress as Server-Sent Events, persisting the results.
 func (c Client) PostImagesScan(ctx context.Context, input PostImagesScanRequest, options ...PostImagesScanOptions) (result PostImagesScanResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostImagesScan takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostImagesScan, not %d", len(options))
 	}
 	var option PostImagesScanOptions
 	if len(options) == 1 {
@@ -91,11 +90,11 @@ func (c Client) PostImagesScan(ctx context.Context, input PostImagesScanRequest,
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -104,15 +103,15 @@ func (c Client) PostImagesScan(ctx context.Context, input PostImagesScanRequest,
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostImagesScanAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostImagesScanAnswer = result.Answer
 
-	return
+	return result, nil
 }

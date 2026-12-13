@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostEnvironmentsByIdTimezoneResponse) Answered() bool { return r.Answer 
 // error when the server answered none.
 func (r PostEnvironmentsByIdTimezoneResponse) Record() (PostEnvironmentsByIdTimezoneAnswer, error) {
 	if r.Answer == nil {
-		return PostEnvironmentsByIdTimezoneAnswer{}, errors.New("PostEnvironmentsByIdTimezone answered no PostEnvironmentsByIdTimezoneAnswer")
+		return PostEnvironmentsByIdTimezoneAnswer{}, errors.New("no PostEnvironmentsByIdTimezoneAnswer answered by PostEnvironmentsByIdTimezone")
 	}
 
 	return *r.Answer, nil
@@ -50,16 +49,16 @@ func (c Client) PostEnvironmentsByIdTimezone(ctx context.Context, id Environment
 		},
 		HTTPMethod: http.MethodPost,
 		Operation:  "PostEnvironmentsByIdTimezone",
-		Path:       fmt.Sprintf("/api/environments/%s/timezone", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/environments/" + url.PathEscape(strconv.Itoa(int(id))) + "/timezone",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -68,15 +67,15 @@ func (c Client) PostEnvironmentsByIdTimezone(ctx context.Context, id Environment
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostEnvironmentsByIdTimezoneAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostEnvironmentsByIdTimezoneAnswer = result.Answer
 
-	return
+	return result, nil
 }

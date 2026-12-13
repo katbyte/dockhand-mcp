@@ -33,7 +33,7 @@ func (r GetSettingsScannerResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetSettingsScannerResponse) Record() (GetSettingsScannerAnswer, error) {
 	if r.Answer == nil {
-		return GetSettingsScannerAnswer{}, errors.New("GetSettingsScanner answered no GetSettingsScannerAnswer")
+		return GetSettingsScannerAnswer{}, errors.New("no GetSettingsScannerAnswer answered by GetSettingsScanner")
 	}
 
 	return *r.Answer, nil
@@ -56,8 +56,7 @@ type GetSettingsScannerOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetSettingsScannerOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -81,8 +80,7 @@ func (o GetSettingsScannerOptions) ToQuery() *client.QueryParams {
 // GetSettingsScanner calls GET /api/settings/scanner. Get the vulnerability-scanner settings for an environment, plus (unless settingsOnly) scanner availability, versions and optional update info.
 func (c Client) GetSettingsScanner(ctx context.Context, options ...GetSettingsScannerOptions) (result GetSettingsScannerResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetSettingsScanner takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetSettingsScanner, not %d", len(options))
 	}
 	var option GetSettingsScannerOptions
 	if len(options) == 1 {
@@ -102,7 +100,7 @@ func (c Client) GetSettingsScanner(ctx context.Context, options ...GetSettingsSc
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -111,15 +109,15 @@ func (c Client) GetSettingsScanner(ctx context.Context, options ...GetSettingsSc
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetSettingsScannerAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetSettingsScannerAnswer = result.Answer
 
-	return
+	return result, nil
 }

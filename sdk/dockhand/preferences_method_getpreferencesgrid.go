@@ -31,7 +31,7 @@ func (r GetPreferencesGridResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetPreferencesGridResponse) Record() (GetPreferencesGridAnswer, error) {
 	if r.Answer == nil {
-		return GetPreferencesGridAnswer{}, errors.New("GetPreferencesGrid answered no GetPreferencesGridAnswer")
+		return GetPreferencesGridAnswer{}, errors.New("no GetPreferencesGridAnswer answered by GetPreferencesGrid")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) GetPreferencesGrid(ctx context.Context) (result GetPreferencesGr
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) GetPreferencesGrid(ctx context.Context) (result GetPreferencesGr
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetPreferencesGridAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetPreferencesGridAnswer = result.Answer
 
-	return
+	return result, nil
 }

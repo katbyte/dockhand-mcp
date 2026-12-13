@@ -32,7 +32,7 @@ func (r DeleteHawserTokensResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r DeleteHawserTokensResponse) Record() (DeleteHawserTokensAnswer, error) {
 	if r.Answer == nil {
-		return DeleteHawserTokensAnswer{}, errors.New("DeleteHawserTokens answered no DeleteHawserTokensAnswer")
+		return DeleteHawserTokensAnswer{}, errors.New("no DeleteHawserTokensAnswer answered by DeleteHawserTokens")
 	}
 
 	return *r.Answer, nil
@@ -46,8 +46,7 @@ type DeleteHawserTokensOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o DeleteHawserTokensOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -74,7 +73,7 @@ func (c Client) DeleteHawserTokens(ctx context.Context, options DeleteHawserToke
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -83,15 +82,15 @@ func (c Client) DeleteHawserTokens(ctx context.Context, options DeleteHawserToke
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteHawserTokensAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteHawserTokensAnswer = result.Answer
 
-	return
+	return result, nil
 }

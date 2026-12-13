@@ -34,7 +34,7 @@ func (r PostNetworksByIdDisconnectResponse) Answered() bool { return r.Answer !=
 // error when the server answered none.
 func (r PostNetworksByIdDisconnectResponse) Record() (PostNetworksByIdDisconnectAnswer, error) {
 	if r.Answer == nil {
-		return PostNetworksByIdDisconnectAnswer{}, errors.New("PostNetworksByIdDisconnect answered no PostNetworksByIdDisconnectAnswer")
+		return PostNetworksByIdDisconnectAnswer{}, errors.New("no PostNetworksByIdDisconnectAnswer answered by PostNetworksByIdDisconnect")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type PostNetworksByIdDisconnectOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostNetworksByIdDisconnectOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o PostNetworksByIdDisconnectOptions) ToQuery() *client.QueryParams {
 // PostNetworksByIdDisconnect calls POST /api/networks/{id}/disconnect. Disconnect a container from a Docker network (optionally forcing the disconnect).
 func (c Client) PostNetworksByIdDisconnect(ctx context.Context, id string, input PostNetworksByIdDisconnectRequest, options ...PostNetworksByIdDisconnectOptions) (result PostNetworksByIdDisconnectResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostNetworksByIdDisconnect takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostNetworksByIdDisconnect, not %d", len(options))
 	}
 	var option PostNetworksByIdDisconnectOptions
 	if len(options) == 1 {
@@ -81,16 +79,16 @@ func (c Client) PostNetworksByIdDisconnect(ctx context.Context, id string, input
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostNetworksByIdDisconnect",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/networks/%s/disconnect", url.PathEscape(id)),
+		Path:          "/api/networks/" + url.PathEscape(id) + "/disconnect",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -99,15 +97,15 @@ func (c Client) PostNetworksByIdDisconnect(ctx context.Context, id string, input
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostNetworksByIdDisconnectAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostNetworksByIdDisconnectAnswer = result.Answer
 
-	return
+	return result, nil
 }

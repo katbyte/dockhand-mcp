@@ -34,7 +34,7 @@ func (r PostVolumesByNameCloneResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r PostVolumesByNameCloneResponse) Record() (PostVolumesByNameCloneAnswer, error) {
 	if r.Answer == nil {
-		return PostVolumesByNameCloneAnswer{}, errors.New("PostVolumesByNameClone answered no PostVolumesByNameCloneAnswer")
+		return PostVolumesByNameCloneAnswer{}, errors.New("no PostVolumesByNameCloneAnswer answered by PostVolumesByNameClone")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type PostVolumesByNameCloneOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostVolumesByNameCloneOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o PostVolumesByNameCloneOptions) ToQuery() *client.QueryParams {
 // PostVolumesByNameClone calls POST /api/volumes/{name}/clone. Clone a Docker volume into a new named volume, copying the data with a temporary helper container and preserving driver/options/labels.
 func (c Client) PostVolumesByNameClone(ctx context.Context, name string, input PostVolumesByNameCloneRequest, options ...PostVolumesByNameCloneOptions) (result PostVolumesByNameCloneResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostVolumesByNameClone takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostVolumesByNameClone, not %d", len(options))
 	}
 	var option PostVolumesByNameCloneOptions
 	if len(options) == 1 {
@@ -81,16 +79,16 @@ func (c Client) PostVolumesByNameClone(ctx context.Context, name string, input P
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostVolumesByNameClone",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/volumes/%s/clone", url.PathEscape(name)),
+		Path:          "/api/volumes/" + url.PathEscape(name) + "/clone",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -99,15 +97,15 @@ func (c Client) PostVolumesByNameClone(ctx context.Context, name string, input P
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostVolumesByNameCloneAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostVolumesByNameCloneAnswer = result.Answer
 
-	return
+	return result, nil
 }

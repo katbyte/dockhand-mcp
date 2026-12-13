@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostGitStacksByIdWebhookResponse) Answered() bool { return r.Answer != n
 // error when the server answered none.
 func (r PostGitStacksByIdWebhookResponse) Record() (PostGitStacksByIdWebhookAnswer, error) {
 	if r.Answer == nil {
-		return PostGitStacksByIdWebhookAnswer{}, errors.New("PostGitStacksByIdWebhook answered no PostGitStacksByIdWebhookAnswer")
+		return PostGitStacksByIdWebhookAnswer{}, errors.New("no PostGitStacksByIdWebhookAnswer answered by PostGitStacksByIdWebhook")
 	}
 
 	return *r.Answer, nil
@@ -49,12 +48,12 @@ func (c Client) PostGitStacksByIdWebhook(ctx context.Context, id GitStackID) (re
 		},
 		HTTPMethod: http.MethodPost,
 		Operation:  "PostGitStacksByIdWebhook",
-		Path:       fmt.Sprintf("/api/git/stacks/%s/webhook", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/git/stacks/" + url.PathEscape(strconv.Itoa(int(id))) + "/webhook",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -63,15 +62,15 @@ func (c Client) PostGitStacksByIdWebhook(ctx context.Context, id GitStackID) (re
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostGitStacksByIdWebhookAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostGitStacksByIdWebhookAnswer = result.Answer
 
-	return
+	return result, nil
 }

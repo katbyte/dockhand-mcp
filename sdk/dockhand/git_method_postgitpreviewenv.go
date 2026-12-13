@@ -31,7 +31,7 @@ func (r PostGitPreviewEnvResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostGitPreviewEnvResponse) Record() (PostGitPreviewEnvAnswer, error) {
 	if r.Answer == nil {
-		return PostGitPreviewEnvAnswer{}, errors.New("PostGitPreviewEnv answered no PostGitPreviewEnvAnswer")
+		return PostGitPreviewEnvAnswer{}, errors.New("no PostGitPreviewEnvAnswer answered by PostGitPreviewEnv")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostGitPreviewEnv(ctx context.Context, input PostGitPreviewEnvRe
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostGitPreviewEnv(ctx context.Context, input PostGitPreviewEnvRe
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostGitPreviewEnvAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostGitPreviewEnvAnswer = result.Answer
 
-	return
+	return result, nil
 }

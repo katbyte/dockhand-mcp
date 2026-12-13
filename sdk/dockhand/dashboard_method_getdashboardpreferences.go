@@ -31,7 +31,7 @@ func (r GetDashboardPreferencesResponse) Answered() bool { return r.Answer != ni
 // error when the server answered none.
 func (r GetDashboardPreferencesResponse) Record() (GetDashboardPreferencesAnswer, error) {
 	if r.Answer == nil {
-		return GetDashboardPreferencesAnswer{}, errors.New("GetDashboardPreferences answered no GetDashboardPreferencesAnswer")
+		return GetDashboardPreferencesAnswer{}, errors.New("no GetDashboardPreferencesAnswer answered by GetDashboardPreferences")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) GetDashboardPreferences(ctx context.Context) (result GetDashboar
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) GetDashboardPreferences(ctx context.Context) (result GetDashboar
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetDashboardPreferencesAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetDashboardPreferencesAnswer = result.Answer
 
-	return
+	return result, nil
 }

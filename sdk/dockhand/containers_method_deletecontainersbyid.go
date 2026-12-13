@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r DeleteContainersByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r DeleteContainersByIdResponse) Record() (DeleteContainersByIdAnswer, error) {
 	if r.Answer == nil {
-		return DeleteContainersByIdAnswer{}, errors.New("DeleteContainersById answered no DeleteContainersByIdAnswer")
+		return DeleteContainersByIdAnswer{}, errors.New("no DeleteContainersByIdAnswer answered by DeleteContainersById")
 	}
 
 	return *r.Answer, nil
@@ -51,8 +50,7 @@ type DeleteContainersByIdOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o DeleteContainersByIdOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -77,12 +75,12 @@ func (c Client) DeleteContainersById(ctx context.Context, id string, options Del
 		HTTPMethod:    http.MethodDelete,
 		Operation:     "DeleteContainersById",
 		OptionsObject: options,
-		Path:          fmt.Sprintf("/api/containers/%s", url.PathEscape(id)),
+		Path:          "/api/containers/" + url.PathEscape(id),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -91,15 +89,15 @@ func (c Client) DeleteContainersById(ctx context.Context, id string, options Del
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteContainersByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteContainersByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

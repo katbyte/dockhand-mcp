@@ -33,7 +33,7 @@ func (r GetStacksBasePathResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetStacksBasePathResponse) Record() (GetStacksBasePathAnswer, error) {
 	if r.Answer == nil {
-		return GetStacksBasePathAnswer{}, errors.New("GetStacksBasePath answered no GetStacksBasePathAnswer")
+		return GetStacksBasePathAnswer{}, errors.New("no GetStacksBasePathAnswer answered by GetStacksBasePath")
 	}
 
 	return *r.Answer, nil
@@ -47,8 +47,7 @@ type GetStacksBasePathOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetStacksBasePathOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -63,8 +62,7 @@ func (o GetStacksBasePathOptions) ToQuery() *client.QueryParams {
 // GetStacksBasePath calls GET /api/stacks/base-path. Return the default Dockhand stacks directory ($DATA_DIR/stacks/) where new stacks are stored by default.
 func (c Client) GetStacksBasePath(ctx context.Context, options ...GetStacksBasePathOptions) (result GetStacksBasePathResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetStacksBasePath takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetStacksBasePath, not %d", len(options))
 	}
 	var option GetStacksBasePathOptions
 	if len(options) == 1 {
@@ -84,7 +82,7 @@ func (c Client) GetStacksBasePath(ctx context.Context, options ...GetStacksBaseP
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -93,15 +91,15 @@ func (c Client) GetStacksBasePath(ctx context.Context, options ...GetStacksBaseP
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetStacksBasePathAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetStacksBasePathAnswer = result.Answer
 
-	return
+	return result, nil
 }

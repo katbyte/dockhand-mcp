@@ -4,7 +4,6 @@ package dockhand
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -30,12 +29,12 @@ func (c Client) GetUsersByIdRoles(ctx context.Context, id UserID) (result GetUse
 		},
 		HTTPMethod: http.MethodGet,
 		Operation:  "GetUsersByIdRoles",
-		Path:       fmt.Sprintf("/api/users/%s/roles", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/users/" + url.PathEscape(strconv.Itoa(int(id))) + "/roles",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -44,12 +43,12 @@ func (c Client) GetUsersByIdRoles(ctx context.Context, id UserID) (result GetUse
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = resp.Unmarshal(&result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(&result.Answer); err != nil {
+		return result, err
 	}
 
-	return
+	return result, nil
 }

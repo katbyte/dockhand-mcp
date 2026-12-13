@@ -31,7 +31,7 @@ func (r PostConfigSetsResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostConfigSetsResponse) Record() (PostConfigSetsAnswer, error) {
 	if r.Answer == nil {
-		return PostConfigSetsAnswer{}, errors.New("PostConfigSets answered no PostConfigSetsAnswer")
+		return PostConfigSetsAnswer{}, errors.New("no PostConfigSetsAnswer answered by PostConfigSets")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostConfigSets(ctx context.Context, input PostConfigSetsRequest)
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostConfigSets(ctx context.Context, input PostConfigSetsRequest)
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostConfigSetsAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostConfigSetsAnswer = result.Answer
 
-	return
+	return result, nil
 }

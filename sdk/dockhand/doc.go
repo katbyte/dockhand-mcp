@@ -29,22 +29,22 @@
 // when nothing was answered, and Record() hands it back by value with an
 // error when none came. HttpResponse is set whenever the server answered,
 // including alongside an error. An operation that answers a file has no
-// Answer: WriteTo(w) copies the file out and closes the body, Bytes(max)
+// Answer: WriteTo(w) copies the file out and closes the body, Bytes(limit)
 // reads it whole up to a size, Reader() hands the body over with its content
 // type, ContentLength() and Filename() say what the server said of it, and
 // the body is also still in HttpResponse.Body. A status the operation does
 // not document is an error: client.StatusCode reads the status from it, and
 // IsNotFound and the other Is helpers say which it is.
 //
+// Nearly every call that is about a Docker host takes it as the query parameter env, the environment's number from GetEnvironments. Left out, most calls answer with nothing rather than an error, so a caller sets it.
+//
 // # Ids
 //
 // EnvironmentID, NotificationID, RegistryID, UserID, RoleID, GitRepositoryID, GitCredentialID, GitStackID, SecretProviderID, ConfigSetID, TagID, TemplateSourceID, BackupDestinationID, BackupConfigID are kinds of id the package tells apart, each a bare named type over
 // the int or string the document declares, so that one kind where another goes
 // does not compile. Where an id sits among the options it is held by value and
-// sent when not zero. int(id) and SeriesID(n) convert one value, client.IDs and
+// sent when not zero. int(id) and EnvironmentID(n) convert one value, client.IDs and
 // client.StringIDs a list.
-//
-// Nearly every call that is about a Docker host takes it as the query parameter env, the environment's number from GetEnvironments. Left out, most calls answer with nothing rather than an error, so a caller sets it.
 //
 // # Workarounds
 //

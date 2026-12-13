@@ -30,7 +30,7 @@ func TestOperationPostPruneImages(t *testing.T) {
 	if got := r.Header.Get("Accept"); got != "v-Accept" {
 		t.Errorf("header Accept = %q, want %q", got, "v-Accept")
 	}
-	if result.HttpResponse == nil || result.HttpResponse.StatusCode != 200 {
+	if result.HttpResponse == nil || result.HttpResponse.StatusCode != http.StatusOK {
 		t.Fatalf("HttpResponse = %+v", result.HttpResponse)
 	}
 	if result.Answer == nil || !result.Answered() {
@@ -39,7 +39,7 @@ func TestOperationPostPruneImages(t *testing.T) {
 	if result.PostPruneImagesAnswer != result.Answer {
 		t.Error("the embedded answer is not the answer")
 	}
-	if record, err := result.Record(); err != nil || !reflect.DeepEqual(record, *result.Answer) {
+	if record, err := result.Record(); err != nil || !reflect.DeepEqual(&record, result.Answer) {
 		t.Errorf("Record = %+v, %v", record, err)
 	}
 

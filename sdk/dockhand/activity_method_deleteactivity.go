@@ -31,7 +31,7 @@ func (r DeleteActivityResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r DeleteActivityResponse) Record() (DeleteActivityAnswer, error) {
 	if r.Answer == nil {
-		return DeleteActivityAnswer{}, errors.New("DeleteActivity answered no DeleteActivityAnswer")
+		return DeleteActivityAnswer{}, errors.New("no DeleteActivityAnswer answered by DeleteActivity")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) DeleteActivity(ctx context.Context) (result DeleteActivityRespon
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) DeleteActivity(ctx context.Context) (result DeleteActivityRespon
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteActivityAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteActivityAnswer = result.Answer
 
-	return
+	return result, nil
 }

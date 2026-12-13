@@ -5,9 +5,9 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
+	"strconv"
 
 	"github.com/katbyte/pandorest/client"
 )
@@ -33,7 +33,7 @@ func (r DeleteStacksByNameDeploysByRunIdResponse) Answered() bool { return r.Ans
 // error when the server answered none.
 func (r DeleteStacksByNameDeploysByRunIdResponse) Record() (DeleteStacksByNameDeploysByRunIdAnswer, error) {
 	if r.Answer == nil {
-		return DeleteStacksByNameDeploysByRunIdAnswer{}, errors.New("DeleteStacksByNameDeploysByRunId answered no DeleteStacksByNameDeploysByRunIdAnswer")
+		return DeleteStacksByNameDeploysByRunIdAnswer{}, errors.New("no DeleteStacksByNameDeploysByRunIdAnswer answered by DeleteStacksByNameDeploysByRunId")
 	}
 
 	return *r.Answer, nil
@@ -48,12 +48,12 @@ func (c Client) DeleteStacksByNameDeploysByRunId(ctx context.Context, name strin
 		},
 		HTTPMethod: http.MethodDelete,
 		Operation:  "DeleteStacksByNameDeploysByRunId",
-		Path:       fmt.Sprintf("/api/stacks/%s/deploys/%d", url.PathEscape(name), runId),
+		Path:       "/api/stacks/" + url.PathEscape(name) + "/deploys/" + strconv.Itoa(runId),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -62,15 +62,15 @@ func (c Client) DeleteStacksByNameDeploysByRunId(ctx context.Context, name strin
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteStacksByNameDeploysByRunIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteStacksByNameDeploysByRunIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

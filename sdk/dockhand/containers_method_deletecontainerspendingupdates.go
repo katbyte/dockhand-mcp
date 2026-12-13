@@ -32,7 +32,7 @@ func (r DeleteContainersPendingUpdatesResponse) Answered() bool { return r.Answe
 // error when the server answered none.
 func (r DeleteContainersPendingUpdatesResponse) Record() (DeleteContainersPendingUpdatesAnswer, error) {
 	if r.Answer == nil {
-		return DeleteContainersPendingUpdatesAnswer{}, errors.New("DeleteContainersPendingUpdates answered no DeleteContainersPendingUpdatesAnswer")
+		return DeleteContainersPendingUpdatesAnswer{}, errors.New("no DeleteContainersPendingUpdatesAnswer answered by DeleteContainersPendingUpdates")
 	}
 
 	return *r.Answer, nil
@@ -49,8 +49,7 @@ type DeleteContainersPendingUpdatesOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o DeleteContainersPendingUpdatesOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -80,7 +79,7 @@ func (c Client) DeleteContainersPendingUpdates(ctx context.Context, options Dele
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -89,15 +88,15 @@ func (c Client) DeleteContainersPendingUpdates(ctx context.Context, options Dele
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteContainersPendingUpdatesAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteContainersPendingUpdatesAnswer = result.Answer
 
-	return
+	return result, nil
 }

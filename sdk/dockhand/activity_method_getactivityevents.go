@@ -23,7 +23,7 @@ type GetActivityEventsResponse struct {
 // answer, so a deferred Close is always safe. The body stays readable after
 // the result goes out of scope, and has no size or time limit of the client's:
 // the caller's context is the one bound on a slow read.
-func (r GetActivityEventsResponse) Reader() (io.ReadCloser, string) {
+func (r GetActivityEventsResponse) Reader() (body io.ReadCloser, contentType string) {
 	if r.HttpResponse == nil || r.HttpResponse.Body == nil {
 		return http.NoBody, ""
 	}
@@ -66,7 +66,7 @@ func (c Client) GetActivityEvents(ctx context.Context) (result GetActivityEvents
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -75,8 +75,8 @@ func (c Client) GetActivityEvents(ctx context.Context) (result GetActivityEvents
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	return
+	return result, nil
 }

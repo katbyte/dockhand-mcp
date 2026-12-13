@@ -33,7 +33,7 @@ func (r PostPruneImagesResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostPruneImagesResponse) Record() (PostPruneImagesAnswer, error) {
 	if r.Answer == nil {
-		return PostPruneImagesAnswer{}, errors.New("PostPruneImages answered no PostPruneImagesAnswer")
+		return PostPruneImagesAnswer{}, errors.New("no PostPruneImagesAnswer answered by PostPruneImages")
 	}
 
 	return *r.Answer, nil
@@ -75,8 +75,7 @@ func (o PostPruneImagesOptions) ToQuery() *client.QueryParams {
 // PostPruneImages calls POST /api/prune/images. Prune unused Docker images, streaming progress as a Server-Sent Events job.
 func (c Client) PostPruneImages(ctx context.Context, options ...PostPruneImagesOptions) (result PostPruneImagesResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostPruneImages takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostPruneImages, not %d", len(options))
 	}
 	var option PostPruneImagesOptions
 	if len(options) == 1 {
@@ -96,7 +95,7 @@ func (c Client) PostPruneImages(ctx context.Context, options ...PostPruneImagesO
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -105,15 +104,15 @@ func (c Client) PostPruneImages(ctx context.Context, options ...PostPruneImagesO
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostPruneImagesAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostPruneImagesAnswer = result.Answer
 
-	return
+	return result, nil
 }

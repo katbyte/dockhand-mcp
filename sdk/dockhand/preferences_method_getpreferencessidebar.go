@@ -31,7 +31,7 @@ func (r GetPreferencesSidebarResponse) Answered() bool { return r.Answer != nil 
 // error when the server answered none.
 func (r GetPreferencesSidebarResponse) Record() (GetPreferencesSidebarAnswer, error) {
 	if r.Answer == nil {
-		return GetPreferencesSidebarAnswer{}, errors.New("GetPreferencesSidebar answered no GetPreferencesSidebarAnswer")
+		return GetPreferencesSidebarAnswer{}, errors.New("no GetPreferencesSidebarAnswer answered by GetPreferencesSidebar")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) GetPreferencesSidebar(ctx context.Context) (result GetPreference
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) GetPreferencesSidebar(ctx context.Context) (result GetPreference
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetPreferencesSidebarAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetPreferencesSidebarAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -31,7 +31,7 @@ func (r PutAuthSettingsResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PutAuthSettingsResponse) Record() (PutAuthSettingsAnswer, error) {
 	if r.Answer == nil {
-		return PutAuthSettingsAnswer{}, errors.New("PutAuthSettings answered no PutAuthSettingsAnswer")
+		return PutAuthSettingsAnswer{}, errors.New("no PutAuthSettingsAnswer answered by PutAuthSettings")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PutAuthSettings(ctx context.Context, input PutAuthSettingsReques
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PutAuthSettings(ctx context.Context, input PutAuthSettingsReques
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PutAuthSettingsAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PutAuthSettingsAnswer = result.Answer
 
-	return
+	return result, nil
 }

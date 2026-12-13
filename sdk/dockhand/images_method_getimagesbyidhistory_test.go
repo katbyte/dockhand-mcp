@@ -23,7 +23,7 @@ func TestOperationGetImagesByIdHistory(t *testing.T) {
 	_ = body
 	expectRequest(t, r, http.MethodGet, "/api/images/p%2Fid/history")
 	expectQuery(t, r, "env", "7")
-	if result.HttpResponse == nil || result.HttpResponse.StatusCode != 200 {
+	if result.HttpResponse == nil || result.HttpResponse.StatusCode != http.StatusOK {
 		t.Fatalf("HttpResponse = %+v", result.HttpResponse)
 	}
 	if result.Answer == nil || !result.Answered() {

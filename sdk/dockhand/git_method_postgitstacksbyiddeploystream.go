@@ -34,7 +34,7 @@ func (r PostGitStacksByIdDeployStreamResponse) Answered() bool { return r.Answer
 // error when the server answered none.
 func (r PostGitStacksByIdDeployStreamResponse) Record() (PostGitStacksByIdDeployStreamAnswer, error) {
 	if r.Answer == nil {
-		return PostGitStacksByIdDeployStreamAnswer{}, errors.New("PostGitStacksByIdDeployStream answered no PostGitStacksByIdDeployStreamAnswer")
+		return PostGitStacksByIdDeployStreamAnswer{}, errors.New("no PostGitStacksByIdDeployStreamAnswer answered by PostGitStacksByIdDeployStream")
 	}
 
 	return *r.Answer, nil
@@ -57,15 +57,13 @@ func (o PostGitStacksByIdDeployStreamOptions) ToHeaders() *client.Headers {
 
 // ToQuery returns the query parameters the options set.
 func (o PostGitStacksByIdDeployStreamOptions) ToQuery() *client.QueryParams {
-	out := client.QueryParams{}
-	return &out
+	return &client.QueryParams{}
 }
 
 // PostGitStacksByIdDeployStream calls POST /api/git/stacks/{id}/deploy-stream. Deploy a git stack with live progress; streams SSE, or returns a jobId to poll (Accept negotiated).
 func (c Client) PostGitStacksByIdDeployStream(ctx context.Context, id GitStackID, options ...PostGitStacksByIdDeployStreamOptions) (result PostGitStacksByIdDeployStreamResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostGitStacksByIdDeployStream takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostGitStacksByIdDeployStream, not %d", len(options))
 	}
 	var option PostGitStacksByIdDeployStreamOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) PostGitStacksByIdDeployStream(ctx context.Context, id GitStackID
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostGitStacksByIdDeployStream",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/git/stacks/%s/deploy-stream", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:          "/api/git/stacks/" + url.PathEscape(strconv.Itoa(int(id))) + "/deploy-stream",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) PostGitStacksByIdDeployStream(ctx context.Context, id GitStackID
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostGitStacksByIdDeployStreamAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostGitStacksByIdDeployStreamAnswer = result.Answer
 
-	return
+	return result, nil
 }

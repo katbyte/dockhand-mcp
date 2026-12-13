@@ -32,7 +32,7 @@ func (r DeletePreferencesGridResponse) Answered() bool { return r.Answer != nil 
 // error when the server answered none.
 func (r DeletePreferencesGridResponse) Record() (DeletePreferencesGridAnswer, error) {
 	if r.Answer == nil {
-		return DeletePreferencesGridAnswer{}, errors.New("DeletePreferencesGrid answered no DeletePreferencesGridAnswer")
+		return DeletePreferencesGridAnswer{}, errors.New("no DeletePreferencesGridAnswer answered by DeletePreferencesGrid")
 	}
 
 	return *r.Answer, nil
@@ -46,8 +46,7 @@ type DeletePreferencesGridOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o DeletePreferencesGridOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -62,8 +61,7 @@ func (o DeletePreferencesGridOptions) ToQuery() *client.QueryParams {
 // DeletePreferencesGrid calls DELETE /api/preferences/grid. Reset grid preferences — a single grid when gridId is given, otherwise all grids.
 func (c Client) DeletePreferencesGrid(ctx context.Context, options ...DeletePreferencesGridOptions) (result DeletePreferencesGridResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("DeletePreferencesGrid takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for DeletePreferencesGrid, not %d", len(options))
 	}
 	var option DeletePreferencesGridOptions
 	if len(options) == 1 {
@@ -83,7 +81,7 @@ func (c Client) DeletePreferencesGrid(ctx context.Context, options ...DeletePref
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -92,15 +90,15 @@ func (c Client) DeletePreferencesGrid(ctx context.Context, options ...DeletePref
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeletePreferencesGridAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeletePreferencesGridAnswer = result.Answer
 
-	return
+	return result, nil
 }

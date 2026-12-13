@@ -31,7 +31,7 @@ func (r PostLicenseResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostLicenseResponse) Record() (PostLicenseAnswer, error) {
 	if r.Answer == nil {
-		return PostLicenseAnswer{}, errors.New("PostLicense answered no PostLicenseAnswer")
+		return PostLicenseAnswer{}, errors.New("no PostLicenseAnswer answered by PostLicense")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostLicense(ctx context.Context, input PostLicenseRequest) (resu
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostLicense(ctx context.Context, input PostLicenseRequest) (resu
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostLicenseAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostLicenseAnswer = result.Answer
 
-	return
+	return result, nil
 }

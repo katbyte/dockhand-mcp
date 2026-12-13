@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r GetEnvironmentsByIdUpdateCheckResponse) Answered() bool { return r.Answe
 // error when the server answered none.
 func (r GetEnvironmentsByIdUpdateCheckResponse) Record() (GetEnvironmentsByIdUpdateCheckAnswer, error) {
 	if r.Answer == nil {
-		return GetEnvironmentsByIdUpdateCheckAnswer{}, errors.New("GetEnvironmentsByIdUpdateCheck answered no GetEnvironmentsByIdUpdateCheckAnswer")
+		return GetEnvironmentsByIdUpdateCheckAnswer{}, errors.New("no GetEnvironmentsByIdUpdateCheckAnswer answered by GetEnvironmentsByIdUpdateCheck")
 	}
 
 	return *r.Answer, nil
@@ -49,12 +48,12 @@ func (c Client) GetEnvironmentsByIdUpdateCheck(ctx context.Context, id Environme
 		},
 		HTTPMethod: http.MethodGet,
 		Operation:  "GetEnvironmentsByIdUpdateCheck",
-		Path:       fmt.Sprintf("/api/environments/%s/update-check", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/environments/" + url.PathEscape(strconv.Itoa(int(id))) + "/update-check",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -63,15 +62,15 @@ func (c Client) GetEnvironmentsByIdUpdateCheck(ctx context.Context, id Environme
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetEnvironmentsByIdUpdateCheckAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetEnvironmentsByIdUpdateCheckAnswer = result.Answer
 
-	return
+	return result, nil
 }

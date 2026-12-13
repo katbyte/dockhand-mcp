@@ -31,7 +31,7 @@ func (r PostGitRepositoriesResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostGitRepositoriesResponse) Record() (PostGitRepositoriesAnswer, error) {
 	if r.Answer == nil {
-		return PostGitRepositoriesAnswer{}, errors.New("PostGitRepositories answered no PostGitRepositoriesAnswer")
+		return PostGitRepositoriesAnswer{}, errors.New("no PostGitRepositoriesAnswer answered by PostGitRepositories")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostGitRepositories(ctx context.Context, input PostGitRepositori
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostGitRepositories(ctx context.Context, input PostGitRepositori
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostGitRepositoriesAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostGitRepositoriesAnswer = result.Answer
 
-	return
+	return result, nil
 }

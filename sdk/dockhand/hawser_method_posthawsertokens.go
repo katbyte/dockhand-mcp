@@ -31,7 +31,7 @@ func (r PostHawserTokensResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostHawserTokensResponse) Record() (PostHawserTokensAnswer, error) {
 	if r.Answer == nil {
-		return PostHawserTokensAnswer{}, errors.New("PostHawserTokens answered no PostHawserTokensAnswer")
+		return PostHawserTokensAnswer{}, errors.New("no PostHawserTokensAnswer answered by PostHawserTokens")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostHawserTokens(ctx context.Context, input PostHawserTokensRequ
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostHawserTokens(ctx context.Context, input PostHawserTokensRequ
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostHawserTokensAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostHawserTokensAnswer = result.Answer
 
-	return
+	return result, nil
 }

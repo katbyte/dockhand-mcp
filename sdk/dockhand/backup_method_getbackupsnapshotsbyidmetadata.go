@@ -34,7 +34,7 @@ func (r GetBackupSnapshotsByIdMetadataResponse) Answered() bool { return r.Answe
 // error when the server answered none.
 func (r GetBackupSnapshotsByIdMetadataResponse) Record() (GetBackupSnapshotsByIdMetadataAnswer, error) {
 	if r.Answer == nil {
-		return GetBackupSnapshotsByIdMetadataAnswer{}, errors.New("GetBackupSnapshotsByIdMetadata answered no GetBackupSnapshotsByIdMetadataAnswer")
+		return GetBackupSnapshotsByIdMetadataAnswer{}, errors.New("no GetBackupSnapshotsByIdMetadataAnswer answered by GetBackupSnapshotsByIdMetadata")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type GetBackupSnapshotsByIdMetadataOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetBackupSnapshotsByIdMetadataOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o GetBackupSnapshotsByIdMetadataOptions) ToQuery() *client.QueryParams {
 // GetBackupSnapshotsByIdMetadata calls GET /api/backup/snapshots/{id}/metadata. The snapshot's redacted metadata layout (job-polled restic dump).
 func (c Client) GetBackupSnapshotsByIdMetadata(ctx context.Context, id string, options ...GetBackupSnapshotsByIdMetadataOptions) (result GetBackupSnapshotsByIdMetadataResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetBackupSnapshotsByIdMetadata takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetBackupSnapshotsByIdMetadata, not %d", len(options))
 	}
 	var option GetBackupSnapshotsByIdMetadataOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) GetBackupSnapshotsByIdMetadata(ctx context.Context, id string, o
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetBackupSnapshotsByIdMetadata",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/backup/snapshots/%s/metadata", url.PathEscape(id)),
+		Path:          "/api/backup/snapshots/" + url.PathEscape(id) + "/metadata",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) GetBackupSnapshotsByIdMetadata(ctx context.Context, id string, o
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetBackupSnapshotsByIdMetadataAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetBackupSnapshotsByIdMetadataAnswer = result.Answer
 
-	return
+	return result, nil
 }

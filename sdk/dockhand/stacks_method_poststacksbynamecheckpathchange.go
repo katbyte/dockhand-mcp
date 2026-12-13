@@ -34,7 +34,7 @@ func (r PostStacksByNameCheckPathChangeResponse) Answered() bool { return r.Answ
 // error when the server answered none.
 func (r PostStacksByNameCheckPathChangeResponse) Record() (PostStacksByNameCheckPathChangeAnswer, error) {
 	if r.Answer == nil {
-		return PostStacksByNameCheckPathChangeAnswer{}, errors.New("PostStacksByNameCheckPathChange answered no PostStacksByNameCheckPathChangeAnswer")
+		return PostStacksByNameCheckPathChangeAnswer{}, errors.New("no PostStacksByNameCheckPathChangeAnswer answered by PostStacksByNameCheckPathChange")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type PostStacksByNameCheckPathChangeOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostStacksByNameCheckPathChangeOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o PostStacksByNameCheckPathChangeOptions) ToQuery() *client.QueryParams {
 // PostStacksByNameCheckPathChange calls POST /api/stacks/{name}/check-path-change. Check whether a proposed compose path moves the stack to a different directory and how many files the old directory still holds.
 func (c Client) PostStacksByNameCheckPathChange(ctx context.Context, name string, input PostStacksByNameCheckPathChangeRequest, options ...PostStacksByNameCheckPathChangeOptions) (result PostStacksByNameCheckPathChangeResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostStacksByNameCheckPathChange takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostStacksByNameCheckPathChange, not %d", len(options))
 	}
 	var option PostStacksByNameCheckPathChangeOptions
 	if len(options) == 1 {
@@ -81,16 +79,16 @@ func (c Client) PostStacksByNameCheckPathChange(ctx context.Context, name string
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostStacksByNameCheckPathChange",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/stacks/%s/check-path-change", url.PathEscape(name)),
+		Path:          "/api/stacks/" + url.PathEscape(name) + "/check-path-change",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -99,15 +97,15 @@ func (c Client) PostStacksByNameCheckPathChange(ctx context.Context, name string
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostStacksByNameCheckPathChangeAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostStacksByNameCheckPathChangeAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -31,7 +31,7 @@ func (r PutSecretProvidersDefaultResponse) Answered() bool { return r.Answer != 
 // error when the server answered none.
 func (r PutSecretProvidersDefaultResponse) Record() (PutSecretProvidersDefaultAnswer, error) {
 	if r.Answer == nil {
-		return PutSecretProvidersDefaultAnswer{}, errors.New("PutSecretProvidersDefault answered no PutSecretProvidersDefaultAnswer")
+		return PutSecretProvidersDefaultAnswer{}, errors.New("no PutSecretProvidersDefaultAnswer answered by PutSecretProvidersDefault")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PutSecretProvidersDefault(ctx context.Context, input PutSecretPr
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PutSecretProvidersDefault(ctx context.Context, input PutSecretPr
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PutSecretProvidersDefaultAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PutSecretProvidersDefaultAnswer = result.Answer
 
-	return
+	return result, nil
 }

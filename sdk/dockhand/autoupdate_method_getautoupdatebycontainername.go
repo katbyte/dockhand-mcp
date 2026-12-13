@@ -34,7 +34,7 @@ func (r GetAutoUpdateByContainerNameResponse) Answered() bool { return r.Answer 
 // error when the server answered none.
 func (r GetAutoUpdateByContainerNameResponse) Record() (GetAutoUpdateByContainerNameAnswer, error) {
 	if r.Answer == nil {
-		return GetAutoUpdateByContainerNameAnswer{}, errors.New("GetAutoUpdateByContainerName answered no GetAutoUpdateByContainerNameAnswer")
+		return GetAutoUpdateByContainerNameAnswer{}, errors.New("no GetAutoUpdateByContainerNameAnswer answered by GetAutoUpdateByContainerName")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type GetAutoUpdateByContainerNameOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetAutoUpdateByContainerNameOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o GetAutoUpdateByContainerNameOptions) ToQuery() *client.QueryParams {
 // GetAutoUpdateByContainerName calls GET /api/auto-update/{containerName}. Get the auto-update setting for a container (returns sensible defaults when none is stored).
 func (c Client) GetAutoUpdateByContainerName(ctx context.Context, containerName string, options ...GetAutoUpdateByContainerNameOptions) (result GetAutoUpdateByContainerNameResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetAutoUpdateByContainerName takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetAutoUpdateByContainerName, not %d", len(options))
 	}
 	var option GetAutoUpdateByContainerNameOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) GetAutoUpdateByContainerName(ctx context.Context, containerName 
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetAutoUpdateByContainerName",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/auto-update/%s", url.PathEscape(containerName)),
+		Path:          "/api/auto-update/" + url.PathEscape(containerName),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) GetAutoUpdateByContainerName(ctx context.Context, containerName 
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetAutoUpdateByContainerNameAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetAutoUpdateByContainerNameAnswer = result.Answer
 
-	return
+	return result, nil
 }

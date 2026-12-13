@@ -31,7 +31,7 @@ func (r DeleteSettingsScannerCacheResponse) Answered() bool { return r.Answer !=
 // error when the server answered none.
 func (r DeleteSettingsScannerCacheResponse) Record() (DeleteSettingsScannerCacheAnswer, error) {
 	if r.Answer == nil {
-		return DeleteSettingsScannerCacheAnswer{}, errors.New("DeleteSettingsScannerCache answered no DeleteSettingsScannerCacheAnswer")
+		return DeleteSettingsScannerCacheAnswer{}, errors.New("no DeleteSettingsScannerCacheAnswer answered by DeleteSettingsScannerCache")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) DeleteSettingsScannerCache(ctx context.Context) (result DeleteSe
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) DeleteSettingsScannerCache(ctx context.Context) (result DeleteSe
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteSettingsScannerCacheAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteSettingsScannerCacheAnswer = result.Answer
 
-	return
+	return result, nil
 }

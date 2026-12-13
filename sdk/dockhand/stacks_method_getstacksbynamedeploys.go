@@ -34,7 +34,7 @@ func (r GetStacksByNameDeploysResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r GetStacksByNameDeploysResponse) Record() (GetStacksByNameDeploysAnswer, error) {
 	if r.Answer == nil {
-		return GetStacksByNameDeploysAnswer{}, errors.New("GetStacksByNameDeploys answered no GetStacksByNameDeploysAnswer")
+		return GetStacksByNameDeploysAnswer{}, errors.New("no GetStacksByNameDeploysAnswer answered by GetStacksByNameDeploys")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type GetStacksByNameDeploysOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetStacksByNameDeploysOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o GetStacksByNameDeploysOptions) ToQuery() *client.QueryParams {
 // GetStacksByNameDeploys calls GET /api/stacks/{name}/deploys. List deploy runs recorded for a stack (no log text -- see GET .../{runId}/log).
 func (c Client) GetStacksByNameDeploys(ctx context.Context, name string, options ...GetStacksByNameDeploysOptions) (result GetStacksByNameDeploysResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetStacksByNameDeploys takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetStacksByNameDeploys, not %d", len(options))
 	}
 	var option GetStacksByNameDeploysOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) GetStacksByNameDeploys(ctx context.Context, name string, options
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetStacksByNameDeploys",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/stacks/%s/deploys", url.PathEscape(name)),
+		Path:          "/api/stacks/" + url.PathEscape(name) + "/deploys",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) GetStacksByNameDeploys(ctx context.Context, name string, options
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetStacksByNameDeploysAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetStacksByNameDeploysAnswer = result.Answer
 
-	return
+	return result, nil
 }

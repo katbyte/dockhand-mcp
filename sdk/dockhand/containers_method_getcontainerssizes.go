@@ -28,8 +28,7 @@ type GetContainersSizesOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetContainersSizesOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -55,7 +54,7 @@ func (c Client) GetContainersSizes(ctx context.Context, options GetContainersSiz
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -64,12 +63,12 @@ func (c Client) GetContainersSizes(ctx context.Context, options GetContainersSiz
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = resp.Unmarshal(&result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(&result.Answer); err != nil {
+		return result, err
 	}
 
-	return
+	return result, nil
 }

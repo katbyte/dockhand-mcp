@@ -31,7 +31,7 @@ func (r GetHealthDatabaseResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetHealthDatabaseResponse) Record() (GetHealthDatabaseAnswer, error) {
 	if r.Answer == nil {
-		return GetHealthDatabaseAnswer{}, errors.New("GetHealthDatabase answered no GetHealthDatabaseAnswer")
+		return GetHealthDatabaseAnswer{}, errors.New("no GetHealthDatabaseAnswer answered by GetHealthDatabase")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) GetHealthDatabase(ctx context.Context) (result GetHealthDatabase
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) GetHealthDatabase(ctx context.Context) (result GetHealthDatabase
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetHealthDatabaseAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetHealthDatabaseAnswer = result.Answer
 
-	return
+	return result, nil
 }

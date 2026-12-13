@@ -33,7 +33,7 @@ func (r PostImagesPullResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostImagesPullResponse) Record() (PostImagesPullAnswer, error) {
 	if r.Answer == nil {
-		return PostImagesPullAnswer{}, errors.New("PostImagesPull answered no PostImagesPullAnswer")
+		return PostImagesPullAnswer{}, errors.New("no PostImagesPullAnswer answered by PostImagesPull")
 	}
 
 	return *r.Answer, nil
@@ -69,8 +69,7 @@ func (o PostImagesPullOptions) ToQuery() *client.QueryParams {
 // PostImagesPull calls POST /api/images/pull. Pull a Docker image and stream pull (and optional scan-on-pull) progress as Server-Sent Events.
 func (c Client) PostImagesPull(ctx context.Context, input PostImagesPullRequest, options ...PostImagesPullOptions) (result PostImagesPullResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostImagesPull takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostImagesPull, not %d", len(options))
 	}
 	var option PostImagesPullOptions
 	if len(options) == 1 {
@@ -91,11 +90,11 @@ func (c Client) PostImagesPull(ctx context.Context, input PostImagesPullRequest,
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -104,15 +103,15 @@ func (c Client) PostImagesPull(ctx context.Context, input PostImagesPullRequest,
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostImagesPullAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostImagesPullAnswer = result.Answer
 
-	return
+	return result, nil
 }

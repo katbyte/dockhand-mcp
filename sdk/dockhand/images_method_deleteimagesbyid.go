@@ -34,7 +34,7 @@ func (r DeleteImagesByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r DeleteImagesByIdResponse) Record() (DeleteImagesByIdAnswer, error) {
 	if r.Answer == nil {
-		return DeleteImagesByIdAnswer{}, errors.New("DeleteImagesById answered no DeleteImagesByIdAnswer")
+		return DeleteImagesByIdAnswer{}, errors.New("no DeleteImagesByIdAnswer answered by DeleteImagesById")
 	}
 
 	return *r.Answer, nil
@@ -51,8 +51,7 @@ type DeleteImagesByIdOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o DeleteImagesByIdOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -70,8 +69,7 @@ func (o DeleteImagesByIdOptions) ToQuery() *client.QueryParams {
 // DeleteImagesById calls DELETE /api/images/{id}. Remove a Docker image by ID or name (optionally forced), scoped to an environment.
 func (c Client) DeleteImagesById(ctx context.Context, id string, options ...DeleteImagesByIdOptions) (result DeleteImagesByIdResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("DeleteImagesById takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for DeleteImagesById, not %d", len(options))
 	}
 	var option DeleteImagesByIdOptions
 	if len(options) == 1 {
@@ -86,12 +84,12 @@ func (c Client) DeleteImagesById(ctx context.Context, id string, options ...Dele
 		HTTPMethod:    http.MethodDelete,
 		Operation:     "DeleteImagesById",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/images/%s", url.PathEscape(id)),
+		Path:          "/api/images/" + url.PathEscape(id),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -100,15 +98,15 @@ func (c Client) DeleteImagesById(ctx context.Context, id string, options ...Dele
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteImagesByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteImagesByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

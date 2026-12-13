@@ -33,7 +33,7 @@ func (r GetAuditOutsideApiResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetAuditOutsideApiResponse) Record() (GetAuditOutsideApiAnswer, error) {
 	if r.Answer == nil {
-		return GetAuditOutsideApiAnswer{}, errors.New("GetAuditOutsideApi answered no GetAuditOutsideApiAnswer")
+		return GetAuditOutsideApiAnswer{}, errors.New("no GetAuditOutsideApiAnswer answered by GetAuditOutsideApi")
 	}
 
 	return *r.Answer, nil
@@ -53,8 +53,7 @@ type GetAuditOutsideApiOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetAuditOutsideApiOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -90,8 +89,7 @@ func (o GetAuditOutsideApiOptions) ToQuery() *client.QueryParams {
 // GetAuditOutsideApi calls GET /audit. List audit log entries with optional filters (Enterprise only).
 func (c Client) GetAuditOutsideApi(ctx context.Context, options ...GetAuditOutsideApiOptions) (result GetAuditOutsideApiResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetAuditOutsideApi takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetAuditOutsideApi, not %d", len(options))
 	}
 	var option GetAuditOutsideApiOptions
 	if len(options) == 1 {
@@ -111,7 +109,7 @@ func (c Client) GetAuditOutsideApi(ctx context.Context, options ...GetAuditOutsi
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -120,15 +118,15 @@ func (c Client) GetAuditOutsideApi(ctx context.Context, options ...GetAuditOutsi
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetAuditOutsideApiAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetAuditOutsideApiAnswer = result.Answer
 
-	return
+	return result, nil
 }

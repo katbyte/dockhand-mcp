@@ -31,7 +31,7 @@ func (r PostTagsResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostTagsResponse) Record() (PostTagsAnswer, error) {
 	if r.Answer == nil {
-		return PostTagsAnswer{}, errors.New("PostTags answered no PostTagsAnswer")
+		return PostTagsAnswer{}, errors.New("no PostTagsAnswer answered by PostTags")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostTags(ctx context.Context, input PostTagsRequest) (result Pos
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostTags(ctx context.Context, input PostTagsRequest) (result Pos
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostTagsAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostTagsAnswer = result.Answer
 
-	return
+	return result, nil
 }

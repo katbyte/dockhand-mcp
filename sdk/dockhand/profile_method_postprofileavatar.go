@@ -31,7 +31,7 @@ func (r PostProfileAvatarResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostProfileAvatarResponse) Record() (PostProfileAvatarAnswer, error) {
 	if r.Answer == nil {
-		return PostProfileAvatarAnswer{}, errors.New("PostProfileAvatar answered no PostProfileAvatarAnswer")
+		return PostProfileAvatarAnswer{}, errors.New("no PostProfileAvatarAnswer answered by PostProfileAvatar")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostProfileAvatar(ctx context.Context, input PostProfileAvatarRe
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostProfileAvatar(ctx context.Context, input PostProfileAvatarRe
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostProfileAvatarAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostProfileAvatarAnswer = result.Answer
 
-	return
+	return result, nil
 }

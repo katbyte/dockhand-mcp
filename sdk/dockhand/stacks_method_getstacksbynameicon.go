@@ -29,7 +29,7 @@ type GetStacksByNameIconResponse struct {
 // answer, so a deferred Close is always safe. The body stays readable after
 // the result goes out of scope, and has no size or time limit of the client's:
 // the caller's context is the one bound on a slow read.
-func (r GetStacksByNameIconResponse) Reader() (io.ReadCloser, string) {
+func (r GetStacksByNameIconResponse) Reader() (body io.ReadCloser, contentType string) {
 	if r.HttpResponse == nil || r.HttpResponse.Body == nil {
 		return http.NoBody, ""
 	}
@@ -69,14 +69,14 @@ func (r GetStacksByNameIconResponse) WriteTo(w io.Writer) (int64, error) {
 	return client.Copy(w, r.HttpResponse.Body)
 }
 
-// Bytes reads the file whole, up to max bytes, and closes the body: a file
-// over max is a client.TooLargeError rather than cut short without a word.
-func (r GetStacksByNameIconResponse) Bytes(max int64) ([]byte, error) {
+// Bytes reads the file whole, up to limit bytes, and closes the body: a file
+// over the limit is a client.TooLargeError rather than cut short without a word.
+func (r GetStacksByNameIconResponse) Bytes(limit int64) ([]byte, error) {
 	if r.HttpResponse == nil || r.HttpResponse.Body == nil {
 		return nil, errors.New("no answer to read")
 	}
 
-	return client.ReadAtMost(r.HttpResponse.Body, max)
+	return client.ReadAtMost(r.HttpResponse.Body, limit)
 }
 
 // GetStacksByNameIconOptions holds the query and header parameters of GetStacksByNameIcon.
@@ -87,8 +87,7 @@ type GetStacksByNameIconOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetStacksByNameIconOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -103,8 +102,7 @@ func (o GetStacksByNameIconOptions) ToQuery() *client.QueryParams {
 // GetStacksByNameIcon calls GET /api/stacks/{name}/icon. Get a stack's uploaded custom icon (raw image/webp bytes, not JSON).
 func (c Client) GetStacksByNameIcon(ctx context.Context, name string, options ...GetStacksByNameIconOptions) (result GetStacksByNameIconResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetStacksByNameIcon takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetStacksByNameIcon, not %d", len(options))
 	}
 	var option GetStacksByNameIconOptions
 	if len(options) == 1 {
@@ -119,13 +117,13 @@ func (c Client) GetStacksByNameIcon(ctx context.Context, name string, options ..
 		HTTPMethod:     http.MethodGet,
 		Operation:      "GetStacksByNameIcon",
 		OptionsObject:  option,
-		Path:           fmt.Sprintf("/api/stacks/%s/icon", url.PathEscape(name)),
+		Path:           "/api/stacks/" + url.PathEscape(name) + "/icon",
 		StreamResponse: true,
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -134,8 +132,8 @@ func (c Client) GetStacksByNameIcon(ctx context.Context, name string, options ..
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	return
+	return result, nil
 }

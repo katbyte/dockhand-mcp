@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PutNotificationsByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PutNotificationsByIdResponse) Record() (PutNotificationsByIdAnswer, error) {
 	if r.Answer == nil {
-		return PutNotificationsByIdAnswer{}, errors.New("PutNotificationsById answered no PutNotificationsByIdAnswer")
+		return PutNotificationsByIdAnswer{}, errors.New("no PutNotificationsByIdAnswer answered by PutNotificationsById")
 	}
 
 	return *r.Answer, nil
@@ -50,16 +49,16 @@ func (c Client) PutNotificationsById(ctx context.Context, id NotificationID, inp
 		},
 		HTTPMethod: http.MethodPut,
 		Operation:  "PutNotificationsById",
-		Path:       fmt.Sprintf("/api/notifications/%s", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/notifications/" + url.PathEscape(strconv.Itoa(int(id))),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -68,15 +67,15 @@ func (c Client) PutNotificationsById(ctx context.Context, id NotificationID, inp
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PutNotificationsByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PutNotificationsByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

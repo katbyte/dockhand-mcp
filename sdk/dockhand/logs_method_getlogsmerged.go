@@ -24,7 +24,7 @@ type GetLogsMergedResponse struct {
 // answer, so a deferred Close is always safe. The body stays readable after
 // the result goes out of scope, and has no size or time limit of the client's:
 // the caller's context is the one bound on a slow read.
-func (r GetLogsMergedResponse) Reader() (io.ReadCloser, string) {
+func (r GetLogsMergedResponse) Reader() (body io.ReadCloser, contentType string) {
 	if r.HttpResponse == nil || r.HttpResponse.Body == nil {
 		return http.NoBody, ""
 	}
@@ -72,8 +72,7 @@ type GetLogsMergedOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetLogsMergedOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -113,7 +112,7 @@ func (c Client) GetLogsMerged(ctx context.Context, options GetLogsMergedOptions)
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -122,8 +121,8 @@ func (c Client) GetLogsMerged(ctx context.Context, options GetLogsMergedOptions)
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	return
+	return result, nil
 }

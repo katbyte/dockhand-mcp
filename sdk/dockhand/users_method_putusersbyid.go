@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PutUsersByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PutUsersByIdResponse) Record() (PutUsersByIdAnswer, error) {
 	if r.Answer == nil {
-		return PutUsersByIdAnswer{}, errors.New("PutUsersById answered no PutUsersByIdAnswer")
+		return PutUsersByIdAnswer{}, errors.New("no PutUsersByIdAnswer answered by PutUsersById")
 	}
 
 	return *r.Answer, nil
@@ -50,16 +49,16 @@ func (c Client) PutUsersById(ctx context.Context, id UserID, input PutUsersByIdR
 		},
 		HTTPMethod: http.MethodPut,
 		Operation:  "PutUsersById",
-		Path:       fmt.Sprintf("/api/users/%s", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/users/" + url.PathEscape(strconv.Itoa(int(id))),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -68,15 +67,15 @@ func (c Client) PutUsersById(ctx context.Context, id UserID, input PutUsersByIdR
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PutUsersByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PutUsersByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

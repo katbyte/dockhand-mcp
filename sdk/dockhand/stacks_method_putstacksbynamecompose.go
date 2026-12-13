@@ -34,7 +34,7 @@ func (r PutStacksByNameComposeResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r PutStacksByNameComposeResponse) Record() (PutStacksByNameComposeAnswer, error) {
 	if r.Answer == nil {
-		return PutStacksByNameComposeAnswer{}, errors.New("PutStacksByNameCompose answered no PutStacksByNameComposeAnswer")
+		return PutStacksByNameComposeAnswer{}, errors.New("no PutStacksByNameComposeAnswer answered by PutStacksByNameCompose")
 	}
 
 	return *r.Answer, nil
@@ -70,8 +70,7 @@ func (o PutStacksByNameComposeOptions) ToQuery() *client.QueryParams {
 // PutStacksByNameCompose calls PUT /api/stacks/{name}/compose. Save a stack's compose file (and optionally relocate it, bind a secret provider, and redeploy).
 func (c Client) PutStacksByNameCompose(ctx context.Context, name string, input PutStacksByNameComposeRequest, options ...PutStacksByNameComposeOptions) (result PutStacksByNameComposeResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PutStacksByNameCompose takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PutStacksByNameCompose, not %d", len(options))
 	}
 	var option PutStacksByNameComposeOptions
 	if len(options) == 1 {
@@ -87,16 +86,16 @@ func (c Client) PutStacksByNameCompose(ctx context.Context, name string, input P
 		HTTPMethod:    http.MethodPut,
 		Operation:     "PutStacksByNameCompose",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/stacks/%s/compose", url.PathEscape(name)),
+		Path:          "/api/stacks/" + url.PathEscape(name) + "/compose",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -105,15 +104,15 @@ func (c Client) PutStacksByNameCompose(ctx context.Context, name string, input P
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PutStacksByNameComposeAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PutStacksByNameComposeAnswer = result.Answer
 
-	return
+	return result, nil
 }

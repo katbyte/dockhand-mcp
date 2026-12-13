@@ -34,7 +34,7 @@ func (r PostVolumesByNameBrowseReleaseResponse) Answered() bool { return r.Answe
 // error when the server answered none.
 func (r PostVolumesByNameBrowseReleaseResponse) Record() (PostVolumesByNameBrowseReleaseAnswer, error) {
 	if r.Answer == nil {
-		return PostVolumesByNameBrowseReleaseAnswer{}, errors.New("PostVolumesByNameBrowseRelease answered no PostVolumesByNameBrowseReleaseAnswer")
+		return PostVolumesByNameBrowseReleaseAnswer{}, errors.New("no PostVolumesByNameBrowseReleaseAnswer answered by PostVolumesByNameBrowseRelease")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type PostVolumesByNameBrowseReleaseOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostVolumesByNameBrowseReleaseOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o PostVolumesByNameBrowseReleaseOptions) ToQuery() *client.QueryParams {
 // PostVolumesByNameBrowseRelease calls POST /api/volumes/{name}/browse/release. Release the cached helper container used to browse a Docker volume.
 func (c Client) PostVolumesByNameBrowseRelease(ctx context.Context, name string, options ...PostVolumesByNameBrowseReleaseOptions) (result PostVolumesByNameBrowseReleaseResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostVolumesByNameBrowseRelease takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostVolumesByNameBrowseRelease, not %d", len(options))
 	}
 	var option PostVolumesByNameBrowseReleaseOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) PostVolumesByNameBrowseRelease(ctx context.Context, name string,
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostVolumesByNameBrowseRelease",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/volumes/%s/browse/release", url.PathEscape(name)),
+		Path:          "/api/volumes/" + url.PathEscape(name) + "/browse/release",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) PostVolumesByNameBrowseRelease(ctx context.Context, name string,
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostVolumesByNameBrowseReleaseAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostVolumesByNameBrowseReleaseAnswer = result.Answer
 
-	return
+	return result, nil
 }

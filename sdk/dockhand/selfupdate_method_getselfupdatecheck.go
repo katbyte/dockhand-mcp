@@ -31,7 +31,7 @@ func (r GetSelfUpdateCheckResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetSelfUpdateCheckResponse) Record() (GetSelfUpdateCheckAnswer, error) {
 	if r.Answer == nil {
-		return GetSelfUpdateCheckAnswer{}, errors.New("GetSelfUpdateCheck answered no GetSelfUpdateCheckAnswer")
+		return GetSelfUpdateCheckAnswer{}, errors.New("no GetSelfUpdateCheckAnswer answered by GetSelfUpdateCheck")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) GetSelfUpdateCheck(ctx context.Context) (result GetSelfUpdateChe
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) GetSelfUpdateCheck(ctx context.Context) (result GetSelfUpdateChe
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetSelfUpdateCheckAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetSelfUpdateCheckAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -5,8 +5,8 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
+	"strconv"
 
 	"github.com/katbyte/pandorest/client"
 )
@@ -32,7 +32,7 @@ func (r DeleteAuthOidcByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r DeleteAuthOidcByIdResponse) Record() (DeleteAuthOidcByIdAnswer, error) {
 	if r.Answer == nil {
-		return DeleteAuthOidcByIdAnswer{}, errors.New("DeleteAuthOidcById answered no DeleteAuthOidcByIdAnswer")
+		return DeleteAuthOidcByIdAnswer{}, errors.New("no DeleteAuthOidcByIdAnswer answered by DeleteAuthOidcById")
 	}
 
 	return *r.Answer, nil
@@ -47,12 +47,12 @@ func (c Client) DeleteAuthOidcById(ctx context.Context, id int) (result DeleteAu
 		},
 		HTTPMethod: http.MethodDelete,
 		Operation:  "DeleteAuthOidcById",
-		Path:       fmt.Sprintf("/api/auth/oidc/%d", id),
+		Path:       "/api/auth/oidc/" + strconv.Itoa(id),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -61,15 +61,15 @@ func (c Client) DeleteAuthOidcById(ctx context.Context, id int) (result DeleteAu
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteAuthOidcByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteAuthOidcByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

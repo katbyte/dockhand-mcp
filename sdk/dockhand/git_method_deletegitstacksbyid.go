@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r DeleteGitStacksByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r DeleteGitStacksByIdResponse) Record() (DeleteGitStacksByIdAnswer, error) {
 	if r.Answer == nil {
-		return DeleteGitStacksByIdAnswer{}, errors.New("DeleteGitStacksById answered no DeleteGitStacksByIdAnswer")
+		return DeleteGitStacksByIdAnswer{}, errors.New("no DeleteGitStacksByIdAnswer answered by DeleteGitStacksById")
 	}
 
 	return *r.Answer, nil
@@ -49,12 +48,12 @@ func (c Client) DeleteGitStacksById(ctx context.Context, id GitStackID) (result 
 		},
 		HTTPMethod: http.MethodDelete,
 		Operation:  "DeleteGitStacksById",
-		Path:       fmt.Sprintf("/api/git/stacks/%s", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/git/stacks/" + url.PathEscape(strconv.Itoa(int(id))),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -63,15 +62,15 @@ func (c Client) DeleteGitStacksById(ctx context.Context, id GitStackID) (result 
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteGitStacksByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteGitStacksByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

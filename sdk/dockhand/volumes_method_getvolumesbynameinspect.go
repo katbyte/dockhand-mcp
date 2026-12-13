@@ -34,7 +34,7 @@ func (r GetVolumesByNameInspectResponse) Answered() bool { return r.Answer != ni
 // error when the server answered none.
 func (r GetVolumesByNameInspectResponse) Record() (GetVolumesByNameInspectAnswer, error) {
 	if r.Answer == nil {
-		return GetVolumesByNameInspectAnswer{}, errors.New("GetVolumesByNameInspect answered no GetVolumesByNameInspectAnswer")
+		return GetVolumesByNameInspectAnswer{}, errors.New("no GetVolumesByNameInspectAnswer answered by GetVolumesByNameInspect")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type GetVolumesByNameInspectOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetVolumesByNameInspectOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o GetVolumesByNameInspectOptions) ToQuery() *client.QueryParams {
 // GetVolumesByNameInspect calls GET /api/volumes/{name}/inspect. Inspect a Docker volume by name, returning the raw Docker volume inspect object.
 func (c Client) GetVolumesByNameInspect(ctx context.Context, name string, options ...GetVolumesByNameInspectOptions) (result GetVolumesByNameInspectResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetVolumesByNameInspect takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetVolumesByNameInspect, not %d", len(options))
 	}
 	var option GetVolumesByNameInspectOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) GetVolumesByNameInspect(ctx context.Context, name string, option
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetVolumesByNameInspect",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/volumes/%s/inspect", url.PathEscape(name)),
+		Path:          "/api/volumes/" + url.PathEscape(name) + "/inspect",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) GetVolumesByNameInspect(ctx context.Context, name string, option
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetVolumesByNameInspectAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetVolumesByNameInspectAnswer = result.Answer
 
-	return
+	return result, nil
 }

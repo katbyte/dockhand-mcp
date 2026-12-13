@@ -34,7 +34,7 @@ func (r PutStacksByNameEnvResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PutStacksByNameEnvResponse) Record() (PutStacksByNameEnvAnswer, error) {
 	if r.Answer == nil {
-		return PutStacksByNameEnvAnswer{}, errors.New("PutStacksByNameEnv answered no PutStacksByNameEnvAnswer")
+		return PutStacksByNameEnvAnswer{}, errors.New("no PutStacksByNameEnvAnswer answered by PutStacksByNameEnv")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type PutStacksByNameEnvOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PutStacksByNameEnvOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o PutStacksByNameEnvOptions) ToQuery() *client.QueryParams {
 // PutStacksByNameEnv calls PUT /api/stacks/{name}/env. Save a stack's env vars to the DB.
 func (c Client) PutStacksByNameEnv(ctx context.Context, name string, input PutStacksByNameEnvRequest, options ...PutStacksByNameEnvOptions) (result PutStacksByNameEnvResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PutStacksByNameEnv takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PutStacksByNameEnv, not %d", len(options))
 	}
 	var option PutStacksByNameEnvOptions
 	if len(options) == 1 {
@@ -81,16 +79,16 @@ func (c Client) PutStacksByNameEnv(ctx context.Context, name string, input PutSt
 		HTTPMethod:    http.MethodPut,
 		Operation:     "PutStacksByNameEnv",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/stacks/%s/env", url.PathEscape(name)),
+		Path:          "/api/stacks/" + url.PathEscape(name) + "/env",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -99,15 +97,15 @@ func (c Client) PutStacksByNameEnv(ctx context.Context, name string, input PutSt
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PutStacksByNameEnvAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PutStacksByNameEnvAnswer = result.Answer
 
-	return
+	return result, nil
 }

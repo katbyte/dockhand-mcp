@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostEnvironmentsByIdDiskWarningResponse) Answered() bool { return r.Answ
 // error when the server answered none.
 func (r PostEnvironmentsByIdDiskWarningResponse) Record() (PostEnvironmentsByIdDiskWarningAnswer, error) {
 	if r.Answer == nil {
-		return PostEnvironmentsByIdDiskWarningAnswer{}, errors.New("PostEnvironmentsByIdDiskWarning answered no PostEnvironmentsByIdDiskWarningAnswer")
+		return PostEnvironmentsByIdDiskWarningAnswer{}, errors.New("no PostEnvironmentsByIdDiskWarningAnswer answered by PostEnvironmentsByIdDiskWarning")
 	}
 
 	return *r.Answer, nil
@@ -50,16 +49,16 @@ func (c Client) PostEnvironmentsByIdDiskWarning(ctx context.Context, id Environm
 		},
 		HTTPMethod: http.MethodPost,
 		Operation:  "PostEnvironmentsByIdDiskWarning",
-		Path:       fmt.Sprintf("/api/environments/%s/disk-warning", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/environments/" + url.PathEscape(strconv.Itoa(int(id))) + "/disk-warning",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -68,15 +67,15 @@ func (c Client) PostEnvironmentsByIdDiskWarning(ctx context.Context, id Environm
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostEnvironmentsByIdDiskWarningAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostEnvironmentsByIdDiskWarningAnswer = result.Answer
 
-	return
+	return result, nil
 }

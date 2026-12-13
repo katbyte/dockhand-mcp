@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r GetEnvironmentsByIdRemoteStacksDirResponse) Answered() bool { return r.A
 // error when the server answered none.
 func (r GetEnvironmentsByIdRemoteStacksDirResponse) Record() (GetEnvironmentsByIdRemoteStacksDirAnswer, error) {
 	if r.Answer == nil {
-		return GetEnvironmentsByIdRemoteStacksDirAnswer{}, errors.New("GetEnvironmentsByIdRemoteStacksDir answered no GetEnvironmentsByIdRemoteStacksDirAnswer")
+		return GetEnvironmentsByIdRemoteStacksDirAnswer{}, errors.New("no GetEnvironmentsByIdRemoteStacksDirAnswer answered by GetEnvironmentsByIdRemoteStacksDir")
 	}
 
 	return *r.Answer, nil
@@ -49,12 +48,12 @@ func (c Client) GetEnvironmentsByIdRemoteStacksDir(ctx context.Context, id Envir
 		},
 		HTTPMethod: http.MethodGet,
 		Operation:  "GetEnvironmentsByIdRemoteStacksDir",
-		Path:       fmt.Sprintf("/api/environments/%s/remote-stacks-dir", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/environments/" + url.PathEscape(strconv.Itoa(int(id))) + "/remote-stacks-dir",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -63,15 +62,15 @@ func (c Client) GetEnvironmentsByIdRemoteStacksDir(ctx context.Context, id Envir
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetEnvironmentsByIdRemoteStacksDirAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetEnvironmentsByIdRemoteStacksDirAnswer = result.Answer
 
-	return
+	return result, nil
 }

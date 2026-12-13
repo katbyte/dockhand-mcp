@@ -34,7 +34,7 @@ func (r PostStacksByNameRelocateResponse) Answered() bool { return r.Answer != n
 // error when the server answered none.
 func (r PostStacksByNameRelocateResponse) Record() (PostStacksByNameRelocateAnswer, error) {
 	if r.Answer == nil {
-		return PostStacksByNameRelocateAnswer{}, errors.New("PostStacksByNameRelocate answered no PostStacksByNameRelocateAnswer")
+		return PostStacksByNameRelocateAnswer{}, errors.New("no PostStacksByNameRelocateAnswer answered by PostStacksByNameRelocate")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type PostStacksByNameRelocateOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostStacksByNameRelocateOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o PostStacksByNameRelocateOptions) ToQuery() *client.QueryParams {
 // PostStacksByNameRelocate calls POST /api/stacks/{name}/relocate. Move all stack files from the old directory to a new location, update the stored compose/env paths, and return the refreshed compose/env content.
 func (c Client) PostStacksByNameRelocate(ctx context.Context, name string, input PostStacksByNameRelocateRequest, options ...PostStacksByNameRelocateOptions) (result PostStacksByNameRelocateResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostStacksByNameRelocate takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostStacksByNameRelocate, not %d", len(options))
 	}
 	var option PostStacksByNameRelocateOptions
 	if len(options) == 1 {
@@ -81,16 +79,16 @@ func (c Client) PostStacksByNameRelocate(ctx context.Context, name string, input
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostStacksByNameRelocate",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/stacks/%s/relocate", url.PathEscape(name)),
+		Path:          "/api/stacks/" + url.PathEscape(name) + "/relocate",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -99,15 +97,15 @@ func (c Client) PostStacksByNameRelocate(ctx context.Context, name string, input
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostStacksByNameRelocateAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostStacksByNameRelocateAnswer = result.Answer
 
-	return
+	return result, nil
 }

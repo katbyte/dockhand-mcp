@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r GetUsersByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetUsersByIdResponse) Record() (GetUsersByIdAnswer, error) {
 	if r.Answer == nil {
-		return GetUsersByIdAnswer{}, errors.New("GetUsersById answered no GetUsersByIdAnswer")
+		return GetUsersByIdAnswer{}, errors.New("no GetUsersByIdAnswer answered by GetUsersById")
 	}
 
 	return *r.Answer, nil
@@ -49,12 +48,12 @@ func (c Client) GetUsersById(ctx context.Context, id UserID) (result GetUsersByI
 		},
 		HTTPMethod: http.MethodGet,
 		Operation:  "GetUsersById",
-		Path:       fmt.Sprintf("/api/users/%s", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/users/" + url.PathEscape(strconv.Itoa(int(id))),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -63,15 +62,15 @@ func (c Client) GetUsersById(ctx context.Context, id UserID) (result GetUsersByI
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetUsersByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetUsersByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

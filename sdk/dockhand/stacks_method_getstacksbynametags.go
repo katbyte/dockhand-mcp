@@ -34,7 +34,7 @@ func (r GetStacksByNameTagsResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetStacksByNameTagsResponse) Record() (GetStacksByNameTagsAnswer, error) {
 	if r.Answer == nil {
-		return GetStacksByNameTagsAnswer{}, errors.New("GetStacksByNameTags answered no GetStacksByNameTagsAnswer")
+		return GetStacksByNameTagsAnswer{}, errors.New("no GetStacksByNameTagsAnswer answered by GetStacksByNameTags")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type GetStacksByNameTagsOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetStacksByNameTagsOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o GetStacksByNameTagsOptions) ToQuery() *client.QueryParams {
 // GetStacksByNameTags calls GET /api/stacks/{name}/tags. Get the tag ids assigned to one stack (by name).
 func (c Client) GetStacksByNameTags(ctx context.Context, name string, options ...GetStacksByNameTagsOptions) (result GetStacksByNameTagsResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetStacksByNameTags takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetStacksByNameTags, not %d", len(options))
 	}
 	var option GetStacksByNameTagsOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) GetStacksByNameTags(ctx context.Context, name string, options ..
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetStacksByNameTags",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/stacks/%s/tags", url.PathEscape(name)),
+		Path:          "/api/stacks/" + url.PathEscape(name) + "/tags",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) GetStacksByNameTags(ctx context.Context, name string, options ..
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetStacksByNameTagsAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetStacksByNameTagsAnswer = result.Answer
 
-	return
+	return result, nil
 }

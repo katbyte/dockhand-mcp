@@ -33,7 +33,7 @@ func (r PostPruneAllResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostPruneAllResponse) Record() (PostPruneAllAnswer, error) {
 	if r.Answer == nil {
-		return PostPruneAllAnswer{}, errors.New("PostPruneAll answered no PostPruneAllAnswer")
+		return PostPruneAllAnswer{}, errors.New("no PostPruneAllAnswer answered by PostPruneAll")
 	}
 
 	return *r.Answer, nil
@@ -47,8 +47,7 @@ type PostPruneAllOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o PostPruneAllOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -63,8 +62,7 @@ func (o PostPruneAllOptions) ToQuery() *client.QueryParams {
 // PostPruneAll calls POST /api/prune/all. Prune all unused Docker resources (containers, images, volumes and networks) in a single operation.
 func (c Client) PostPruneAll(ctx context.Context, options ...PostPruneAllOptions) (result PostPruneAllResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostPruneAll takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostPruneAll, not %d", len(options))
 	}
 	var option PostPruneAllOptions
 	if len(options) == 1 {
@@ -84,7 +82,7 @@ func (c Client) PostPruneAll(ctx context.Context, options ...PostPruneAllOptions
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -93,15 +91,15 @@ func (c Client) PostPruneAll(ctx context.Context, options ...PostPruneAllOptions
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostPruneAllAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostPruneAllAnswer = result.Answer
 
-	return
+	return result, nil
 }

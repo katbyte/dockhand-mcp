@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r PostGitRepositoriesByIdSyncResponse) Answered() bool { return r.Answer !
 // error when the server answered none.
 func (r PostGitRepositoriesByIdSyncResponse) Record() (PostGitRepositoriesByIdSyncAnswer, error) {
 	if r.Answer == nil {
-		return PostGitRepositoriesByIdSyncAnswer{}, errors.New("PostGitRepositoriesByIdSync answered no PostGitRepositoriesByIdSyncAnswer")
+		return PostGitRepositoriesByIdSyncAnswer{}, errors.New("no PostGitRepositoriesByIdSyncAnswer answered by PostGitRepositoriesByIdSync")
 	}
 
 	return *r.Answer, nil
@@ -49,12 +48,12 @@ func (c Client) PostGitRepositoriesByIdSync(ctx context.Context, id GitRepositor
 		},
 		HTTPMethod: http.MethodPost,
 		Operation:  "PostGitRepositoriesByIdSync",
-		Path:       fmt.Sprintf("/api/git/repositories/%s/sync", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/git/repositories/" + url.PathEscape(strconv.Itoa(int(id))) + "/sync",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -63,15 +62,15 @@ func (c Client) PostGitRepositoriesByIdSync(ctx context.Context, id GitRepositor
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostGitRepositoriesByIdSyncAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostGitRepositoriesByIdSyncAnswer = result.Answer
 
-	return
+	return result, nil
 }

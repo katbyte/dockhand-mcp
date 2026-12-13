@@ -31,7 +31,7 @@ func (r PostTemplatesComposeResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostTemplatesComposeResponse) Record() (PostTemplatesComposeAnswer, error) {
 	if r.Answer == nil {
-		return PostTemplatesComposeAnswer{}, errors.New("PostTemplatesCompose answered no PostTemplatesComposeAnswer")
+		return PostTemplatesComposeAnswer{}, errors.New("no PostTemplatesComposeAnswer answered by PostTemplatesCompose")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostTemplatesCompose(ctx context.Context, input PostTemplatesCom
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostTemplatesCompose(ctx context.Context, input PostTemplatesCom
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostTemplatesComposeAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostTemplatesComposeAnswer = result.Answer
 
-	return
+	return result, nil
 }

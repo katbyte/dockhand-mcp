@@ -190,7 +190,7 @@ func through(t *testing.T, session *mcp.ClientSession, tool string) map[string]a
 	if res.IsError {
 		t.Fatalf("%s through the binary: %v", tool, res.Content)
 	}
-	out, isObject := res.StructuredContent.(map[string]any)
+	out, isObject := acctest.Answer(res.StructuredContent)
 	if !isObject {
 		t.Fatalf("%s through the binary answered %v", tool, res.StructuredContent)
 	}

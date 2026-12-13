@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r DeleteEnvironmentsByIdResponse) Answered() bool { return r.Answer != nil
 // error when the server answered none.
 func (r DeleteEnvironmentsByIdResponse) Record() (DeleteEnvironmentsByIdAnswer, error) {
 	if r.Answer == nil {
-		return DeleteEnvironmentsByIdAnswer{}, errors.New("DeleteEnvironmentsById answered no DeleteEnvironmentsByIdAnswer")
+		return DeleteEnvironmentsByIdAnswer{}, errors.New("no DeleteEnvironmentsByIdAnswer answered by DeleteEnvironmentsById")
 	}
 
 	return *r.Answer, nil
@@ -49,12 +48,12 @@ func (c Client) DeleteEnvironmentsById(ctx context.Context, id EnvironmentID) (r
 		},
 		HTTPMethod: http.MethodDelete,
 		Operation:  "DeleteEnvironmentsById",
-		Path:       fmt.Sprintf("/api/environments/%s", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/environments/" + url.PathEscape(strconv.Itoa(int(id))),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -63,15 +62,15 @@ func (c Client) DeleteEnvironmentsById(ctx context.Context, id EnvironmentID) (r
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteEnvironmentsByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteEnvironmentsByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

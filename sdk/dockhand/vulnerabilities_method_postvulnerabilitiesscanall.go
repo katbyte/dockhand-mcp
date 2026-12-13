@@ -33,7 +33,7 @@ func (r PostVulnerabilitiesScanAllResponse) Answered() bool { return r.Answer !=
 // error when the server answered none.
 func (r PostVulnerabilitiesScanAllResponse) Record() (PostVulnerabilitiesScanAllAnswer, error) {
 	if r.Answer == nil {
-		return PostVulnerabilitiesScanAllAnswer{}, errors.New("PostVulnerabilitiesScanAll answered no PostVulnerabilitiesScanAllAnswer")
+		return PostVulnerabilitiesScanAllAnswer{}, errors.New("no PostVulnerabilitiesScanAllAnswer answered by PostVulnerabilitiesScanAll")
 	}
 
 	return *r.Answer, nil
@@ -69,8 +69,7 @@ func (o PostVulnerabilitiesScanAllOptions) ToQuery() *client.QueryParams {
 // PostVulnerabilitiesScanAll calls POST /api/vulnerabilities/scan-all. Scan every image in an environment for vulnerabilities, streaming per-image progress as Server-Sent Events.
 func (c Client) PostVulnerabilitiesScanAll(ctx context.Context, options ...PostVulnerabilitiesScanAllOptions) (result PostVulnerabilitiesScanAllResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostVulnerabilitiesScanAll takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostVulnerabilitiesScanAll, not %d", len(options))
 	}
 	var option PostVulnerabilitiesScanAllOptions
 	if len(options) == 1 {
@@ -90,7 +89,7 @@ func (c Client) PostVulnerabilitiesScanAll(ctx context.Context, options ...PostV
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -99,15 +98,15 @@ func (c Client) PostVulnerabilitiesScanAll(ctx context.Context, options ...PostV
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostVulnerabilitiesScanAllAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostVulnerabilitiesScanAllAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -34,7 +34,7 @@ func (r PostBackupDestinationsByIdTaskResponse) Answered() bool { return r.Answe
 // error when the server answered none.
 func (r PostBackupDestinationsByIdTaskResponse) Record() (PostBackupDestinationsByIdTaskAnswer, error) {
 	if r.Answer == nil {
-		return PostBackupDestinationsByIdTaskAnswer{}, errors.New("PostBackupDestinationsByIdTask answered no PostBackupDestinationsByIdTaskAnswer")
+		return PostBackupDestinationsByIdTaskAnswer{}, errors.New("no PostBackupDestinationsByIdTaskAnswer answered by PostBackupDestinationsByIdTask")
 	}
 
 	return *r.Answer, nil
@@ -57,15 +57,13 @@ func (o PostBackupDestinationsByIdTaskOptions) ToHeaders() *client.Headers {
 
 // ToQuery returns the query parameters the options set.
 func (o PostBackupDestinationsByIdTaskOptions) ToQuery() *client.QueryParams {
-	out := client.QueryParams{}
-	return &out
+	return &client.QueryParams{}
 }
 
 // PostBackupDestinationsByIdTask calls POST /api/backup/destinations/{id}/task. Run a restic repository maintenance task (unlock, check, prune, stats, repair-index or repair-snapshots) against a destination.
 func (c Client) PostBackupDestinationsByIdTask(ctx context.Context, id BackupDestinationID, input PostBackupDestinationsByIdTaskRequest, options ...PostBackupDestinationsByIdTaskOptions) (result PostBackupDestinationsByIdTaskResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("PostBackupDestinationsByIdTask takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for PostBackupDestinationsByIdTask, not %d", len(options))
 	}
 	var option PostBackupDestinationsByIdTaskOptions
 	if len(options) == 1 {
@@ -81,16 +79,16 @@ func (c Client) PostBackupDestinationsByIdTask(ctx context.Context, id BackupDes
 		HTTPMethod:    http.MethodPost,
 		Operation:     "PostBackupDestinationsByIdTask",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/backup/destinations/%s/task", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:          "/api/backup/destinations/" + url.PathEscape(strconv.Itoa(int(id))) + "/task",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -99,15 +97,15 @@ func (c Client) PostBackupDestinationsByIdTask(ctx context.Context, id BackupDes
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostBackupDestinationsByIdTaskAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostBackupDestinationsByIdTaskAnswer = result.Answer
 
-	return
+	return result, nil
 }

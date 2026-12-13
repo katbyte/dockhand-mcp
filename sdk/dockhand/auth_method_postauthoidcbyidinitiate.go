@@ -5,8 +5,8 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
+	"strconv"
 
 	"github.com/katbyte/pandorest/client"
 )
@@ -32,7 +32,7 @@ func (r PostAuthOidcByIdInitiateResponse) Answered() bool { return r.Answer != n
 // error when the server answered none.
 func (r PostAuthOidcByIdInitiateResponse) Record() (PostAuthOidcByIdInitiateAnswer, error) {
 	if r.Answer == nil {
-		return PostAuthOidcByIdInitiateAnswer{}, errors.New("PostAuthOidcByIdInitiate answered no PostAuthOidcByIdInitiateAnswer")
+		return PostAuthOidcByIdInitiateAnswer{}, errors.New("no PostAuthOidcByIdInitiateAnswer answered by PostAuthOidcByIdInitiate")
 	}
 
 	return *r.Answer, nil
@@ -48,16 +48,16 @@ func (c Client) PostAuthOidcByIdInitiate(ctx context.Context, id int, input Post
 		},
 		HTTPMethod: http.MethodPost,
 		Operation:  "PostAuthOidcByIdInitiate",
-		Path:       fmt.Sprintf("/api/auth/oidc/%d/initiate", id),
+		Path:       "/api/auth/oidc/" + strconv.Itoa(id) + "/initiate",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -66,15 +66,15 @@ func (c Client) PostAuthOidcByIdInitiate(ctx context.Context, id int, input Post
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostAuthOidcByIdInitiateAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostAuthOidcByIdInitiateAnswer = result.Answer
 
-	return
+	return result, nil
 }

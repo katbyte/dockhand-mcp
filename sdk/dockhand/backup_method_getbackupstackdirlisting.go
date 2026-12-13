@@ -32,7 +32,7 @@ func (r GetBackupStackDirListingResponse) Answered() bool { return r.Answer != n
 // error when the server answered none.
 func (r GetBackupStackDirListingResponse) Record() (GetBackupStackDirListingAnswer, error) {
 	if r.Answer == nil {
-		return GetBackupStackDirListingAnswer{}, errors.New("GetBackupStackDirListing answered no GetBackupStackDirListingAnswer")
+		return GetBackupStackDirListingAnswer{}, errors.New("no GetBackupStackDirListingAnswer answered by GetBackupStackDirListing")
 	}
 
 	return *r.Answer, nil
@@ -49,8 +49,7 @@ type GetBackupStackDirListingOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetBackupStackDirListingOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -80,7 +79,7 @@ func (c Client) GetBackupStackDirListing(ctx context.Context, options GetBackupS
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -89,15 +88,15 @@ func (c Client) GetBackupStackDirListing(ctx context.Context, options GetBackupS
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetBackupStackDirListingAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetBackupStackDirListingAnswer = result.Answer
 
-	return
+	return result, nil
 }

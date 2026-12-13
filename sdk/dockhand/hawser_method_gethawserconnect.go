@@ -31,7 +31,7 @@ func (r GetHawserConnectResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetHawserConnectResponse) Record() (GetHawserConnectAnswer, error) {
 	if r.Answer == nil {
-		return GetHawserConnectAnswer{}, errors.New("GetHawserConnect answered no GetHawserConnectAnswer")
+		return GetHawserConnectAnswer{}, errors.New("no GetHawserConnectAnswer answered by GetHawserConnect")
 	}
 
 	return *r.Answer, nil
@@ -51,7 +51,7 @@ func (c Client) GetHawserConnect(ctx context.Context) (result GetHawserConnectRe
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -60,15 +60,15 @@ func (c Client) GetHawserConnect(ctx context.Context) (result GetHawserConnectRe
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetHawserConnectAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetHawserConnectAnswer = result.Answer
 
-	return
+	return result, nil
 }

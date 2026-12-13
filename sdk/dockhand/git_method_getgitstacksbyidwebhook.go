@@ -34,7 +34,7 @@ func (r GetGitStacksByIdWebhookResponse) Answered() bool { return r.Answer != ni
 // error when the server answered none.
 func (r GetGitStacksByIdWebhookResponse) Record() (GetGitStacksByIdWebhookAnswer, error) {
 	if r.Answer == nil {
-		return GetGitStacksByIdWebhookAnswer{}, errors.New("GetGitStacksByIdWebhook answered no GetGitStacksByIdWebhookAnswer")
+		return GetGitStacksByIdWebhookAnswer{}, errors.New("no GetGitStacksByIdWebhookAnswer answered by GetGitStacksByIdWebhook")
 	}
 
 	return *r.Answer, nil
@@ -48,8 +48,7 @@ type GetGitStacksByIdWebhookOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetGitStacksByIdWebhookOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -64,8 +63,7 @@ func (o GetGitStacksByIdWebhookOptions) ToQuery() *client.QueryParams {
 // GetGitStacksByIdWebhook calls GET /api/git/stacks/{id}/webhook. GET webhook trigger for a git stack, with the secret passed as the `secret` query parameter.
 func (c Client) GetGitStacksByIdWebhook(ctx context.Context, id GitStackID, options ...GetGitStacksByIdWebhookOptions) (result GetGitStacksByIdWebhookResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetGitStacksByIdWebhook takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetGitStacksByIdWebhook, not %d", len(options))
 	}
 	var option GetGitStacksByIdWebhookOptions
 	if len(options) == 1 {
@@ -80,12 +78,12 @@ func (c Client) GetGitStacksByIdWebhook(ctx context.Context, id GitStackID, opti
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetGitStacksByIdWebhook",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/git/stacks/%s/webhook", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:          "/api/git/stacks/" + url.PathEscape(strconv.Itoa(int(id))) + "/webhook",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -94,15 +92,15 @@ func (c Client) GetGitStacksByIdWebhook(ctx context.Context, id GitStackID, opti
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetGitStacksByIdWebhookAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetGitStacksByIdWebhookAnswer = result.Answer
 
-	return
+	return result, nil
 }

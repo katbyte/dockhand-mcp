@@ -31,7 +31,7 @@ func (r PostBackupRestoreStopResponse) Answered() bool { return r.Answer != nil 
 // error when the server answered none.
 func (r PostBackupRestoreStopResponse) Record() (PostBackupRestoreStopAnswer, error) {
 	if r.Answer == nil {
-		return PostBackupRestoreStopAnswer{}, errors.New("PostBackupRestoreStop answered no PostBackupRestoreStopAnswer")
+		return PostBackupRestoreStopAnswer{}, errors.New("no PostBackupRestoreStopAnswer answered by PostBackupRestoreStop")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostBackupRestoreStop(ctx context.Context, input PostBackupResto
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostBackupRestoreStop(ctx context.Context, input PostBackupResto
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostBackupRestoreStopAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostBackupRestoreStopAnswer = result.Answer
 
-	return
+	return result, nil
 }

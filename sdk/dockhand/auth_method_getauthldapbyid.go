@@ -5,8 +5,8 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
+	"strconv"
 
 	"github.com/katbyte/pandorest/client"
 )
@@ -32,7 +32,7 @@ func (r GetAuthLdapByIdResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r GetAuthLdapByIdResponse) Record() (GetAuthLdapByIdAnswer, error) {
 	if r.Answer == nil {
-		return GetAuthLdapByIdAnswer{}, errors.New("GetAuthLdapById answered no GetAuthLdapByIdAnswer")
+		return GetAuthLdapByIdAnswer{}, errors.New("no GetAuthLdapByIdAnswer answered by GetAuthLdapById")
 	}
 
 	return *r.Answer, nil
@@ -47,12 +47,12 @@ func (c Client) GetAuthLdapById(ctx context.Context, id int) (result GetAuthLdap
 		},
 		HTTPMethod: http.MethodGet,
 		Operation:  "GetAuthLdapById",
-		Path:       fmt.Sprintf("/api/auth/ldap/%d", id),
+		Path:       "/api/auth/ldap/" + strconv.Itoa(id),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -61,15 +61,15 @@ func (c Client) GetAuthLdapById(ctx context.Context, id int) (result GetAuthLdap
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetAuthLdapByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetAuthLdapByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

@@ -5,7 +5,6 @@ package dockhand
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -34,7 +33,7 @@ func (r DeleteGitCredentialsByIdResponse) Answered() bool { return r.Answer != n
 // error when the server answered none.
 func (r DeleteGitCredentialsByIdResponse) Record() (DeleteGitCredentialsByIdAnswer, error) {
 	if r.Answer == nil {
-		return DeleteGitCredentialsByIdAnswer{}, errors.New("DeleteGitCredentialsById answered no DeleteGitCredentialsByIdAnswer")
+		return DeleteGitCredentialsByIdAnswer{}, errors.New("no DeleteGitCredentialsByIdAnswer answered by DeleteGitCredentialsById")
 	}
 
 	return *r.Answer, nil
@@ -49,12 +48,12 @@ func (c Client) DeleteGitCredentialsById(ctx context.Context, id GitCredentialID
 		},
 		HTTPMethod: http.MethodDelete,
 		Operation:  "DeleteGitCredentialsById",
-		Path:       fmt.Sprintf("/api/git/credentials/%s", url.PathEscape(strconv.Itoa(int(id)))),
+		Path:       "/api/git/credentials/" + url.PathEscape(strconv.Itoa(int(id))),
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -63,15 +62,15 @@ func (c Client) DeleteGitCredentialsById(ctx context.Context, id GitCredentialID
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer DeleteGitCredentialsByIdAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.DeleteGitCredentialsByIdAnswer = result.Answer
 
-	return
+	return result, nil
 }

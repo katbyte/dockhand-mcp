@@ -29,8 +29,7 @@ type GetImagesOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetImagesOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -45,8 +44,7 @@ func (o GetImagesOptions) ToQuery() *client.QueryParams {
 // GetImages calls GET /api/images. List the Docker images of an environment (returns an empty array when no env is given or Docker is unreachable).
 func (c Client) GetImages(ctx context.Context, options ...GetImagesOptions) (result GetImagesResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetImages takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetImages, not %d", len(options))
 	}
 	var option GetImagesOptions
 	if len(options) == 1 {
@@ -65,7 +63,7 @@ func (c Client) GetImages(ctx context.Context, options ...GetImagesOptions) (res
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -74,12 +72,12 @@ func (c Client) GetImages(ctx context.Context, options ...GetImagesOptions) (res
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = resp.Unmarshal(&result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(&result.Answer); err != nil {
+		return result, err
 	}
 
-	return
+	return result, nil
 }

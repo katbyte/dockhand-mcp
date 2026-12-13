@@ -31,7 +31,7 @@ func (r PostStacksAdoptResponse) Answered() bool { return r.Answer != nil }
 // error when the server answered none.
 func (r PostStacksAdoptResponse) Record() (PostStacksAdoptAnswer, error) {
 	if r.Answer == nil {
-		return PostStacksAdoptAnswer{}, errors.New("PostStacksAdopt answered no PostStacksAdoptAnswer")
+		return PostStacksAdoptAnswer{}, errors.New("no PostStacksAdoptAnswer answered by PostStacksAdopt")
 	}
 
 	return *r.Answer, nil
@@ -52,11 +52,11 @@ func (c Client) PostStacksAdopt(ctx context.Context, input PostStacksAdoptReques
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
-	if err = req.Marshal(input); err != nil {
-		return
+	if err := req.Marshal(input); err != nil {
+		return result, err
 	}
 
 	var resp *client.Response
@@ -65,15 +65,15 @@ func (c Client) PostStacksAdopt(ctx context.Context, input PostStacksAdoptReques
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer PostStacksAdoptAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.PostStacksAdoptAnswer = result.Answer
 
-	return
+	return result, nil
 }

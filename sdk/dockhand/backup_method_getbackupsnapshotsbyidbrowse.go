@@ -34,7 +34,7 @@ func (r GetBackupSnapshotsByIdBrowseResponse) Answered() bool { return r.Answer 
 // error when the server answered none.
 func (r GetBackupSnapshotsByIdBrowseResponse) Record() (GetBackupSnapshotsByIdBrowseAnswer, error) {
 	if r.Answer == nil {
-		return GetBackupSnapshotsByIdBrowseAnswer{}, errors.New("GetBackupSnapshotsByIdBrowse answered no GetBackupSnapshotsByIdBrowseAnswer")
+		return GetBackupSnapshotsByIdBrowseAnswer{}, errors.New("no GetBackupSnapshotsByIdBrowseAnswer answered by GetBackupSnapshotsByIdBrowse")
 	}
 
 	return *r.Answer, nil
@@ -54,8 +54,7 @@ type GetBackupSnapshotsByIdBrowseOptions struct {
 
 // ToHeaders returns the header parameters the options set.
 func (o GetBackupSnapshotsByIdBrowseOptions) ToHeaders() *client.Headers {
-	out := client.Headers{}
-	return &out
+	return &client.Headers{}
 }
 
 // ToQuery returns the query parameters the options set.
@@ -76,8 +75,7 @@ func (o GetBackupSnapshotsByIdBrowseOptions) ToQuery() *client.QueryParams {
 // GetBackupSnapshotsByIdBrowse calls GET /api/backup/snapshots/{id}/browse. List directory entries at a path inside a snapshot (job-polled).
 func (c Client) GetBackupSnapshotsByIdBrowse(ctx context.Context, id string, options ...GetBackupSnapshotsByIdBrowseOptions) (result GetBackupSnapshotsByIdBrowseResponse, err error) {
 	if len(options) > 1 {
-		err = fmt.Errorf("GetBackupSnapshotsByIdBrowse takes one options struct at most, not %d", len(options))
-		return
+		return result, fmt.Errorf("at most one options struct for GetBackupSnapshotsByIdBrowse, not %d", len(options))
 	}
 	var option GetBackupSnapshotsByIdBrowseOptions
 	if len(options) == 1 {
@@ -92,12 +90,12 @@ func (c Client) GetBackupSnapshotsByIdBrowse(ctx context.Context, id string, opt
 		HTTPMethod:    http.MethodGet,
 		Operation:     "GetBackupSnapshotsByIdBrowse",
 		OptionsObject: option,
-		Path:          fmt.Sprintf("/api/backup/snapshots/%s/browse", url.PathEscape(id)),
+		Path:          "/api/backup/snapshots/" + url.PathEscape(id) + "/browse",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -106,15 +104,15 @@ func (c Client) GetBackupSnapshotsByIdBrowse(ctx context.Context, id string, opt
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var answer GetBackupSnapshotsByIdBrowseAnswer
 	result.Answer = &answer
-	if err = resp.Unmarshal(result.Answer); err != nil {
-		return
+	if err := resp.Unmarshal(result.Answer); err != nil {
+		return result, err
 	}
 	result.GetBackupSnapshotsByIdBrowseAnswer = result.Answer
 
-	return
+	return result, nil
 }
