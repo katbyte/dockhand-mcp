@@ -4,24 +4,42 @@ package dockhand
 
 import (
 	"context"
-	"encoding/json"
+	"errors"
 	"net/http"
 
 	"github.com/katbyte/pandorest/client"
 )
 
 // GetSettingsThemeResponse is the result of GetSettingsTheme.
+//
+// Answer is the ThemePreferences answered, nil when the server answered none (a 204), which
+// Answered tells. The same record is embedded, so res.Answer.Name may be read as
+// res.Name; when nothing was answered the embedded record is a zero one, so that
+// read is empty rather than a panic. Only the method sets the two; a response built
+// by hand sets both or neither.
 type GetSettingsThemeResponse struct {
 	HttpResponse *http.Response
-	Answer       json.RawMessage
+	Answer       *ThemePreferences
+	*ThemePreferences
 }
 
 // Answered reports whether the server answered with a body that was decoded:
 // false for a 204, or a call that failed before one came.
 func (r GetSettingsThemeResponse) Answered() bool { return r.Answer != nil }
 
+// Record is the ThemePreferences answered, as a value to change and write back, or an
+// error when the server answered none.
+func (r GetSettingsThemeResponse) Record() (ThemePreferences, error) {
+	if r.Answer == nil {
+		return ThemePreferences{}, errors.New("no ThemePreferences answered by GetSettingsTheme")
+	}
+
+	return *r.Answer, nil
+}
+
 // GetSettingsTheme calls GET /api/settings/theme. Public theme + editor display settings (used by the login page before auth).
 func (c Client) GetSettingsTheme(ctx context.Context) (result GetSettingsThemeResponse, err error) {
+	result.ThemePreferences = &ThemePreferences{}
 	opts := client.RequestOptions{
 		ExpectedStatusCodes: []int{
 			http.StatusOK,
@@ -45,9 +63,12 @@ func (c Client) GetSettingsTheme(ctx context.Context) (result GetSettingsThemeRe
 		return result, err
 	}
 
-	if err := resp.Unmarshal(&result.Answer); err != nil {
+	var answer ThemePreferences
+	result.Answer = &answer
+	if err := resp.Unmarshal(result.Answer); err != nil {
 		return result, err
 	}
+	result.ThemePreferences = result.Answer
 
 	return result, nil
 }

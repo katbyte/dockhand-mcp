@@ -1,5 +1,110 @@
 {
   "Name": "Common",
+  "Models": [
+    {
+      "Name": "ThemePreferences",
+      "SchemaName": "ThemePreferences",
+      "Fields": [
+        {
+          "Name": "ActionIconSize",
+          "JsonName": "actionIconSize",
+          "Type": {
+            "Type": "String"
+          },
+          "Required": true
+        },
+        {
+          "Name": "AnimateIcons",
+          "JsonName": "animateIcons",
+          "Type": {
+            "Type": "Boolean"
+          },
+          "Required": true
+        },
+        {
+          "Name": "ColoredActionButtons",
+          "JsonName": "coloredActionButtons",
+          "Type": {
+            "Type": "Boolean"
+          },
+          "Required": true
+        },
+        {
+          "Name": "DarkTheme",
+          "JsonName": "darkTheme",
+          "Type": {
+            "Type": "String"
+          },
+          "Required": true
+        },
+        {
+          "Name": "EditorFont",
+          "JsonName": "editorFont",
+          "Type": {
+            "Type": "String"
+          },
+          "Required": true
+        },
+        {
+          "Name": "EditorIndentGuides",
+          "JsonName": "editorIndentGuides",
+          "Type": {
+            "Type": "Boolean"
+          },
+          "Required": true
+        },
+        {
+          "Name": "EditorTheme",
+          "JsonName": "editorTheme",
+          "Type": {
+            "Type": "String"
+          },
+          "Required": true
+        },
+        {
+          "Name": "Font",
+          "JsonName": "font",
+          "Type": {
+            "Type": "String"
+          },
+          "Required": true
+        },
+        {
+          "Name": "FontSize",
+          "JsonName": "fontSize",
+          "Type": {
+            "Type": "String"
+          },
+          "Required": true
+        },
+        {
+          "Name": "GridFontSize",
+          "JsonName": "gridFontSize",
+          "Type": {
+            "Type": "String"
+          },
+          "Required": true
+        },
+        {
+          "Name": "LightTheme",
+          "JsonName": "lightTheme",
+          "Type": {
+            "Type": "String"
+          },
+          "Required": true
+        },
+        {
+          "Name": "TerminalFont",
+          "JsonName": "terminalFont",
+          "Type": {
+            "Type": "String"
+          },
+          "Required": true
+        }
+      ],
+      "Learned": true
+    }
+  ],
   "Constants": [
     {
       "Name": "ContainerHealth",

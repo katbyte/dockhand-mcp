@@ -14,3 +14,5 @@ __pycache__/
 .coverage/
 # Dockhand's own API document: fetched by api-defs/get.sh from a running server's /openapi.json and held to api-defs/dockhand-openapi.pin, never committed
 /api-defs/*.json
+# what the live suite heard Dockhand answer, which types the answers the document leaves untyped, is kept
+!/api-defs/dockhand-answers-*.json

@@ -11,6 +11,7 @@ import (
 
 	"github.com/katbyte/pandorest/config"
 	pandorest "github.com/katbyte/pandorest/importer/workarounds"
+	"github.com/katbyte/pandorest/shapes"
 )
 
 // Service is the name the document, its definitions and every workaround carry.
@@ -30,6 +31,9 @@ var Services = []config.Service{{
 	// the document's required properties are read out of what each handler refuses a body without, and a body has to be able to send one empty:
 	// saving a stack's .env file with nothing in it is how the file is removed, and a body with no content at all is refused
 	SendRequired: true,
+	// an answer the document leaves untyped is typed from what the live suite heard Dockhand answer, kept in api-defs/dockhand-answers-<release>.json
+	LearnAnswers: true,
+	AnswerRules:  answerRules,
 	IDs:          ids,
 	Plain:        plain,
 	// a date is sent as RFC 3339, and read in that and in the two other forms Dockhand writes one in; one in no form known is kept as its text and
@@ -83,3 +87,12 @@ var All = []pandorest.Workaround{
 
 // the dates and the value sets go last: see valueSets
 func init() { All = append(append(All, dates...), valueSets...) }
+
+// answerRules say what Dockhand's answers are made of where their shape alone cannot.
+var answerRules = shapes.Rules{
+	// the API's own document, and a container as Docker inspects it, which the tools read with a type of their own: a learned one would hold
+	// only what the sweep's containers had, and not, say, a health check
+	AnythingEnds: map[string][]string{"GET /api/docs": {""}, "GET /api/containers/{id}": {"{id}", "{id}/inspect"}},
+	// the look of the web interface, which the server keeps and each user may change for themselves
+	Records: map[string][]string{"ThemePreferences": {"GET /api/settings/theme", "GET /api/profile/preferences"}},
+}

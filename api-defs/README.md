@@ -13,6 +13,7 @@ Dockhand describes its HTTP API in an OpenAPI document that every running server
 | `dockhand-openapi.pin` | written by `api-defs/get.sh --repin` | the version, the image that serves the document, and the sha256 of its content |
 | `dockhand-openapi-1.0.51.json` (fetched, not committed) | what a `fnsys/dockhand:v1.0.51` server serves at `/openapi.json` | Dockhand API 1.0.51 - 272 paths, 395 operations |
 | `dockhand-1.0.51/` | imported from the document by `make generate` | 395 operations, 687 models |
+| `dockhand-answers-1.0.51.json` | what the SDK's live suite heard the server answer, field names and kinds only, written by `make testacc-sdk` | types the answers the document leaves untyped |
 
 The document is Dockhand's, not this repository's: Dockhand is published by Finsys under the Business Source License 1.1, and that licence, not this repository's, covers the document. That is why it is fetched and not committed: what is in this repository is the pin, the definitions made from the document and the client generated from those. A document that is not the one pinned is refused, so a server that serves something else under the same version is noticed before anything is generated from it.
 
@@ -25,7 +26,7 @@ make apicheck          # the definitions match the document, and every operation
 make gencheck          # regenerate, fail if anything is uncommitted
 ```
 
-Dockhand releases about once a week, and its API moves with it. `make spec-refresh` does the whole refresh: review the diff it prints, run the tests, commit. A workaround whose bug the new document fixes fails the import and names itself; delete it. The generated package records the version it was built from in its `APIVersion` constant.
+Dockhand releases about once a week, and its API moves with it. `make spec-refresh` does the whole refresh: review the diff it prints, run `make testacc-sdk` to note what the new release answers and `make generate` again, run the tests, commit. A workaround whose bug the new document fixes fails the import and names itself; delete it. The generated package records the version it was built from in its `APIVersion` constant.
 
 The document is a description of intent, not of behaviour: the live suites (`acceptance/dockhand/`, `acceptance/tools/`) are what prove the shapes against a real server, and what they found is recorded below.
 

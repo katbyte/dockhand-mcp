@@ -14,11 +14,12 @@ import (
 	"github.com/katbyte/pandorest/client"
 	"github.com/katbyte/pandorest/config"
 	"github.com/katbyte/pandorest/definitions"
+	"github.com/katbyte/pandorest/shapes"
 	"github.com/katbyte/pandorest/sweep"
 )
 
-// loadDefinitions reads the definitions sdk/dockhand was generated from.
-func loadDefinitions(t *testing.T) *definitions.Service {
+// service is the service sdk/dockhand was generated for, at the release checked in.
+func service(t *testing.T) config.Service {
 	t.Helper()
 
 	svc, _ := config.Find(workarounds.Services, workarounds.Service)
@@ -26,6 +27,31 @@ func loadDefinitions(t *testing.T) *definitions.Service {
 	if err != nil {
 		t.Fatal(err)
 	}
+
+	return svc
+}
+
+// noted keeps what the reads answered, from which the import types the answers the document leaves untyped
+// (api-defs/dockhand-answers-<release>.json), once the test is done.
+func noted(t *testing.T) *shapes.Notes {
+	t.Helper()
+
+	svc := service(t)
+	notes := &shapes.Notes{Rules: svc.AnswerRules}
+	t.Cleanup(func() {
+		if err := notes.Save(svc.Path(svc.AnswersPath(svc.Version))); err != nil {
+			t.Error(err)
+		}
+	})
+
+	return notes
+}
+
+// loadDefinitions reads the definitions sdk/dockhand was generated from.
+func loadDefinitions(t *testing.T) *definitions.Service {
+	t.Helper()
+
+	svc := service(t)
 	defs, err := definitions.Load(svc.Path(svc.Definitions))
 	if err != nil {
 		t.Fatal(err)
@@ -178,6 +204,7 @@ func TestReadSweep(t *testing.T) {
 		StatusCode:  client.StatusCode,
 		Fixtures:    sweepFixtures(t),
 		Cases:       sweepCases(world.Stage),
+		Notes:       noted(t),
 	}.Run(t)
 }
 
@@ -201,7 +228,7 @@ func TestSessionOnlyReads(t *testing.T) {
 	}
 
 	defs := loadDefinitions(t)
-	asSession := sweep.Sweep{Definitions: defs, Client: *session, StatusCode: client.StatusCode}
+	asSession := sweep.Sweep{Definitions: defs, Client: *session, StatusCode: client.StatusCode, Notes: noted(t)}
 	swept := 0
 	for _, op := range defs.Operations() {
 		if op.Name != "GetProfile" && op.Name != "GetProfilePreferences" {

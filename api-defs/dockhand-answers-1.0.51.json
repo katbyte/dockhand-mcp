@@ -1,0 +1,8465 @@
+{
+  "GET /api/activity": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "events": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "action": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "actorAttributes": {
+              "kinds": [
+                "object"
+              ],
+              "keyed": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "containerId": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "containerName": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "createdAt": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "environmentIcon": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "environmentId": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "environmentName": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "id": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "image": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "timestamp": {
+              "kinds": [
+                "date"
+              ]
+            }
+          }
+        }
+      },
+      "limit": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "offset": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "total": {
+        "kinds": [
+          "integer"
+        ]
+      }
+    }
+  },
+  "GET /api/activity/containers": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "GET /api/activity/stats": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "byAction": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "create": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "destroy": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "die": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "kill": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "rename": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "restart": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "start": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "stop": {
+            "kinds": [
+              "integer"
+            ]
+          }
+        }
+      },
+      "today": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "total": {
+        "kinds": [
+          "integer"
+        ]
+      }
+    }
+  },
+  "GET /api/auth/oidc": {
+    "kinds": [
+      "array"
+    ]
+  },
+  "GET /api/auth/providers": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "defaultProvider": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "passkeys": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "providers": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "id": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "name": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "type": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "optional": [
+      "defaultProvider",
+      "passkeys"
+    ]
+  },
+  "GET /api/auth/session": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "authEnabled": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "authenticated": {
+        "kinds": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  "GET /api/auth/settings": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "authEnabled": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "createdAt": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "defaultProvider": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "passkeysConfigurable": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "passkeysEnabled": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "sessionTimeout": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "updatedAt": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/auth/tokens": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "createdAt": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "expiresAt": {
+          "null": true
+        },
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "lastUsed": {
+          "kinds": [
+            "date"
+          ]
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "tokenPrefix": {
+          "kinds": [
+            "string"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/auto-update": {
+    "kinds": [
+      "object"
+    ]
+  },
+  "GET /api/auto-update/{containerName}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "cronExpression": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "enabled": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "scheduleType": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "vulnerabilityCriteria": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/backup/configs": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "allVolumes": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "createdAt": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "destinationId": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "enabled": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "environmentId": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "lastBackupAt": {
+          "kinds": [
+            "date"
+          ]
+        },
+        "lastBackupStatus": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "options": {
+          "null": true
+        },
+        "retention": {
+          "null": true
+        },
+        "schedule": {
+          "null": true
+        },
+        "selectedVolumes": {
+          "null": true
+        },
+        "stopBeforeBackup": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "tags": {
+          "null": true
+        },
+        "targetName": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "type": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "updatedAt": {
+          "kinds": [
+            "date"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/backup/configs/{id}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "allVolumes": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "createdAt": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "destinationId": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "enabled": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "environmentId": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "lastBackupAt": {
+        "kinds": [
+          "date"
+        ]
+      },
+      "lastBackupStatus": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "options": {
+        "null": true
+      },
+      "retention": {
+        "null": true
+      },
+      "schedule": {
+        "null": true
+      },
+      "selectedVolumes": {
+        "null": true
+      },
+      "stopBeforeBackup": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "tags": {
+        "null": true
+      },
+      "targetName": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "type": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "updatedAt": {
+        "kinds": [
+          "date"
+        ]
+      }
+    }
+  },
+  "GET /api/backup/destinations": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "createdAt": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "flags": {
+          "null": true
+        },
+        "hasCacert": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "hasSshKnownHosts": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "hasSshPrivateKey": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "hasTlsClientCert": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "hostPath": {
+          "null": true
+        },
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "lastTestAt": {
+          "kinds": [
+            "date"
+          ]
+        },
+        "lastTestError": {
+          "null": true
+        },
+        "lastTestStatus": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "policies": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "repository": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "updatedAt": {
+          "kinds": [
+            "date"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/backup/destinations/{id}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "backupFlags": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "createdAt": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "envVars": {
+        "kinds": [
+          "object"
+        ]
+      },
+      "flags": {
+        "null": true
+      },
+      "hasCacert": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "hasSshKnownHosts": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "hasSshPrivateKey": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "hasTlsClientCert": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "hostPath": {
+        "null": true
+      },
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "lastTestAt": {
+        "kinds": [
+          "date"
+        ]
+      },
+      "lastTestError": {
+        "null": true
+      },
+      "lastTestStatus": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "name": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "policies": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "repository": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "restoreFlags": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "sshKnownHosts": {
+        "null": true
+      },
+      "updatedAt": {
+        "kinds": [
+          "date"
+        ]
+      }
+    }
+  },
+  "GET /api/backup/instance": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "instanceId": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/backup/snapshots": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "hostname": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "id": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "paths": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "string"
+            ]
+          }
+        },
+        "shortId": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "tags": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "string"
+            ]
+          }
+        },
+        "time": {
+          "kinds": [
+            "date"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/backup/snapshots/diff": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "added": {
+        "kinds": [
+          "array"
+        ]
+      },
+      "metadataChanged": {
+        "kinds": [
+          "array"
+        ]
+      },
+      "modified": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "string"
+          ]
+        }
+      },
+      "raw": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "removed": {
+        "kinds": [
+          "array"
+        ]
+      }
+    }
+  },
+  "GET /api/backup/snapshots/{id}/browse": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "entries": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "atime": {
+              "kinds": [
+                "date"
+              ]
+            },
+            "ctime": {
+              "kinds": [
+                "date"
+              ]
+            },
+            "gid": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "inode": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "message_type": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "mode": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "mtime": {
+              "kinds": [
+                "date"
+              ]
+            },
+            "name": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "path": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "permissions": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "struct_type": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "type": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "uid": {
+              "kinds": [
+                "integer"
+              ]
+            }
+          }
+        }
+      },
+      "path": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/backup/snapshots/{id}/dump": {
+    "kinds": [
+      "file"
+    ]
+  },
+  "GET /api/backup/snapshots/{id}/metadata": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "backupTime": {
+        "kinds": [
+          "date"
+        ]
+      },
+      "container": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "AppArmorProfile": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "Args": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "Config": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "AttachStderr": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "AttachStdin": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "AttachStdout": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "Cmd": {
+                "kinds": [
+                  "array"
+                ],
+                "items": {
+                  "kinds": [
+                    "string"
+                  ]
+                }
+              },
+              "Domainname": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "Entrypoint": {
+                "null": true
+              },
+              "Hostname": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "Image": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "OpenStdin": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "StdinOnce": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "Tty": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "User": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "Volumes": {
+                "null": true
+              },
+              "WorkingDir": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            }
+          },
+          "Created": {
+            "kinds": [
+              "date"
+            ]
+          },
+          "Driver": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "ExecIDs": {
+            "null": true
+          },
+          "HostConfig": {
+            "kinds": [
+              "object"
+            ],
+            "keyed": {
+              "kinds": [
+                "array",
+                "boolean",
+                "integer",
+                "object",
+                "string"
+              ],
+              "null": true,
+              "items": {
+                "kinds": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "fields": {
+                "Config": {
+                  "kinds": [
+                    "object"
+                  ]
+                },
+                "MaximumRetryCount": {
+                  "kinds": [
+                    "integer"
+                  ]
+                },
+                "Name": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "Type": {
+                  "kinds": [
+                    "string"
+                  ]
+                }
+              },
+              "optional": [
+                "Config",
+                "MaximumRetryCount",
+                "Name",
+                "Type"
+              ]
+            }
+          },
+          "HostnamePath": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "HostsPath": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "Id": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "Image": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "ImageManifestDescriptor": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "annotations": {
+                "kinds": [
+                  "object"
+                ],
+                "keyed": {
+                  "kinds": [
+                    "string"
+                  ]
+                }
+              },
+              "digest": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "mediaType": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "platform": {
+                "kinds": [
+                  "object"
+                ],
+                "fields": {
+                  "architecture": {
+                    "kinds": [
+                      "string"
+                    ]
+                  },
+                  "os": {
+                    "kinds": [
+                      "string"
+                    ]
+                  },
+                  "variant": {
+                    "kinds": [
+                      "string"
+                    ]
+                  }
+                }
+              },
+              "size": {
+                "kinds": [
+                  "integer"
+                ]
+              }
+            }
+          },
+          "LogPath": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "MountLabel": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "Mounts": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "object"
+              ],
+              "fields": {
+                "Destination": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "Driver": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "Mode": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "Name": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "Propagation": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "RW": {
+                  "kinds": [
+                    "boolean"
+                  ]
+                },
+                "Source": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "Type": {
+                  "kinds": [
+                    "string"
+                  ]
+                }
+              }
+            }
+          },
+          "Name": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "NetworkSettings": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "Networks": {
+                "kinds": [
+                  "object"
+                ],
+                "fields": {
+                  "sweep_default": {
+                    "kinds": [
+                      "object"
+                    ],
+                    "fields": {
+                      "Aliases": {
+                        "kinds": [
+                          "array"
+                        ],
+                        "items": {
+                          "kinds": [
+                            "string"
+                          ]
+                        }
+                      },
+                      "DNSNames": {
+                        "kinds": [
+                          "array"
+                        ],
+                        "items": {
+                          "kinds": [
+                            "string"
+                          ]
+                        }
+                      },
+                      "DriverOpts": {
+                        "null": true
+                      },
+                      "EndpointID": {
+                        "kinds": [
+                          "string"
+                        ]
+                      },
+                      "Gateway": {
+                        "kinds": [
+                          "string"
+                        ]
+                      },
+                      "GlobalIPv6Address": {
+                        "kinds": [
+                          "string"
+                        ]
+                      },
+                      "GlobalIPv6PrefixLen": {
+                        "kinds": [
+                          "integer"
+                        ]
+                      },
+                      "GwPriority": {
+                        "kinds": [
+                          "integer"
+                        ]
+                      },
+                      "IPAMConfig": {
+                        "null": true
+                      },
+                      "IPAddress": {
+                        "kinds": [
+                          "string"
+                        ]
+                      },
+                      "IPPrefixLen": {
+                        "kinds": [
+                          "integer"
+                        ]
+                      },
+                      "IPv6Gateway": {
+                        "kinds": [
+                          "string"
+                        ]
+                      },
+                      "Links": {
+                        "null": true
+                      },
+                      "MacAddress": {
+                        "kinds": [
+                          "string"
+                        ]
+                      },
+                      "NetworkID": {
+                        "kinds": [
+                          "string"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "Ports": {
+                "kinds": [
+                  "object"
+                ]
+              },
+              "SandboxID": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "SandboxKey": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            }
+          },
+          "Path": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "Platform": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "ProcessLabel": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "ResolvConfPath": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "RestartCount": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "State": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "Dead": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "Error": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "ExitCode": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "FinishedAt": {
+                "kinds": [
+                  "date"
+                ]
+              },
+              "OOMKilled": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "Paused": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "Pid": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "Restarting": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "Running": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "StartedAt": {
+                "kinds": [
+                  "date"
+                ]
+              },
+              "Status": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            }
+          },
+          "Storage": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "RootFS": {
+                "kinds": [
+                  "object"
+                ],
+                "fields": {
+                  "Snapshot": {
+                    "kinds": [
+                      "object"
+                    ],
+                    "fields": {
+                      "Name": {
+                        "kinds": [
+                          "string"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "environmentId": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "hasStackFiles": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "targetName": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "type": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "version": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "volumes": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "key": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "name": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "source": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "type": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "GET /api/backup/stack-dir-listing": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "entries": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "name": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "size": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "type": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        }
+      },
+      "hostPath": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "kind": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/backup/stack-path": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "composeFile": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "hostPath": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "kind": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/changelog": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "changes": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "text": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "type": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            }
+          }
+        },
+        "comingSoon": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "date": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "imageTag": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "version": {
+          "kinds": [
+            "string"
+          ]
+        }
+      },
+      "optional": [
+        "comingSoon"
+      ]
+    }
+  },
+  "GET /api/config-sets": {
+    "kinds": [
+      "array"
+    ]
+  },
+  "GET /api/container-icons": {
+    "kinds": [
+      "object"
+    ]
+  },
+  "GET /api/container-tags": {
+    "kinds": [
+      "object"
+    ]
+  },
+  "GET /api/container-tags/{name}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "tagIds": {
+        "kinds": [
+          "array"
+        ]
+      }
+    }
+  },
+  "GET /api/containers": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "command": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "created": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "id": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "image": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "imageId": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "labels": {
+          "kinds": [
+            "object"
+          ],
+          "keyed": {
+            "kinds": [
+              "string"
+            ]
+          }
+        },
+        "mounts": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "destination": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "mode": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "name": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "rw": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "source": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "type": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            }
+          }
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "networks": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "bridge": {
+              "kinds": [
+                "object"
+              ],
+              "fields": {
+                "ipAddress": {
+                  "kinds": [
+                    "string"
+                  ]
+                }
+              }
+            },
+            "sweep_default": {
+              "kinds": [
+                "object"
+              ],
+              "fields": {
+                "ipAddress": {
+                  "kinds": [
+                    "string"
+                  ]
+                }
+              }
+            }
+          },
+          "optional": [
+            "bridge",
+            "sweep_default"
+          ]
+        },
+        "ports": {
+          "kinds": [
+            "array"
+          ]
+        },
+        "restartCount": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "state": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "status": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "systemContainer": {
+          "kinds": [
+            "string"
+          ],
+          "null": true
+        }
+      }
+    }
+  },
+  "GET /api/containers/check-updates": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "environmentId": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "pendingUpdates": {
+        "kinds": [
+          "array"
+        ]
+      }
+    }
+  },
+  "GET /api/containers/pending-updates": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "environmentId": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "minimumReleaseAgeHours": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "pendingUpdates": {
+        "kinds": [
+          "array"
+        ]
+      }
+    }
+  },
+  "GET /api/containers/sizes": {
+    "kinds": [
+      "object"
+    ],
+    "keyed": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "sizeRootFs": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "sizeRw": {
+          "kinds": [
+            "integer"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/containers/stats": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "blockRead": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "blockWrite": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "cpuPercent": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "id": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "memoryCache": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "memoryLimit": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "memoryPercent": {
+          "kinds": [
+            "number"
+          ]
+        },
+        "memoryRaw": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "memoryUsage": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "networkRx": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "networkTx": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "stack": {
+          "kinds": [
+            "string"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/containers/{id}": {
+    "any": true
+  },
+  "GET /api/containers/{id}/compose": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "compose": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "composeFullEnv": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "serviceName": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "stackProject": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/containers/{id}/files": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "entries": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "group": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "linkTarget": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "modified": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "name": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "owner": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "permissions": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "readonly": {
+              "kinds": [
+                "boolean"
+              ]
+            },
+            "size": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "type": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "optional": [
+            "linkTarget"
+          ]
+        }
+      },
+      "path": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/containers/{id}/files/content": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "content": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "path": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/containers/{id}/files/download": {
+    "kinds": [
+      "file"
+    ]
+  },
+  "GET /api/containers/{id}/inspect": {
+    "any": true
+  },
+  "GET /api/containers/{id}/logs": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "logs": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/containers/{id}/shells": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "allShells": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "available": {
+              "kinds": [
+                "boolean"
+              ]
+            },
+            "label": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "path": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        }
+      },
+      "defaultShell": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "shells": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "string"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/containers/{id}/stats": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "blockRead": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "blockWrite": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "cpuPercent": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "memoryCache": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "memoryLimit": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "memoryPercent": {
+        "kinds": [
+          "number"
+        ]
+      },
+      "memoryRaw": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "memoryUsage": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "networkRx": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "networkTx": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "timestamp": {
+        "kinds": [
+          "integer"
+        ]
+      }
+    }
+  },
+  "GET /api/containers/{id}/top": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "Processes": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "string"
+            ]
+          }
+        }
+      },
+      "Titles": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "string"
+          ]
+        }
+      },
+      "source": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/containers/{id}/version-notes": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "changelogUrl": {
+        "null": true
+      },
+      "notes": {
+        "kinds": [
+          "array"
+        ]
+      },
+      "rateLimited": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "source": {
+        "null": true
+      }
+    }
+  },
+  "GET /api/dashboard/preferences": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "gridLayout": {
+        "kinds": [
+          "array"
+        ]
+      },
+      "locked": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "viewMode": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/dashboard/stats": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "buildCacheSize": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "collectActivity": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "collectMetrics": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "connectionType": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "containers": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "paused": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "pendingUpdates": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "restarting": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "running": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "stopped": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "total": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "unhealthy": {
+              "kinds": [
+                "integer"
+              ]
+            }
+          }
+        },
+        "containersSize": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "events": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "today": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "total": {
+              "kinds": [
+                "integer"
+              ]
+            }
+          }
+        },
+        "host": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "icon": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "images": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "total": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "totalSize": {
+              "kinds": [
+                "integer"
+              ]
+            }
+          }
+        },
+        "labels": {
+          "kinds": [
+            "array"
+          ]
+        },
+        "metrics": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "cpuPercent": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "memoryPercent": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "memoryTotal": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "memoryUsed": {
+              "kinds": [
+                "integer"
+              ]
+            }
+          }
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "networks": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "total": {
+              "kinds": [
+                "integer"
+              ]
+            }
+          }
+        },
+        "online": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "port": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "scannerEnabled": {
+          "kinds": [
+            "boolean"
+          ],
+          "null": true
+        },
+        "socketPath": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "stacks": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "partial": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "running": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "stopped": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "total": {
+              "kinds": [
+                "integer"
+              ]
+            }
+          }
+        },
+        "topContainers": {
+          "kinds": [
+            "array"
+          ]
+        },
+        "updateCheckAutoUpdate": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "updateCheckEnabled": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "volumes": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "total": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "totalSize": {
+              "kinds": [
+                "integer"
+              ]
+            }
+          }
+        }
+      },
+      "optional": [
+        "host",
+        "topContainers"
+      ]
+    }
+  },
+  "GET /api/dependencies": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "license": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "repository": {
+          "kinds": [
+            "string"
+          ],
+          "null": true
+        },
+        "version": {
+          "kinds": [
+            "string"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/environments": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "collectActivity": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "collectMetrics": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "connectionType": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "createdAt": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "hasHawserToken": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "hasTlsKey": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "hawserAgentId": {
+          "null": true
+        },
+        "hawserAgentName": {
+          "null": true
+        },
+        "hawserCapabilities": {
+          "null": true
+        },
+        "hawserLastSeen": {
+          "null": true
+        },
+        "hawserVersion": {
+          "null": true
+        },
+        "highlightChanges": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "host": {
+          "kinds": [
+            "string"
+          ],
+          "null": true
+        },
+        "icon": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "imagePruneEnabled": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "labels": {
+          "kinds": [
+            "array"
+          ]
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "port": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "protocol": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "publicIp": {
+          "null": true
+        },
+        "socketPath": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "timezone": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "tlsCa": {
+          "null": true
+        },
+        "tlsCert": {
+          "null": true
+        },
+        "tlsSkipVerify": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "updateCheckAutoUpdate": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "updateCheckEnabled": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "updatedAt": {
+          "kinds": [
+            "date"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/environments/detect-socket": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "homedir": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "sockets": {
+        "kinds": [
+          "array"
+        ]
+      }
+    }
+  },
+  "GET /api/environments/{id}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "collectActivity": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "collectMetrics": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "connectionType": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "createdAt": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "hasHawserToken": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "hasTlsKey": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "hawserAgentId": {
+        "null": true
+      },
+      "hawserAgentName": {
+        "null": true
+      },
+      "hawserCapabilities": {
+        "null": true
+      },
+      "hawserLastSeen": {
+        "null": true
+      },
+      "hawserVersion": {
+        "null": true
+      },
+      "highlightChanges": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "host": {
+        "null": true
+      },
+      "icon": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "labels": {
+        "kinds": [
+          "array"
+        ]
+      },
+      "name": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "port": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "protocol": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "publicIp": {
+        "null": true
+      },
+      "socketPath": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "tlsCa": {
+        "null": true
+      },
+      "tlsCert": {
+        "null": true
+      },
+      "tlsSkipVerify": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "updatedAt": {
+        "kinds": [
+          "date"
+        ]
+      }
+    }
+  },
+  "GET /api/environments/{id}/disk-warning": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "enabled": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "mode": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "percentageSupported": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "storageDriver": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "threshold": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "thresholdGb": {
+        "kinds": [
+          "integer"
+        ]
+      }
+    }
+  },
+  "GET /api/environments/{id}/image-prune": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "settings": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "cronExpression": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "enabled": {
+            "kinds": [
+              "boolean"
+            ]
+          },
+          "pruneMode": {
+            "kinds": [
+              "string"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "GET /api/environments/{id}/notifications": {
+    "kinds": [
+      "array"
+    ]
+  },
+  "GET /api/environments/{id}/remote-stacks-dir": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "remoteStacksDir": {
+        "null": true
+      }
+    }
+  },
+  "GET /api/environments/{id}/timezone": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "timezone": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/environments/{id}/update-check": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "settings": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "autoUpdate": {
+            "kinds": [
+              "boolean"
+            ]
+          },
+          "cron": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "enabled": {
+            "kinds": [
+              "boolean"
+            ]
+          },
+          "minimumReleaseAgeHours": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "minimumReleaseAgeOverridden": {
+            "kinds": [
+              "boolean"
+            ]
+          },
+          "minimumReleaseAgeOverride": {
+            "kinds": [
+              "boolean"
+            ]
+          },
+          "vulnerabilityCriteria": {
+            "kinds": [
+              "string"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "GET /api/git/credentials": {
+    "kinds": [
+      "array"
+    ]
+  },
+  "GET /api/git/repositories": {
+    "kinds": [
+      "array"
+    ]
+  },
+  "GET /api/git/stacks": {
+    "kinds": [
+      "array"
+    ]
+  },
+  "GET /api/hawser/connect": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "activeConnections": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "connections": {
+        "kinds": [
+          "array"
+        ]
+      },
+      "message": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "protocol": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "status": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/hawser/tokens": {
+    "kinds": [
+      "array"
+    ]
+  },
+  "GET /api/health": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "status": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "timestamp": {
+        "kinds": [
+          "date"
+        ]
+      }
+    }
+  },
+  "GET /api/health/database": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "appliedMigrations": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "connection": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "database": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "healthy": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "migrationsTable": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "pendingMigrations": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "schemaVersion": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "tables": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "expected": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "found": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "missing": {
+            "kinds": [
+              "array"
+            ]
+          }
+        }
+      },
+      "timestamp": {
+        "kinds": [
+          "date"
+        ]
+      }
+    }
+  },
+  "GET /api/host": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "arch": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "cpus": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "dockerContainers": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "dockerContainersRunning": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "dockerImages": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "dockerVersion": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "environment": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "connectionType": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "hawserVersion": {
+            "null": true
+          },
+          "highlightChanges": {
+            "kinds": [
+              "boolean"
+            ]
+          },
+          "icon": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "id": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "name": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "socketPath": {
+            "kinds": [
+              "string"
+            ]
+          }
+        }
+      },
+      "freeMemory": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "hostname": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "ipAddress": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "platform": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "totalMemory": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "uptime": {
+        "kinds": [
+          "number"
+        ]
+      }
+    }
+  },
+  "GET /api/icons/selfhst-manifest": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "Category": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "CreatedAt": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "Dark": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "Light": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "Name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "PNG": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "Reference": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "SVG": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "Tags": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "WebP": {
+          "kinds": [
+            "string"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/icons/selfhst/{ref}": {
+    "kinds": [
+      "file"
+    ]
+  },
+  "GET /api/images": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "containers": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "created": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "id": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "labels": {
+          "kinds": [
+            "object"
+          ]
+        },
+        "repoDigests": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "string"
+            ]
+          }
+        },
+        "repoTags": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "string"
+            ]
+          }
+        },
+        "size": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "tags": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "string"
+            ]
+          }
+        },
+        "virtualSize": {
+          "kinds": [
+            "integer"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/images/scan": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "found": {
+        "kinds": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  "GET /api/images/scan/export": {
+    "kinds": [
+      "file"
+    ]
+  },
+  "GET /api/images/{id}/export": {
+    "kinds": [
+      "file"
+    ]
+  },
+  "GET /api/images/{id}/history": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "Comment": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "Created": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "CreatedBy": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "Id": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "Size": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "Tags": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "string"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "GET /api/labels": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "colors": {
+        "kinds": [
+          "object"
+        ]
+      },
+      "labels": {
+        "kinds": [
+          "array"
+        ]
+      }
+    }
+  },
+  "GET /api/legal/license": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "content": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/legal/privacy": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "content": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/license": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "active": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "hostname": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "valid": {
+        "kinds": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  "GET /api/networks": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "containers": {
+          "kinds": [
+            "object"
+          ],
+          "keyed": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "ipv4Address": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "name": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            }
+          }
+        },
+        "driver": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "id": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "internal": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "ipam": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "config": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "object"
+                ],
+                "fields": {
+                  "gateway": {
+                    "kinds": [
+                      "string"
+                    ]
+                  },
+                  "subnet": {
+                    "kinds": [
+                      "string"
+                    ]
+                  }
+                }
+              }
+            },
+            "driver": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "scope": {
+          "kinds": [
+            "string"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/networks/{id}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "Attachable": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "ConfigFrom": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "Network": {
+            "kinds": [
+              "string"
+            ]
+          }
+        }
+      },
+      "ConfigOnly": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "Containers": {
+        "kinds": [
+          "object"
+        ],
+        "keyed": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "EndpointID": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "IPv4Address": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "IPv6Address": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "MacAddress": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "Name": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        }
+      },
+      "Created": {
+        "kinds": [
+          "date"
+        ]
+      },
+      "Driver": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "EnableIPv4": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "EnableIPv6": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "IPAM": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "Config": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "object"
+              ],
+              "fields": {
+                "Gateway": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "Subnet": {
+                  "kinds": [
+                    "string"
+                  ]
+                }
+              }
+            }
+          },
+          "Driver": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "Options": {
+            "null": true
+          }
+        }
+      },
+      "Id": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "Ingress": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "Internal": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "Labels": {
+        "kinds": [
+          "object"
+        ],
+        "keyed": {
+          "kinds": [
+            "string"
+          ]
+        }
+      },
+      "Name": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "Options": {
+        "kinds": [
+          "object"
+        ]
+      },
+      "Scope": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "Status": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "IPAM": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "Subnets": {
+                "kinds": [
+                  "object"
+                ],
+                "keyed": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "fields": {
+                    "DynamicIPsAvailable": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "IPsInUse": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "GET /api/networks/{id}/inspect": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "Attachable": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "ConfigFrom": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "Network": {
+            "kinds": [
+              "string"
+            ]
+          }
+        }
+      },
+      "ConfigOnly": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "Containers": {
+        "kinds": [
+          "object"
+        ],
+        "keyed": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "EndpointID": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "IPv4Address": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "IPv6Address": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "MacAddress": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "Name": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        }
+      },
+      "Created": {
+        "kinds": [
+          "date"
+        ]
+      },
+      "Driver": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "EnableIPv4": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "EnableIPv6": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "IPAM": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "Config": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "object"
+              ],
+              "fields": {
+                "Gateway": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "Subnet": {
+                  "kinds": [
+                    "string"
+                  ]
+                }
+              }
+            }
+          },
+          "Driver": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "Options": {
+            "null": true
+          }
+        }
+      },
+      "Id": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "Ingress": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "Internal": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "Labels": {
+        "kinds": [
+          "object"
+        ],
+        "keyed": {
+          "kinds": [
+            "string"
+          ]
+        }
+      },
+      "Name": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "Options": {
+        "kinds": [
+          "object"
+        ]
+      },
+      "Scope": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "Status": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "IPAM": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "Subnets": {
+                "kinds": [
+                  "object"
+                ],
+                "keyed": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "fields": {
+                    "DynamicIPsAvailable": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "IPsInUse": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "GET /api/notifications": {
+    "kinds": [
+      "array"
+    ]
+  },
+  "GET /api/notifications/trigger-test": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "categories": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "autoUpdate": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "container": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "gitStack": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "security": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "stack": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "system": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        }
+      },
+      "eventTypes": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "description": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "group": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "id": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "label": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "scope": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "GET /api/preferences/environment-order": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "order": {
+        "kinds": [
+          "array"
+        ]
+      }
+    }
+  },
+  "GET /api/preferences/favorite-groups": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "groups": {
+        "kinds": [
+          "array"
+        ]
+      }
+    }
+  },
+  "GET /api/preferences/favorites": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "favorites": {
+        "kinds": [
+          "array"
+        ]
+      }
+    }
+  },
+  "GET /api/preferences/grid": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "preferences": {
+        "kinds": [
+          "object"
+        ]
+      }
+    }
+  },
+  "GET /api/preferences/sidebar": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "preferences": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "hidden": {
+            "kinds": [
+              "array"
+            ]
+          },
+          "order": {
+            "kinds": [
+              "array"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "GET /api/preferences/tag-order": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "order": {
+        "kinds": [
+          "array"
+        ]
+      }
+    }
+  },
+  "GET /api/profile": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "avatar": {
+        "null": true
+      },
+      "createdAt": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "displayName": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "email": {
+        "null": true
+      },
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "isAdmin": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "lastLogin": {
+        "kinds": [
+          "date"
+        ]
+      },
+      "mfaEnabled": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "provider": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "updatedAt": {
+        "kinds": [
+          "date"
+        ]
+      },
+      "username": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/profile/preferences": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "actionIconSize": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "animateIcons": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "coloredActionButtons": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "darkTheme": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "editorFont": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "editorIndentGuides": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "editorTheme": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "font": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "fontSize": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "gridFontSize": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "lightTheme": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "terminalFont": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/registries": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "createdAt": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "hasCredentials": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "isDefault": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "updatedAt": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "url": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "username": {
+          "null": true
+        }
+      }
+    }
+  },
+  "GET /api/registries/{id}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "createdAt": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "hasCredentials": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "isDefault": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "name": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "updatedAt": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "url": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "username": {
+        "null": true
+      }
+    }
+  },
+  "GET /api/registry/search": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "description": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "is_automated": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "is_official": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "star_count": {
+          "kinds": [
+            "integer"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/registry/tag-info": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "lastUpdated": {
+        "null": true
+      },
+      "reason": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "size": {
+        "null": true
+      }
+    }
+  },
+  "GET /api/registry/tags": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "hasNext": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "hasPrev": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "page": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "pageSize": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "tags": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "digest": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "lastUpdated": {
+              "kinds": [
+                "date"
+              ]
+            },
+            "name": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "size": {
+              "kinds": [
+                "integer"
+              ]
+            }
+          }
+        }
+      },
+      "total": {
+        "kinds": [
+          "integer"
+        ]
+      }
+    }
+  },
+  "GET /api/roles": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "createdAt": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "description": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "environmentIds": {
+          "null": true
+        },
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "isSystem": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "permissions": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "activity": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "audit_logs": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "configsets": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "containers": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "environments": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "git": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "images": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "license": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "networks": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "notifications": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "registries": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "schedules": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "secrets": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "settings": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "stacks": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "templates": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "users": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            },
+            "volumes": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            }
+          }
+        },
+        "updatedAt": {
+          "kinds": [
+            "string"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/roles/{id}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "createdAt": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "description": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "environmentIds": {
+        "null": true
+      },
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "isSystem": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "name": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "permissions": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "activity": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "audit_logs": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "configsets": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "containers": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "environments": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "git": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "images": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "license": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "networks": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "notifications": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "registries": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "schedules": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "secrets": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "settings": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "stacks": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "templates": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "users": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "volumes": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        }
+      },
+      "updatedAt": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/schedules": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "schedules": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "cronExpression": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "description": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "enabled": {
+              "kinds": [
+                "boolean"
+              ]
+            },
+            "entityName": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "environmentId": {
+              "kinds": [
+                "integer"
+              ],
+              "null": true
+            },
+            "environmentName": {
+              "null": true
+            },
+            "id": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "isSystem": {
+              "kinds": [
+                "boolean"
+              ]
+            },
+            "lastExecution": {
+              "kinds": [
+                "object"
+              ],
+              "null": true,
+              "fields": {
+                "completedAt": {
+                  "kinds": [
+                    "date"
+                  ]
+                },
+                "createdAt": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "details": {
+                  "null": true
+                },
+                "duration": {
+                  "kinds": [
+                    "integer"
+                  ]
+                },
+                "entityName": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "environmentId": {
+                  "null": true
+                },
+                "errorMessage": {
+                  "null": true
+                },
+                "id": {
+                  "kinds": [
+                    "integer"
+                  ]
+                },
+                "logs": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "scheduleId": {
+                  "kinds": [
+                    "integer"
+                  ]
+                },
+                "scheduleType": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "startedAt": {
+                  "kinds": [
+                    "date"
+                  ]
+                },
+                "status": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "triggeredAt": {
+                  "kinds": [
+                    "date"
+                  ]
+                },
+                "triggeredBy": {
+                  "kinds": [
+                    "string"
+                  ]
+                }
+              }
+            },
+            "name": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "nextRun": {
+              "kinds": [
+                "date"
+              ]
+            },
+            "pruneMode": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "recentExecutions": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "object"
+                ],
+                "fields": {
+                  "completedAt": {
+                    "kinds": [
+                      "date"
+                    ]
+                  },
+                  "createdAt": {
+                    "kinds": [
+                      "string"
+                    ]
+                  },
+                  "details": {
+                    "null": true
+                  },
+                  "duration": {
+                    "kinds": [
+                      "integer"
+                    ]
+                  },
+                  "entityName": {
+                    "kinds": [
+                      "string"
+                    ]
+                  },
+                  "environmentId": {
+                    "null": true
+                  },
+                  "errorMessage": {
+                    "null": true
+                  },
+                  "id": {
+                    "kinds": [
+                      "integer"
+                    ]
+                  },
+                  "logs": {
+                    "null": true
+                  },
+                  "scheduleId": {
+                    "kinds": [
+                      "integer"
+                    ]
+                  },
+                  "scheduleType": {
+                    "kinds": [
+                      "string"
+                    ]
+                  },
+                  "startedAt": {
+                    "kinds": [
+                      "date"
+                    ]
+                  },
+                  "status": {
+                    "kinds": [
+                      "string"
+                    ]
+                  },
+                  "triggeredAt": {
+                    "kinds": [
+                      "date"
+                    ]
+                  },
+                  "triggeredBy": {
+                    "kinds": [
+                      "string"
+                    ]
+                  }
+                }
+              }
+            },
+            "scheduleType": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "type": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "optional": [
+            "pruneMode"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/schedules/executions": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "executions": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "completedAt": {
+              "kinds": [
+                "date"
+              ]
+            },
+            "createdAt": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "details": {
+              "kinds": [
+                "object"
+              ],
+              "null": true,
+              "fields": {
+                "composeHash": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "dataAdded": {
+                  "kinds": [
+                    "integer"
+                  ]
+                },
+                "envHash": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "errorCode": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "exitCode": {
+                  "kinds": [
+                    "integer"
+                  ]
+                },
+                "filesChanged": {
+                  "kinds": [
+                    "integer"
+                  ]
+                },
+                "filesNew": {
+                  "kinds": [
+                    "integer"
+                  ]
+                },
+                "logFile": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "options": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "fields": {
+                    "build": {
+                      "kinds": [
+                        "boolean"
+                      ]
+                    },
+                    "forceRecreate": {
+                      "kinds": [
+                        "boolean"
+                      ]
+                    },
+                    "pull": {
+                      "kinds": [
+                        "boolean"
+                      ]
+                    }
+                  }
+                },
+                "postRestore": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "fields": {
+                    "action": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "ok": {
+                      "kinds": [
+                        "boolean"
+                      ]
+                    }
+                  }
+                },
+                "retention": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "snapshotId": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "summary": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "fields": {
+                    "buildSteps": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "buildStepsCached": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "containerNames": {
+                      "kinds": [
+                        "array"
+                      ],
+                      "items": {
+                        "kinds": [
+                          "string"
+                        ]
+                      }
+                    },
+                    "containersCreated": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "containersRecreated": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "containersStarted": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "imagesBuilt": {
+                      "kinds": [
+                        "array"
+                      ]
+                    },
+                    "imagesPulled": {
+                      "kinds": [
+                        "array"
+                      ]
+                    }
+                  }
+                },
+                "userId": {
+                  "kinds": [
+                    "integer"
+                  ]
+                },
+                "volumes": {
+                  "kinds": [
+                    "array"
+                  ],
+                  "items": {
+                    "kinds": [
+                      "string"
+                    ]
+                  }
+                }
+              },
+              "optional": [
+                "composeHash",
+                "dataAdded",
+                "envHash",
+                "errorCode",
+                "exitCode",
+                "filesChanged",
+                "filesNew",
+                "logFile",
+                "options",
+                "postRestore",
+                "retention",
+                "snapshotId",
+                "summary",
+                "userId",
+                "volumes"
+              ]
+            },
+            "duration": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "entityName": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "environmentId": {
+              "kinds": [
+                "integer"
+              ],
+              "null": true
+            },
+            "errorMessage": {
+              "kinds": [
+                "string"
+              ],
+              "null": true
+            },
+            "id": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "logs": {
+              "null": true
+            },
+            "scheduleId": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "scheduleType": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "startedAt": {
+              "kinds": [
+                "date"
+              ]
+            },
+            "status": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "triggeredAt": {
+              "kinds": [
+                "date"
+              ]
+            },
+            "triggeredBy": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        }
+      },
+      "limit": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "offset": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "total": {
+        "kinds": [
+          "integer"
+        ]
+      }
+    }
+  },
+  "GET /api/schedules/settings": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "hideSystemJobs": {
+        "kinds": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  "GET /api/secret-providers": {
+    "kinds": [
+      "array"
+    ]
+  },
+  "GET /api/secret-providers/default": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "providerId": {
+        "null": true
+      }
+    }
+  },
+  "GET /api/self-update/check": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "error": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "updateAvailable": {
+        "kinds": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  "GET /api/settings/general": {
+    "kinds": [
+      "object"
+    ],
+    "keyed": {
+      "kinds": [
+        "array",
+        "boolean",
+        "integer",
+        "string"
+      ],
+      "null": true,
+      "items": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/settings/navigation": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "effective": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "envClickPage": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "landingPage": {
+            "kinds": [
+              "string"
+            ]
+          }
+        }
+      },
+      "global": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "envClickPage": {
+            "null": true
+          },
+          "landingPage": {
+            "null": true
+          }
+        }
+      },
+      "user": {
+        "null": true
+      }
+    }
+  },
+  "GET /api/settings/scanner": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "availability": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "grype": {
+            "kinds": [
+              "boolean"
+            ]
+          },
+          "trivy": {
+            "kinds": [
+              "boolean"
+            ]
+          }
+        }
+      },
+      "defaults": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "dns": {
+            "kinds": [
+              "array"
+            ]
+          },
+          "grypeArgs": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "grypeImage": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "networkMode": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "trivyArgs": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "trivyImage": {
+            "kinds": [
+              "string"
+            ]
+          }
+        }
+      },
+      "settings": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "grypeArgs": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "grypeImage": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "scanner": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "trivyArgs": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "trivyImage": {
+            "kinds": [
+              "string"
+            ]
+          }
+        }
+      },
+      "versions": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "grype": {
+            "null": true
+          },
+          "trivy": {
+            "null": true
+          }
+        }
+      }
+    }
+  },
+  "GET /api/settings/semver": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "enabled": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "includePrerelease": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "matchFlavor": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "maxBump": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "rejectOlderImages": {
+        "kinds": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  "GET /api/settings/theme": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "actionIconSize": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "animateIcons": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "coloredActionButtons": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "darkTheme": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "editorFont": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "editorIndentGuides": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "editorTheme": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "font": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "fontSize": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "gridFontSize": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "lightTheme": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "terminalFont": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/stack-tags": {
+    "kinds": [
+      "object"
+    ]
+  },
+  "GET /api/stacks": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "containerDetails": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "created": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "id": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "image": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "labels": {
+                "kinds": [
+                  "object"
+                ],
+                "keyed": {
+                  "kinds": [
+                    "string"
+                  ]
+                }
+              },
+              "name": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "networks": {
+                "kinds": [
+                  "array"
+                ],
+                "items": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "fields": {
+                    "ipAddress": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "name": {
+                      "kinds": [
+                        "string"
+                      ]
+                    }
+                  }
+                }
+              },
+              "newerVersion": {
+                "null": true
+              },
+              "ports": {
+                "kinds": [
+                  "array"
+                ]
+              },
+              "restartCount": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "service": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "state": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "status": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "updateAvailable": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "volumeCount": {
+                "kinds": [
+                  "integer"
+                ]
+              }
+            }
+          }
+        },
+        "containers": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "string"
+            ]
+          }
+        },
+        "coolingDownCount": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "health": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "icon": {
+          "null": true
+        },
+        "labelTags": {
+          "kinds": [
+            "array"
+          ]
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "newerVersionCount": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "sourceType": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "status": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "updateCount": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "updatesAvailable": {
+          "kinds": [
+            "boolean"
+          ]
+        }
+      },
+      "optional": [
+        "coolingDownCount",
+        "health",
+        "icon",
+        "labelTags",
+        "newerVersionCount",
+        "sourceType",
+        "updateCount",
+        "updatesAvailable"
+      ]
+    }
+  },
+  "GET /api/stacks/base-path": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "basePath": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/stacks/default-path": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "composePath": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "envPath": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "source": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "stackDir": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/stacks/path-hints": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "configFiles": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "string"
+          ]
+        }
+      },
+      "stackName": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "workingDir": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/stacks/sources": {
+    "kinds": [
+      "object"
+    ],
+    "keyed": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "composePath": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "envVarCount": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "icon": {
+          "null": true
+        },
+        "repository": {
+          "null": true
+        },
+        "secretProviderId": {
+          "null": true
+        },
+        "sourceType": {
+          "kinds": [
+            "string"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/stacks/{name}/delete-preview": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "canDeleteFiles": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "gitDir": {
+        "null": true
+      },
+      "namedVolumes": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "string"
+          ]
+        }
+      },
+      "sourceType": {
+        "null": true
+      },
+      "stackDir": {
+        "null": true
+      },
+      "stackName": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/stacks/{name}/deploys": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "runs": {
+        "kinds": [
+          "array"
+        ]
+      }
+    }
+  },
+  "GET /api/stacks/{name}/env": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "injectedSecretKeys": {
+        "kinds": [
+          "array"
+        ]
+      },
+      "secretProvider": {
+        "null": true
+      },
+      "variables": {
+        "kinds": [
+          "array"
+        ]
+      }
+    }
+  },
+  "GET /api/stacks/{name}/env/raw": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "content": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/stacks/{name}/tags": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "tagIds": {
+        "kinds": [
+          "array"
+        ]
+      }
+    }
+  },
+  "GET /api/system": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "database": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "schemaDate": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "schemaVersion": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "type": {
+            "kinds": [
+              "string"
+            ]
+          }
+        }
+      },
+      "docker": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "apiVersion": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "arch": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "connection": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "socketPath": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "type": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            }
+          },
+          "kernelVersion": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "os": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "serverVersion": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "version": {
+            "kinds": [
+              "string"
+            ]
+          }
+        }
+      },
+      "host": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "cpus": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "memory": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "name": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "storageDriver": {
+            "kinds": [
+              "string"
+            ]
+          }
+        }
+      },
+      "runtime": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "arch": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "container": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "inContainer": {
+                "kinds": [
+                  "boolean"
+                ]
+              },
+              "runtime": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            }
+          },
+          "kernel": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "memory": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "external": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "heapTotal": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "heapUsed": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "rss": {
+                "kinds": [
+                  "integer"
+                ]
+              }
+            }
+          },
+          "nodeVersion": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "ownContainer": {
+            "null": true
+          },
+          "platform": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "runtimeName": {
+            "kinds": [
+              "string"
+            ]
+          },
+          "runtimeVersion": {
+            "kinds": [
+              "string"
+            ]
+          }
+        }
+      },
+      "stats": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "containers": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "running": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "stopped": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "total": {
+                "kinds": [
+                  "integer"
+                ]
+              }
+            }
+          },
+          "images": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "networks": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "stacks": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "volumes": {
+            "kinds": [
+              "integer"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "GET /api/system/disk": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "diskUsage": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "BuildCache": {
+            "kinds": [
+              "array"
+            ]
+          },
+          "BuildCacheUsage": {
+            "kinds": [
+              "object"
+            ]
+          },
+          "ContainerUsage": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "ActiveCount": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "Items": {
+                "kinds": [
+                  "array"
+                ],
+                "items": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "fields": {
+                    "Command": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "Created": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "Health": {
+                      "kinds": [
+                        "object"
+                      ],
+                      "fields": {
+                        "FailingStreak": {
+                          "kinds": [
+                            "integer"
+                          ]
+                        },
+                        "Status": {
+                          "kinds": [
+                            "string"
+                          ]
+                        }
+                      }
+                    },
+                    "HostConfig": {
+                      "kinds": [
+                        "object"
+                      ],
+                      "fields": {
+                        "NetworkMode": {
+                          "kinds": [
+                            "string"
+                          ]
+                        }
+                      }
+                    },
+                    "Id": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "Image": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "ImageID": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "Labels": {
+                      "kinds": [
+                        "object"
+                      ],
+                      "keyed": {
+                        "kinds": [
+                          "string"
+                        ]
+                      }
+                    },
+                    "Mounts": {
+                      "kinds": [
+                        "array"
+                      ],
+                      "items": {
+                        "kinds": [
+                          "object"
+                        ],
+                        "fields": {
+                          "Destination": {
+                            "kinds": [
+                              "string"
+                            ]
+                          },
+                          "Driver": {
+                            "kinds": [
+                              "string"
+                            ]
+                          },
+                          "Mode": {
+                            "kinds": [
+                              "string"
+                            ]
+                          },
+                          "Name": {
+                            "kinds": [
+                              "string"
+                            ]
+                          },
+                          "Propagation": {
+                            "kinds": [
+                              "string"
+                            ]
+                          },
+                          "RW": {
+                            "kinds": [
+                              "boolean"
+                            ]
+                          },
+                          "Source": {
+                            "kinds": [
+                              "string"
+                            ]
+                          },
+                          "Type": {
+                            "kinds": [
+                              "string"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "Names": {
+                      "kinds": [
+                        "array"
+                      ],
+                      "items": {
+                        "kinds": [
+                          "string"
+                        ]
+                      }
+                    },
+                    "NetworkSettings": {
+                      "kinds": [
+                        "object"
+                      ],
+                      "fields": {
+                        "Networks": {
+                          "kinds": [
+                            "object"
+                          ],
+                          "fields": {
+                            "bridge": {
+                              "kinds": [
+                                "object"
+                              ],
+                              "fields": {
+                                "Aliases": {
+                                  "null": true
+                                },
+                                "DNSNames": {
+                                  "null": true
+                                },
+                                "DriverOpts": {
+                                  "null": true
+                                },
+                                "EndpointID": {
+                                  "kinds": [
+                                    "string"
+                                  ]
+                                },
+                                "Gateway": {
+                                  "kinds": [
+                                    "string"
+                                  ]
+                                },
+                                "GlobalIPv6Address": {
+                                  "kinds": [
+                                    "string"
+                                  ]
+                                },
+                                "GlobalIPv6PrefixLen": {
+                                  "kinds": [
+                                    "integer"
+                                  ]
+                                },
+                                "GwPriority": {
+                                  "kinds": [
+                                    "integer"
+                                  ]
+                                },
+                                "IPAMConfig": {
+                                  "null": true
+                                },
+                                "IPAddress": {
+                                  "kinds": [
+                                    "string"
+                                  ]
+                                },
+                                "IPPrefixLen": {
+                                  "kinds": [
+                                    "integer"
+                                  ]
+                                },
+                                "IPv6Gateway": {
+                                  "kinds": [
+                                    "string"
+                                  ]
+                                },
+                                "Links": {
+                                  "null": true
+                                },
+                                "MacAddress": {
+                                  "kinds": [
+                                    "string"
+                                  ]
+                                },
+                                "NetworkID": {
+                                  "kinds": [
+                                    "string"
+                                  ]
+                                }
+                              }
+                            },
+                            "sweep_default": {
+                              "kinds": [
+                                "object"
+                              ],
+                              "fields": {
+                                "Aliases": {
+                                  "null": true
+                                },
+                                "DNSNames": {
+                                  "null": true
+                                },
+                                "DriverOpts": {
+                                  "null": true
+                                },
+                                "EndpointID": {
+                                  "kinds": [
+                                    "string"
+                                  ]
+                                },
+                                "Gateway": {
+                                  "kinds": [
+                                    "string"
+                                  ]
+                                },
+                                "GlobalIPv6Address": {
+                                  "kinds": [
+                                    "string"
+                                  ]
+                                },
+                                "GlobalIPv6PrefixLen": {
+                                  "kinds": [
+                                    "integer"
+                                  ]
+                                },
+                                "GwPriority": {
+                                  "kinds": [
+                                    "integer"
+                                  ]
+                                },
+                                "IPAMConfig": {
+                                  "null": true
+                                },
+                                "IPAddress": {
+                                  "kinds": [
+                                    "string"
+                                  ]
+                                },
+                                "IPPrefixLen": {
+                                  "kinds": [
+                                    "integer"
+                                  ]
+                                },
+                                "IPv6Gateway": {
+                                  "kinds": [
+                                    "string"
+                                  ]
+                                },
+                                "Links": {
+                                  "null": true
+                                },
+                                "MacAddress": {
+                                  "kinds": [
+                                    "string"
+                                  ]
+                                },
+                                "NetworkID": {
+                                  "kinds": [
+                                    "string"
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          "optional": [
+                            "bridge",
+                            "sweep_default"
+                          ]
+                        }
+                      }
+                    },
+                    "Ports": {
+                      "kinds": [
+                        "array"
+                      ]
+                    },
+                    "SizeRootFs": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "SizeRw": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "State": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "Status": {
+                      "kinds": [
+                        "string"
+                      ]
+                    }
+                  }
+                }
+              },
+              "Reclaimable": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "TotalCount": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "TotalSize": {
+                "kinds": [
+                  "integer"
+                ]
+              }
+            }
+          },
+          "Containers": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "object"
+              ],
+              "fields": {
+                "Command": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "Created": {
+                  "kinds": [
+                    "integer"
+                  ]
+                },
+                "Health": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "fields": {
+                    "FailingStreak": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "Status": {
+                      "kinds": [
+                        "string"
+                      ]
+                    }
+                  }
+                },
+                "HostConfig": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "fields": {
+                    "NetworkMode": {
+                      "kinds": [
+                        "string"
+                      ]
+                    }
+                  }
+                },
+                "Id": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "Image": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "ImageID": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "Labels": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "keyed": {
+                    "kinds": [
+                      "string"
+                    ]
+                  }
+                },
+                "Mounts": {
+                  "kinds": [
+                    "array"
+                  ],
+                  "items": {
+                    "kinds": [
+                      "object"
+                    ],
+                    "fields": {
+                      "Destination": {
+                        "kinds": [
+                          "string"
+                        ]
+                      },
+                      "Driver": {
+                        "kinds": [
+                          "string"
+                        ]
+                      },
+                      "Mode": {
+                        "kinds": [
+                          "string"
+                        ]
+                      },
+                      "Name": {
+                        "kinds": [
+                          "string"
+                        ]
+                      },
+                      "Propagation": {
+                        "kinds": [
+                          "string"
+                        ]
+                      },
+                      "RW": {
+                        "kinds": [
+                          "boolean"
+                        ]
+                      },
+                      "Source": {
+                        "kinds": [
+                          "string"
+                        ]
+                      },
+                      "Type": {
+                        "kinds": [
+                          "string"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "Names": {
+                  "kinds": [
+                    "array"
+                  ],
+                  "items": {
+                    "kinds": [
+                      "string"
+                    ]
+                  }
+                },
+                "NetworkSettings": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "fields": {
+                    "Networks": {
+                      "kinds": [
+                        "object"
+                      ],
+                      "fields": {
+                        "bridge": {
+                          "kinds": [
+                            "object"
+                          ],
+                          "fields": {
+                            "Aliases": {
+                              "null": true
+                            },
+                            "DNSNames": {
+                              "null": true
+                            },
+                            "DriverOpts": {
+                              "null": true
+                            },
+                            "EndpointID": {
+                              "kinds": [
+                                "string"
+                              ]
+                            },
+                            "Gateway": {
+                              "kinds": [
+                                "string"
+                              ]
+                            },
+                            "GlobalIPv6Address": {
+                              "kinds": [
+                                "string"
+                              ]
+                            },
+                            "GlobalIPv6PrefixLen": {
+                              "kinds": [
+                                "integer"
+                              ]
+                            },
+                            "GwPriority": {
+                              "kinds": [
+                                "integer"
+                              ]
+                            },
+                            "IPAMConfig": {
+                              "null": true
+                            },
+                            "IPAddress": {
+                              "kinds": [
+                                "string"
+                              ]
+                            },
+                            "IPPrefixLen": {
+                              "kinds": [
+                                "integer"
+                              ]
+                            },
+                            "IPv6Gateway": {
+                              "kinds": [
+                                "string"
+                              ]
+                            },
+                            "Links": {
+                              "null": true
+                            },
+                            "MacAddress": {
+                              "kinds": [
+                                "string"
+                              ]
+                            },
+                            "NetworkID": {
+                              "kinds": [
+                                "string"
+                              ]
+                            }
+                          }
+                        },
+                        "sweep_default": {
+                          "kinds": [
+                            "object"
+                          ],
+                          "fields": {
+                            "Aliases": {
+                              "null": true
+                            },
+                            "DNSNames": {
+                              "null": true
+                            },
+                            "DriverOpts": {
+                              "null": true
+                            },
+                            "EndpointID": {
+                              "kinds": [
+                                "string"
+                              ]
+                            },
+                            "Gateway": {
+                              "kinds": [
+                                "string"
+                              ]
+                            },
+                            "GlobalIPv6Address": {
+                              "kinds": [
+                                "string"
+                              ]
+                            },
+                            "GlobalIPv6PrefixLen": {
+                              "kinds": [
+                                "integer"
+                              ]
+                            },
+                            "GwPriority": {
+                              "kinds": [
+                                "integer"
+                              ]
+                            },
+                            "IPAMConfig": {
+                              "null": true
+                            },
+                            "IPAddress": {
+                              "kinds": [
+                                "string"
+                              ]
+                            },
+                            "IPPrefixLen": {
+                              "kinds": [
+                                "integer"
+                              ]
+                            },
+                            "IPv6Gateway": {
+                              "kinds": [
+                                "string"
+                              ]
+                            },
+                            "Links": {
+                              "null": true
+                            },
+                            "MacAddress": {
+                              "kinds": [
+                                "string"
+                              ]
+                            },
+                            "NetworkID": {
+                              "kinds": [
+                                "string"
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      "optional": [
+                        "bridge",
+                        "sweep_default"
+                      ]
+                    }
+                  }
+                },
+                "Ports": {
+                  "kinds": [
+                    "array"
+                  ]
+                },
+                "SizeRootFs": {
+                  "kinds": [
+                    "integer"
+                  ]
+                },
+                "SizeRw": {
+                  "kinds": [
+                    "integer"
+                  ]
+                },
+                "State": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "Status": {
+                  "kinds": [
+                    "string"
+                  ]
+                }
+              }
+            }
+          },
+          "ImageUsage": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "ActiveCount": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "Items": {
+                "kinds": [
+                  "array"
+                ],
+                "items": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "fields": {
+                    "Containers": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "Created": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "Descriptor": {
+                      "kinds": [
+                        "object"
+                      ],
+                      "fields": {
+                        "digest": {
+                          "kinds": [
+                            "string"
+                          ]
+                        },
+                        "mediaType": {
+                          "kinds": [
+                            "string"
+                          ]
+                        },
+                        "size": {
+                          "kinds": [
+                            "integer"
+                          ]
+                        }
+                      }
+                    },
+                    "Id": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "Labels": {
+                      "kinds": [
+                        "object"
+                      ]
+                    },
+                    "ParentId": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "RepoDigests": {
+                      "kinds": [
+                        "array"
+                      ],
+                      "items": {
+                        "kinds": [
+                          "string"
+                        ]
+                      }
+                    },
+                    "RepoTags": {
+                      "kinds": [
+                        "array"
+                      ],
+                      "items": {
+                        "kinds": [
+                          "string"
+                        ]
+                      }
+                    },
+                    "SharedSize": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "Size": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    }
+                  }
+                }
+              },
+              "TotalCount": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "TotalSize": {
+                "kinds": [
+                  "integer"
+                ]
+              }
+            }
+          },
+          "Images": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "object"
+              ],
+              "fields": {
+                "Containers": {
+                  "kinds": [
+                    "integer"
+                  ]
+                },
+                "Created": {
+                  "kinds": [
+                    "integer"
+                  ]
+                },
+                "Descriptor": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "fields": {
+                    "digest": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "mediaType": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "size": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    }
+                  }
+                },
+                "Id": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "Labels": {
+                  "kinds": [
+                    "object"
+                  ]
+                },
+                "ParentId": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "RepoDigests": {
+                  "kinds": [
+                    "array"
+                  ],
+                  "items": {
+                    "kinds": [
+                      "string"
+                    ]
+                  }
+                },
+                "RepoTags": {
+                  "kinds": [
+                    "array"
+                  ],
+                  "items": {
+                    "kinds": [
+                      "string"
+                    ]
+                  }
+                },
+                "SharedSize": {
+                  "kinds": [
+                    "integer"
+                  ]
+                },
+                "Size": {
+                  "kinds": [
+                    "integer"
+                  ]
+                }
+              }
+            }
+          },
+          "LayersSize": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "VolumeUsage": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "ActiveCount": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "Items": {
+                "kinds": [
+                  "array"
+                ],
+                "items": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "fields": {
+                    "CreatedAt": {
+                      "kinds": [
+                        "date"
+                      ]
+                    },
+                    "Driver": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "Labels": {
+                      "kinds": [
+                        "object"
+                      ],
+                      "null": true,
+                      "keyed": {
+                        "kinds": [
+                          "string"
+                        ]
+                      }
+                    },
+                    "Mountpoint": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "Name": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "Options": {
+                      "null": true
+                    },
+                    "Scope": {
+                      "kinds": [
+                        "string"
+                      ]
+                    },
+                    "UsageData": {
+                      "kinds": [
+                        "object"
+                      ],
+                      "fields": {
+                        "RefCount": {
+                          "kinds": [
+                            "integer"
+                          ]
+                        },
+                        "Size": {
+                          "kinds": [
+                            "integer"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "Reclaimable": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "TotalCount": {
+                "kinds": [
+                  "integer"
+                ]
+              },
+              "TotalSize": {
+                "kinds": [
+                  "integer"
+                ]
+              }
+            }
+          },
+          "Volumes": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "object"
+              ],
+              "fields": {
+                "CreatedAt": {
+                  "kinds": [
+                    "date"
+                  ]
+                },
+                "Driver": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "Labels": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "null": true,
+                  "keyed": {
+                    "kinds": [
+                      "string"
+                    ]
+                  }
+                },
+                "Mountpoint": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "Name": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "Options": {
+                  "null": true
+                },
+                "Scope": {
+                  "kinds": [
+                    "string"
+                  ]
+                },
+                "UsageData": {
+                  "kinds": [
+                    "object"
+                  ],
+                  "fields": {
+                    "RefCount": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    },
+                    "Size": {
+                      "kinds": [
+                        "integer"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "GET /api/system/files": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "entries": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "mode": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "mtime": {
+              "kinds": [
+                "date"
+              ]
+            },
+            "name": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "path": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "size": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "type": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        }
+      },
+      "parent": {
+        "null": true
+      },
+      "path": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/tags": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "tags": {
+        "kinds": [
+          "array"
+        ]
+      }
+    }
+  },
+  "GET /api/templates": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "categories": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "string"
+            ]
+          }
+        },
+        "description": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "detailsUrl": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "env": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "default": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "label": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "name": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            }
+          }
+        },
+        "id": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "image": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "logo": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "network": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "note": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "ports": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "string"
+            ]
+          }
+        },
+        "projectUrl": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "repository": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "stackfile": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "url": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        },
+        "restartPolicy": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "source": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "title": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "type": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "volumes": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "bind": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "container": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "readonly": {
+                "kinds": [
+                  "boolean"
+                ]
+              }
+            },
+            "optional": [
+              "bind",
+              "readonly"
+            ]
+          }
+        }
+      },
+      "optional": [
+        "detailsUrl",
+        "env",
+        "image",
+        "network",
+        "note",
+        "ports",
+        "projectUrl",
+        "repository",
+        "restartPolicy",
+        "volumes"
+      ]
+    }
+  },
+  "GET /api/templates/sources": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "builtin": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "enabled": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "sortOrder": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "sourceId": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "url": {
+          "kinds": [
+            "string"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/users": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "authProvider": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "createdAt": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "displayName": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "email": {
+          "null": true
+        },
+        "id": {
+          "kinds": [
+            "integer"
+          ]
+        },
+        "isActive": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "isAdmin": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "isSso": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "lastLogin": {
+          "kinds": [
+            "date"
+          ]
+        },
+        "mfaEnabled": {
+          "kinds": [
+            "boolean"
+          ]
+        },
+        "username": {
+          "kinds": [
+            "string"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/users/{id}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "createdAt": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "displayName": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "email": {
+        "null": true
+      },
+      "id": {
+        "kinds": [
+          "integer"
+        ]
+      },
+      "isActive": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "isAdmin": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "lastLogin": {
+        "kinds": [
+          "date"
+        ]
+      },
+      "mfaEnabled": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "updatedAt": {
+        "kinds": [
+          "date"
+        ]
+      },
+      "username": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/volumes": {
+    "kinds": [
+      "array"
+    ],
+    "items": {
+      "kinds": [
+        "object"
+      ],
+      "fields": {
+        "created": {
+          "kinds": [
+            "date"
+          ]
+        },
+        "driver": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "labels": {
+          "kinds": [
+            "object"
+          ],
+          "keyed": {
+            "kinds": [
+              "string"
+            ]
+          }
+        },
+        "mountpoint": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "name": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "scope": {
+          "kinds": [
+            "string"
+          ]
+        },
+        "usedBy": {
+          "kinds": [
+            "array"
+          ],
+          "items": {
+            "kinds": [
+              "object"
+            ],
+            "fields": {
+              "containerId": {
+                "kinds": [
+                  "string"
+                ]
+              },
+              "containerName": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "GET /api/volumes/{name}": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "CreatedAt": {
+        "kinds": [
+          "date"
+        ]
+      },
+      "Driver": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "Labels": {
+        "kinds": [
+          "object"
+        ],
+        "keyed": {
+          "kinds": [
+            "string"
+          ]
+        }
+      },
+      "Mountpoint": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "Name": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "Options": {
+        "null": true
+      },
+      "Scope": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/volumes/{name}/browse": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "entries": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "group": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "modified": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "name": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "owner": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "permissions": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "readonly": {
+              "kinds": [
+                "boolean"
+              ]
+            },
+            "size": {
+              "kinds": [
+                "integer"
+              ]
+            },
+            "type": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        }
+      },
+      "helperId": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "isInUse": {
+        "kinds": [
+          "boolean"
+        ]
+      },
+      "path": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "usage": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "containerId": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "containerName": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "state": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "GET /api/volumes/{name}/browse/content": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "content": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "path": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/volumes/{name}/export": {
+    "kinds": [
+      "file"
+    ]
+  },
+  "GET /api/volumes/{name}/inspect": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "CreatedAt": {
+        "kinds": [
+          "date"
+        ]
+      },
+      "Driver": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "Labels": {
+        "kinds": [
+          "object"
+        ],
+        "keyed": {
+          "kinds": [
+            "string"
+          ]
+        }
+      },
+      "Mountpoint": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "Name": {
+        "kinds": [
+          "string"
+        ]
+      },
+      "Options": {
+        "null": true
+      },
+      "Scope": {
+        "kinds": [
+          "string"
+        ]
+      }
+    }
+  },
+  "GET /api/vulnerabilities": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "findings": {
+        "kinds": [
+          "array"
+        ],
+        "items": {
+          "kinds": [
+            "object"
+          ],
+          "fields": {
+            "containers": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "object"
+                ],
+                "fields": {
+                  "id": {
+                    "kinds": [
+                      "string"
+                    ]
+                  },
+                  "name": {
+                    "kinds": [
+                      "string"
+                    ]
+                  }
+                }
+              }
+            },
+            "cve": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "description": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "fixedVersion": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "imageId": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "imageName": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "installedVersion": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "key": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "link": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "package": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "scannedAt": {
+              "kinds": [
+                "date"
+              ]
+            },
+            "severity": {
+              "kinds": [
+                "string"
+              ]
+            },
+            "stacks": {
+              "kinds": [
+                "array"
+              ],
+              "items": {
+                "kinds": [
+                  "string"
+                ]
+              }
+            }
+          },
+          "optional": [
+            "description",
+            "stacks"
+          ]
+        }
+      },
+      "summary": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "critical": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "high": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "imagesScanned": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "low": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "medium": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "total": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "totalImages": {
+            "kinds": [
+              "integer"
+            ]
+          }
+        }
+      },
+      "total": {
+        "kinds": [
+          "integer"
+        ]
+      }
+    }
+  },
+  "GET /api/vulnerabilities/count": {
+    "kinds": [
+      "object"
+    ],
+    "fields": {
+      "options": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "containers": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "images": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          },
+          "stacks": {
+            "kinds": [
+              "array"
+            ],
+            "items": {
+              "kinds": [
+                "string"
+              ]
+            }
+          }
+        }
+      },
+      "summary": {
+        "kinds": [
+          "object"
+        ],
+        "fields": {
+          "critical": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "high": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "imagesScanned": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "low": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "medium": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "total": {
+            "kinds": [
+              "integer"
+            ]
+          },
+          "totalImages": {
+            "kinds": [
+              "integer"
+            ]
+          }
+        }
+      },
+      "total": {
+        "kinds": [
+          "integer"
+        ]
+      }
+    }
+  },
+  "GET /api/vulnerabilities/export": {
+    "kinds": [
+      "file"
+    ]
+  }
+}
