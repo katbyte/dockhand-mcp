@@ -130,8 +130,14 @@ func TestRegistrySavedPushedToBrowsedAndRemoved(t *testing.T) {
 	if found, err := c.GetRegistrySearch(t.Context(), dockhand.GetRegistrySearchOptions{Registry: id, Term: strings.TrimPrefix(repository, "it/")}); err != nil || len(found.Answer) != 1 || found.Answer[0].Name != repository {
 		t.Errorf("searched by its name = %+v, %v", found.Answer, err)
 	}
+	// the registry lists tags in the order its disk keeps them, which differs from one machine to the next
 	tags, err := c.GetRegistryTags(t.Context(), dockhand.GetRegistryTagsOptions{Registry: id, Image: repository})
-	if err != nil || tags.Answer.Total != 2 || tags.Answer.Tags[0].Name != "1" || tags.Answer.Tags[1].Name != "2" || tags.Answer.Tags[0].Size != 0 || tags.Answer.HasNext {
+	names := make([]string, 0, len(tags.Answer.Tags))
+	for _, g := range tags.Answer.Tags {
+		names = append(names, g.Name)
+	}
+	slices.Sort(names)
+	if err != nil || tags.Answer.Total != 2 || !slices.Equal(names, []string{"1", "2"}) || tags.Answer.Tags[0].Size != 0 || tags.Answer.HasNext {
 		t.Errorf("its tags = %+v, %v", tags.Answer, err)
 	}
 	if info, err := c.GetRegistryTagInfo(t.Context(), dockhand.GetRegistryTagInfoOptions{Registry: id, Image: repository, Tag: "1"}); err != nil || info.Answer.Size <= 0 {

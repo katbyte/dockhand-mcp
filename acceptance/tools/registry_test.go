@@ -5,6 +5,7 @@ package tools_test
 import (
 	"context"
 	"maps"
+	"slices"
 	"strings"
 	"testing"
 
@@ -101,8 +102,15 @@ func TestJourneyARegistrySavedPushedToBrowsedAndForgotten(t *testing.T) {
 	if found := call(t, "registry_images", map[string]any{"registry": name, "search": "acc/bo"}); acctest.Num(t, found["total"], "total") != 1 || acctest.Rows(t, found["images"], "images")[0]["name"] != repository {
 		t.Errorf("searched by its name = %v", found)
 	}
+	// the registry lists tags in the order its disk keeps them, which differs from one machine to the next
 	tags := call(t, "registry_tags", map[string]any{"registry": name, "image": repository, "sizes": true})
-	if rows := acctest.Rows(t, tags["tags"], "tags"); acctest.Num(t, tags["total"], "total") != 2 || rows[0]["tag"] != "1" || rows[1]["tag"] != "2" || acctest.Decimal(t, rows[0]["size_mb"], "size_mb") <= 0 {
+	rows := acctest.Rows(t, tags["tags"], "tags")
+	names := make([]string, 0, len(rows))
+	for _, r := range rows {
+		names = append(names, acctest.Str(r["tag"]))
+	}
+	slices.Sort(names)
+	if acctest.Num(t, tags["total"], "total") != 2 || !slices.Equal(names, []string{"1", "2"}) || acctest.Decimal(t, rows[0]["size_mb"], "size_mb") <= 0 {
 		t.Errorf("its tags = %v", tags)
 	}
 	if msg := refused(t, "registry_tags", map[string]any{"registry": name, "image": "acc/no-such-image"}); !strings.Contains(msg, "has no image named acc/no-such-image") {
