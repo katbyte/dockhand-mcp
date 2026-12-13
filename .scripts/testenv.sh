@@ -42,7 +42,9 @@
 
 set -euo pipefail
 
-IMAGE="${DOCKHAND_TEST_IMAGE:-fnsys/dockhand:latest}"
+# the image the client is built for, from api-defs/dockhand-openapi.pin, so the tests run that server and not whatever is newest; make spec-refresh
+# moves both together
+IMAGE="${DOCKHAND_TEST_IMAGE:-$(sed -n 's/^image=//p' "$(dirname "${BASH_SOURCE[0]}")/../api-defs/dockhand-openapi.pin")}"
 DOCKER_IMAGE="${DOCKHAND_TEST_DOCKER_IMAGE:-docker:dind}"
 AGENT_IMAGE="${DOCKHAND_TEST_AGENT_IMAGE:-ghcr.io/finsys/hawser:latest}"
 REGISTRY_IMAGE="${DOCKHAND_TEST_REGISTRY_IMAGE:-registry:2}"

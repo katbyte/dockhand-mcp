@@ -282,7 +282,11 @@
           "string"
         ]
       }
-    }
+    },
+    "optional": [
+      "passkeysConfigurable",
+      "passkeysEnabled"
+    ]
   },
   "GET /api/auth/tokens": {
     "kinds": [
@@ -603,7 +607,11 @@
             "date"
           ]
         }
-      }
+      },
+      "optional": [
+        "hasSshKnownHosts",
+        "hasSshPrivateKey"
+      ]
     }
   },
   "GET /api/backup/destinations/{id}": {
@@ -698,7 +706,12 @@
           "date"
         ]
       }
-    }
+    },
+    "optional": [
+      "hasSshKnownHosts",
+      "hasSshPrivateKey",
+      "sshKnownHosts"
+    ]
   },
   "GET /api/backup/instance": {
     "kinds": [
@@ -1837,7 +1850,10 @@
           "array"
         ]
       }
-    }
+    },
+    "optional": [
+      "minimumReleaseAgeHours"
+    ]
   },
   "GET /api/containers/sizes": {
     "kinds": [
@@ -1935,7 +1951,10 @@
             "string"
           ]
         }
-      }
+      },
+      "optional": [
+        "stack"
+      ]
     }
   },
   "GET /api/containers/{id}": {
@@ -2975,7 +2994,12 @@
               "string"
             ]
           }
-        }
+        },
+        "optional": [
+          "minimumReleaseAgeHours",
+          "minimumReleaseAgeOverridden",
+          "minimumReleaseAgeOverride"
+        ]
       }
     }
   },
@@ -5750,7 +5774,10 @@
           "boolean"
         ]
       }
-    }
+    },
+    "optional": [
+      "rejectOlderImages"
+    ]
   },
   "GET /api/settings/theme": {
     "kinds": [
