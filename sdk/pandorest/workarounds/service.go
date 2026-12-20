@@ -31,6 +31,21 @@ var Services = []config.Service{{
 	// the document's required properties are read out of what each handler refuses a body without, and a body has to be able to send one empty:
 	// saving a stack's .env file with nothing in it is how the file is removed, and a body with no content at all is refused
 	SendRequired: true,
+	// Dockhand keeps what a change does not send, and forgets these only when sent empty or 0, so each is a pointer: left out unless set
+	KeepNull: append([]string{
+		"PutEnvironmentsByIdRequest.publicIp",
+		"PutRegistriesByIdRequest.username", "PutRegistriesByIdRequest.password",
+		"PutUsersByIdRequest.email", "PutUsersByIdRequest.displayName",
+		// a session that never ends is a time of 0
+		"PutAuthSettingsRequest.sessionTimeout",
+		"PutAuthOidcByIdRequest.adminClaim", "PutAuthOidcByIdRequest.adminValue",
+		"PutTagsByIdRequest.icon",
+		"PutConfigSetsByIdRequest.description",
+		"PutBackupConfigsByIdRequest.schedule",
+		"PutBackupDestinationsByIdRequest.backupFlags", "PutBackupDestinationsByIdRequest.restoreFlags",
+	}, fieldsOf("PostSettingsGeneralRequest", generalSettings...)...),
+	// and these only when sent null, which the document does not say they may be (clearedByNull)
+	SendNull: true,
 	// an answer the document leaves untyped is typed from what the live suite heard Dockhand answer, kept in api-defs/dockhand-answers-<release>.json
 	LearnAnswers: true,
 	AnswerRules:  answerRules,
@@ -42,10 +57,24 @@ var Services = []config.Service{{
 	Notes: "Nearly every call that is about a Docker host takes it as the query parameter env, the environment's number from GetEnvironments. Left out, most calls answer with nothing rather than an error, so a caller sets it.",
 }}
 
+// generalSettings are the texts and numbers of Dockhand's general settings: a save sends only the ones named, since sending one back as it was read
+// can fail the whole save (a time zone Dockhand does not know), and an empty text or a 0 is a setting of its own
+var generalSettings = []string{"actionIconSize", "darkTheme", "dateFormat", "defaultBackupImage", "defaultComposeTemplate", "defaultGrypeArgs", "defaultGrypeImage", "defaultScannerNetworkMode", "defaultTimezone", "defaultTrivyArgs", "defaultTrivyImage", "deployLogReconcileCron", "downloadFormat", "editorFont", "editorTheme", "eventCleanupCron", "eventCollectionMode", "eventPollInterval", "eventRetentionDays", "font", "fontSize", "gridFontSize", "labelFilterMode", "lightTheme", "logBufferSizeKb", "logMaxLines", "metricsCollectionInterval", "primaryStackLocation", "scanRetentionCron", "scanRetentionGraceDays", "scanRetentionKeep", "scannerCleanupCron", "scheduleCleanupCron", "scheduleRetentionDays", "terminalFont", "timeFormat"}
+
+// fieldsOf names each field of a model as KeepNull takes it.
+func fieldsOf(model string, fields ...string) []string {
+	named := make([]string, 0, len(fields))
+	for _, field := range fields {
+		named = append(named, model+"."+field)
+	}
+
+	return named
+}
+
 // All is every workaround, in the order they are applied.
 var All = []pandorest.Workaround{
 	auditOutsideAPI{},
-	undeclaredResponses{},
+	undeclaredResponses,
 	environmentCreateFields{},
 	environmentRecord{},
 	wrongAnswerTypes{},
@@ -82,7 +111,9 @@ var All = []pandorest.Workaround{
 	gitAnswers{},
 	backupAnswers{},
 	jobAccept{},
-	unsaidFlags{},
+	unsaidFlags,
+	clearedByNull{},
+	favoriteGroupsSent{},
 }
 
 // the dates and the value sets go last: see valueSets

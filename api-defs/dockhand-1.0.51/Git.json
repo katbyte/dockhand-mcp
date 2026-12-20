@@ -3680,7 +3680,9 @@
           "Type": {
             "Type": "ID",
             "ReferenceName": "GitCredentialID"
-          }
+          },
+          "Nullable": true,
+          "SendsNull": true
         },
         {
           "Name": "Name",
@@ -3968,7 +3970,9 @@
           "Description": "the branch this stack follows instead of the repository's own",
           "Type": {
             "Type": "String"
-          }
+          },
+          "Nullable": true,
+          "SendsNull": true
         },
         {
           "Name": "BuildOnDeploy",
@@ -3991,7 +3995,9 @@
           "Description": "the folder of the repository that is copied beside the compose file",
           "Type": {
             "Type": "String"
-          }
+          },
+          "Nullable": true,
+          "SendsNull": true
         },
         {
           "Name": "DeployNow",
@@ -4007,7 +4013,9 @@
           "Description": "one more .env file in the repository to fill the compose file in from",
           "Type": {
             "Type": "String"
-          }
+          },
+          "Nullable": true,
+          "SendsNull": true
         },
         {
           "Name": "EnvVars",
@@ -4048,7 +4056,9 @@
           "Type": {
             "Type": "ID",
             "ReferenceName": "SecretProviderID"
-          }
+          },
+          "Nullable": true,
+          "SendsNull": true
         },
         {
           "Name": "StackName",
@@ -4069,7 +4079,9 @@
           "JsonName": "webhookSecret",
           "Type": {
             "Type": "String"
-          }
+          },
+          "Nullable": true,
+          "SendsNull": true
         }
       ]
     },

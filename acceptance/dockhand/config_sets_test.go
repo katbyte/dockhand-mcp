@@ -98,11 +98,11 @@ func TestConfigSetsSavedChangedAndRemoved(t *testing.T) {
 	if err != nil || changed.Answer.Name != full+"-renamed" || changed.Answer.RestartPolicy != "always" || len(changed.Answer.Labels) != 0 || len(changed.Answer.EnvVars) != 2 || changed.Answer.Description != "all of it" || changed.Answer.NetworkMode != "host" || len(changed.Answer.Ports) != 1 {
 		t.Errorf("the config set changed = %+v, %v", changed.Answer, err)
 	}
-	// another set's name is refused, and its description is forgotten when it is sent empty, which the generated call leaves out
+	// another set's name is refused, and its description is forgotten when it is sent empty
 	if _, err := c.PutConfigSetsById(ctx, id, dockhand.PutConfigSetsByIdRequest{Name: name}); client.StatusCode(err) != http.StatusBadRequest {
 		t.Errorf("a config set renamed to another's name = %v, want a 400", err)
 	}
-	if forgot, err := c.ForgetConfigSetDescription(ctx, int(id)); err != nil || forgot.Answer.Description != "" || forgot.Answer.Name != full+"-renamed" || len(forgot.Answer.EnvVars) != 2 {
+	if forgot, err := c.PutConfigSetsById(ctx, id, dockhand.PutConfigSetsByIdRequest{Description: new("")}); err != nil || forgot.Answer.Description != "" || forgot.Answer.Name != full+"-renamed" || len(forgot.Answer.EnvVars) != 2 {
 		t.Errorf("the description forgotten = %+v, %v", forgot.Answer, err)
 	}
 

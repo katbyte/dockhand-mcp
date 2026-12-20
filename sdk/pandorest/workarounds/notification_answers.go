@@ -1,9 +1,9 @@
 package workarounds
 
 import (
-	"errors"
 	"net/http"
 
+	pandorest "github.com/katbyte/pandorest/importer/workarounds"
 	"github.com/katbyte/pandorest/openapi"
 )
 
@@ -34,54 +34,42 @@ func (notificationAnswers) Bug() string {
 }
 
 func (notificationAnswers) Apply(spec *openapi.Spec) error {
-	for _, call := range []struct{ method, path string }{{http.MethodGet, "/api/notifications"}, {http.MethodPost, "/api/notifications"}, {http.MethodGet, "/api/notifications/{id}"}, {http.MethodPut, "/api/notifications/{id}"}} {
-		answer, err := answerTo(spec, call.method, call.path)
-		if err != nil {
-			return err
-		}
-		channel := answer
-		if answer.Items != nil {
-			channel = answer.Items
-		}
-		if channel.Properties["config"] == nil || channel.Properties["createdAt"] != nil {
-			return errors.New(call.method + " " + call.path + " no longer declares a channel without when it was made")
-		}
-		channel.Properties["config"] = channelConfig()
-		channel.Properties["createdAt"] = text()
-		channel.Properties["updatedAt"] = text()
+	added := map[string]map[string]*openapi.Schema{
+		"GET /api/notifications/trigger-test eventTypes[]": {
+			"description": text(),
+			"group":       said(text(), "container, auto_update, git_stack, stack, security or system"),
+			"scope":       said(text(), "environment for what happens on a host, which a channel is told of through its link to that environment, or system"),
+		},
 	}
-
-	events, err := answerOf(spec, "/api/notifications/trigger-test")
-	if err != nil {
+	for _, channel := range []string{"GET /api/notifications []", "POST /api/notifications", "GET /api/notifications/{id}", "PUT /api/notifications/{id}"} {
+		added[channel] = map[string]*openapi.Schema{"createdAt": text(), "updatedAt": text()}
+	}
+	for _, link := range []string{"GET /api/environments/{id}/notifications []", "POST /api/environments/{id}/notifications", "GET /api/environments/{id}/notifications/{notificationId}", "PUT /api/environments/{id}/notifications/{notificationId}"} {
+		added[link] = map[string]*openapi.Schema{
+			"environmentId":  integer(),
+			"channelName":    text(),
+			"channelType":    text(),
+			"channelEnabled": said(flag(), "whether the channel itself is switched on: a link that is on sends nothing through a channel that is off"),
+			"createdAt":      text(),
+			"updatedAt":      text(),
+		}
+	}
+	// making a link alone leaves out what it is told of
+	added["POST /api/environments/{id}/notifications"]["eventTypes"] = listOf(text())
+	if err := pandorest.AddProperties(spec, added); err != nil {
 		return err
 	}
-	if events.Properties["eventTypes"] == nil || events.Properties["eventTypes"].Items == nil || events.Properties["eventTypes"].Items.Properties["scope"] != nil {
-		return errors.New("GET /api/notifications/trigger-test no longer declares an event type by its id and label alone")
-	}
-	event := events.Properties["eventTypes"].Items
-	event.Properties["description"] = text()
-	event.Properties["group"] = said(text(), "container, auto_update, git_stack, stack, security or system")
-	event.Properties["scope"] = said(text(), "environment for what happens on a host, which a channel is told of through its link to that environment, or system")
 
-	for _, call := range []struct{ method, path string }{{http.MethodGet, "/api/environments/{id}/notifications"}, {http.MethodPost, "/api/environments/{id}/notifications"}, {http.MethodGet, "/api/environments/{id}/notifications/{notificationId}"}, {http.MethodPut, "/api/environments/{id}/notifications/{notificationId}"}} {
-		answer, err := answerTo(spec, call.method, call.path)
+	// a channel's settings, which the document declares by the fields of one kind of channel
+	for _, call := range []struct{ method, path string }{{http.MethodGet, "/api/notifications"}, {http.MethodPost, "/api/notifications"}, {http.MethodGet, "/api/notifications/{id}"}, {http.MethodPut, "/api/notifications/{id}"}} {
+		channel, err := answerTo(spec, call.method, call.path)
 		if err != nil {
 			return err
 		}
-		link := answer
-		if answer.Items != nil {
-			link = answer.Items
+		if channel.Items != nil {
+			channel = channel.Items
 		}
-		if link.Properties["notificationId"] == nil || link.Properties["channelName"] != nil {
-			return errors.New(call.method + " " + call.path + " no longer declares a link without the name of its channel")
-		}
-		link.Properties["environmentId"] = integer()
-		link.Properties["eventTypes"] = listOf(text())
-		link.Properties["channelName"] = text()
-		link.Properties["channelType"] = text()
-		link.Properties["channelEnabled"] = said(flag(), "whether the channel itself is switched on: a link that is on sends nothing through a channel that is off")
-		link.Properties["createdAt"] = text()
-		link.Properties["updatedAt"] = text()
+		channel.Properties["config"] = channelConfig()
 	}
 
 	return nil

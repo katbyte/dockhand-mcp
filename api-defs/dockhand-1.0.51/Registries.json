@@ -616,7 +616,8 @@
           "JsonName": "password",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "Url",
@@ -630,7 +631,8 @@
           "JsonName": "username",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         }
       ]
     }

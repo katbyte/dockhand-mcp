@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 
+	pandorest "github.com/katbyte/pandorest/importer/workarounds"
 	"github.com/katbyte/pandorest/openapi"
 )
 
@@ -44,23 +45,13 @@ func (settingsAnswers) Apply(spec *openapi.Spec) error {
 	saved.Properties["externalStackPaths"] = said(listOf(text()), "paths, as the list the server takes and answers")
 
 	// what is saved and what is answered go by the same names, so the request's own fields are the answer's
-	for _, method := range []string{http.MethodGet, http.MethodPost} {
-		answered, failed := unanswered(spec, method, "/api/settings/general")
-		if failed != nil {
-			return failed
-		}
-		answering(answered, copyOf(saved))
-	}
-
-	licence, err := unanswered(spec, http.MethodGet, "/api/license")
-	if err != nil {
-		return err
-	}
-	answering(licence, record(map[string]*openapi.Schema{
-		"active":   said(flag(), "whether a licence is in use"),
-		"valid":    flag(),
-		"hostname": said(text(), "the host name a licence is bound to, which is this server's own"),
-	}))
-
-	return nil
+	return pandorest.AddAnswers(spec, map[string]pandorest.Answer{
+		"GET /api/settings/general":  pandorest.Shape(copyOf(saved)),
+		"POST /api/settings/general": pandorest.Shape(copyOf(saved)),
+		"GET /api/license": pandorest.Shape(record(map[string]*openapi.Schema{
+			"active":   said(flag(), "whether a licence is in use"),
+			"valid":    flag(),
+			"hostname": said(text(), "the host name a licence is bound to, which is this server's own"),
+		})),
+	})
 }

@@ -3,6 +3,7 @@ package tools
 import (
 	"cmp"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"maps"
@@ -95,6 +96,27 @@ func valueSaid(value any) string {
 	default:
 		return fmt.Sprint(value)
 	}
+}
+
+// generalRequest is a save of the general settings given, by name, and of no others. A text read as absent is sent empty, which is how Dockhand
+// forgets one.
+func generalRequest(settings map[string]any) (dockhand.PostSettingsGeneralRequest, error) {
+	sent := maps.Clone(settings)
+	for name, value := range sent {
+		if value == nil && generalSettings[name] == reflect.String {
+			sent[name] = ""
+		}
+	}
+	text, err := json.Marshal(sent)
+	if err != nil {
+		return dockhand.PostSettingsGeneralRequest{}, err
+	}
+	var request dockhand.PostSettingsGeneralRequest
+	if err := json.Unmarshal(text, &request); err != nil {
+		return dockhand.PostSettingsGeneralRequest{}, fmt.Errorf("the settings could not be put in a save, so nothing was changed: %w", err)
+	}
+
+	return request, nil
 }
 
 // settingValue is a value a caller gives for a setting, made the kind the setting takes, or the reason it cannot be: Dockhand refuses nothing, and
@@ -326,7 +348,11 @@ func registerSettingsTools(r *registry) {
 		out.After = map[string]any{}
 
 		if len(send) > 0 {
-			_, failed := r.dock.SaveGeneralSettings(ctx, send)
+			request, err := generalRequest(send)
+			if err != nil {
+				return nil, out, err
+			}
+			_, failed := r.dock.PostSettingsGeneral(ctx, request)
 			now, err := general(ctx)
 			if err != nil {
 				return nil, out, fmt.Errorf("the settings were sent and could not be read back, so what Dockhand has of them is not known: %w", cmp.Or(failed, err))
@@ -352,7 +378,9 @@ func registerSettingsTools(r *registry) {
 				}
 			}
 			if len(back) > 0 {
-				_, _ = r.dock.SaveGeneralSettings(ctx, back)
+				if request, err := generalRequest(back); err == nil {
+					_, _ = r.dock.PostSettingsGeneral(ctx, request)
+				}
 				again, err := general(ctx)
 				for _, name := range slices.Sorted(maps.Keys(back)) {
 					if err != nil || valueSaid(again[name]) != valueSaid(before[name]) {

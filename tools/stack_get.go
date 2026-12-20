@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/katbyte/dockhand-mcp/sdk/dockhand"
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -450,19 +451,20 @@ func registerStackGetTools(r *registry) {
 		stackArg
 		revealArg
 
-		Run   int `json:"run,omitempty"   jsonschema:"one deploy's number, to have what compose printed during it as well"`
-		Limit int `json:"limit,omitempty" jsonschema:"the most deploys to list, the newest first: 10 unless given"`
-		Tail  int `json:"tail,omitempty"  jsonschema:"with run, how many lines of what was printed to give, from its end: 100 unless given"`
+		Run    int `json:"run,omitempty"    jsonschema:"one deploy's number, to have what compose printed during it as well"`
+		Limit  int `json:"limit,omitempty"  jsonschema:"the most deploys to list, the newest first: 10 unless given"`
+		Offset int `json:"offset,omitempty" jsonschema:"rows to skip: a previous page's next_offset"`
+		Tail   int `json:"tail,omitempty"   jsonschema:"with run, how many lines of what was printed to give, from its end: 100 unless given"`
 	}
 	type stackDeploysOut struct {
 		Env     string        `json:"env"`
 		Stack   string        `json:"stack"`
-		Deploys []stackDeploy `json:"deploys"          jsonschema:"the stack's deploys, the newest first; with run, that one alone"`
-		Total   int           `json:"total"            jsonschema:"how many deploys Dockhand has a record of for the stack"`
-		Log     []string      `json:"log,omitempty"    jsonschema:"with run: the end of what compose printed during that deploy, a line each"`
-		Lines   int           `json:"lines,omitempty"  jsonschema:"with run: how many lines it printed in all"`
-		Hidden  int           `json:"hidden,omitempty" jsonschema:"how many secrets in the lines given are hidden"`
-		Note    string        `json:"note,omitempty"`
+		Deploys []stackDeploy `json:"deploys" jsonschema:"the stack's deploys, the newest first; with run, that one alone"`
+		mcpregistry.PageOut
+		Log    []string `json:"log,omitempty"    jsonschema:"with run: the end of what compose printed during that deploy, a line each"`
+		Lines  int      `json:"lines,omitempty"  jsonschema:"with run: how many lines it printed in all"`
+		Hidden int      `json:"hidden,omitempty" jsonschema:"how many secrets in the lines given are hidden"`
+		Note   string   `json:"note,omitempty"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "stack_deploys",
@@ -481,22 +483,24 @@ func registerStackGetTools(r *registry) {
 		if err != nil {
 			return nil, out, fmt.Errorf("the deploys of %s could not be listed: %w", stack.Name, err)
 		}
-		out.Total = len(runs)
 
 		if in.Run == 0 {
-			for i := range runs[:min(len(runs), cmp.Or(in.Limit, defaultDeploys))] {
-				out.Deploys = append(out.Deploys, deployOf(&runs[i]))
+			var page []dockhand.GetStacksByNameDeploysAnswerRuns
+			page, out.PageOut = pageOf(runs, in.Limit, in.Offset, defaultDeploys)
+			for i := range page {
+				out.Deploys = append(out.Deploys, deployOf(&page[i]))
 			}
 			switch {
 			case out.Total == 0:
 				out.Note = "Dockhand has never deployed this stack: one brought up on the host by hand has no deploys recorded"
-			case out.Total > len(out.Deploys):
-				out.Note = fmt.Sprintf("the newest %d of %d are listed: raise limit for more", len(out.Deploys), out.Total)
+			case out.NextOffset > 0:
+				out.Note = fmt.Sprintf("%s of %d are listed, the newest first: %s", shown(out.PageOut, len(out.Deploys)), out.Total, readOn(out.PageOut))
 			default:
 			}
 
 			return nil, out, nil
 		}
+		out.Total = len(runs)
 
 		at := slices.IndexFunc(runs, func(run dockhand.GetStacksByNameDeploysAnswerRuns) bool { return run.Id == in.Run })
 		if at < 0 {
@@ -511,8 +515,9 @@ func registerStackGetTools(r *registry) {
 			// the deploy is described: that its log could not be read is said in the answer
 			return nil, out, nil
 		}
-		defer func() { _ = printed.HttpResponse.Body.Close() }()
-		raw, err := io.ReadAll(io.LimitReader(printed.HttpResponse.Body, maxDeployLog))
+		body, _ := printed.Reader()
+		defer func() { _ = body.Close() }()
+		raw, err := io.ReadAll(io.LimitReader(body, maxDeployLog))
 		if err != nil {
 			out.Note = "what it printed could not be read: " + err.Error()
 

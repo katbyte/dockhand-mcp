@@ -6,5 +6,5 @@ package dockhand
 type PutAuthSettingsRequest struct {
 	AuthEnabled     *bool  `json:"authEnabled,omitempty"`
 	DefaultProvider string `json:"defaultProvider,omitempty"`
-	SessionTimeout  int    `json:"sessionTimeout,omitempty"`
+	SessionTimeout  *int   `json:"sessionTimeout,omitempty"`
 }

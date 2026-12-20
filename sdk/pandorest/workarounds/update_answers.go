@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
+	pandorest "github.com/katbyte/pandorest/importer/workarounds"
 	"github.com/katbyte/pandorest/openapi"
 )
 
@@ -30,18 +31,6 @@ func (updateAnswers) Bug() string {
 }
 
 func (updateAnswers) Apply(spec *openapi.Spec) error {
-	pending, err := answerOf(spec, "/api/containers/pending-updates")
-	if err != nil {
-		return err
-	}
-	if pending.Properties["pendingUpdates"] == nil || pending.Properties["pendingUpdates"].Items == nil || pending.Properties["pendingUpdates"].Items.Properties["newerVersion"] == nil {
-		return errors.New("GET /api/containers/pending-updates no longer declares a pending update's newerVersion")
-	}
-	if len(pending.Properties["pendingUpdates"].Items.Properties["newerVersion"].Properties) > 0 {
-		return errors.New("GET /api/containers/pending-updates now declares what a newerVersion holds")
-	}
-	pending.Properties["pendingUpdates"].Items.Properties["newerVersion"] = newerVersion()
-
 	schedule := func() map[string]*openapi.Schema {
 		return map[string]*openapi.Schema{
 			"enabled":               flag(),
@@ -51,14 +40,12 @@ func (updateAnswers) Apply(spec *openapi.Spec) error {
 		}
 	}
 
-	all, err := answerOf(spec, "/api/auto-update")
-	if err != nil {
+	if err := pandorest.AddShapes(spec, map[string]*openapi.Schema{
+		"GET /api/containers/pending-updates pendingUpdates[].newerVersion": newerVersion(),
+		"GET /api/auto-update": said(byName(record(schedule())), "the schedule of each container of the environment that is updated on one, by the container's name"),
+	}); err != nil {
 		return err
 	}
-	if len(all.Properties) > 0 || len(all.AdditionalProperties) > 0 {
-		return errors.New("GET /api/auto-update now declares what it answers")
-	}
-	*all = *said(byName(record(schedule())), "the schedule of each container of the environment that is updated on one, by the container's name")
 
 	stored := map[string]*openapi.Schema{
 		"id":            integer(),

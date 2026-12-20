@@ -4,7 +4,7 @@ package dockhand
 
 // PutTagsByIdRequest is an object the document declares inline.
 type PutTagsByIdRequest struct {
-	Color string `json:"color,omitempty"`
-	Icon  string `json:"icon,omitempty"`
-	Name  string `json:"name,omitempty"`
+	Color string  `json:"color,omitempty"`
+	Icon  *string `json:"icon,omitempty"`
+	Name  string  `json:"name,omitempty"`
 }

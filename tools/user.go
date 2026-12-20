@@ -345,19 +345,20 @@ func registerUserTools(r *registry) {
 			out.Changes = append(out.Changes, done("changed", "would change")+" its password to the one given")
 		}
 		if email != "" && email != saved.Email {
-			request.Email, sends = email, true
+			request.Email, sends = new(email), true
 			out.Changes = append(out.Changes, fmt.Sprintf("%s its email to %s", done("changed", "would change"), email))
 		}
-		forgetEmail = forgetEmail && saved.Email != ""
-		if forgetEmail {
+		// what is forgotten is sent empty, which is how Dockhand forgets it
+		if forgetEmail && saved.Email != "" {
+			request.Email, sends = new(""), true
 			out.Changes = append(out.Changes, done("forgot", "would forget")+" its email")
 		}
 		if display != "" && display != saved.DisplayName {
-			request.DisplayName, sends = display, true
+			request.DisplayName, sends = new(display), true
 			out.Changes = append(out.Changes, fmt.Sprintf("%s its display name to %s", done("changed", "would change"), display))
 		}
-		forgetDisplay = forgetDisplay && saved.DisplayName != ""
-		if forgetDisplay {
+		if forgetDisplay && saved.DisplayName != "" {
+			request.DisplayName, sends = new(""), true
 			out.Changes = append(out.Changes, done("forgot", "would forget")+" its display name")
 		}
 		marks := false
@@ -400,11 +401,6 @@ func registerUserTools(r *registry) {
 				out.Changes = []string{}
 
 				return nil, out, fmt.Errorf("%s was not changed: %w", saved.Username, refusal(err))
-			}
-		}
-		if forgetEmail || forgetDisplay {
-			if _, err := r.dock.ForgetUserDetails(ctx, int(saved.Id), forgetEmail, forgetDisplay); err != nil {
-				return nil, out, fmt.Errorf("%s was changed in part, and what was to be forgotten was not: %w", saved.Username, refusal(err))
 			}
 		}
 
@@ -626,19 +622,11 @@ func registerUserTools(r *registry) {
 		}
 		out.Would = nil
 
-		// a session that never ends is a call of its own, and goes first: once the login is on this server may not be let in to make it
+		// a session that never ends is a time of 0, sent beside the rest in one call: once the login is on this server may not be let in to make another
 		request := dockhand.PutAuthSettingsRequest{}
 		sends := false
 		if t := in.SessionTimeout; t != nil && *t != out.SessionTimeout {
-			if *t == 0 {
-				if _, err := r.dock.NeverEndSessions(ctx); err != nil {
-					return nil, out, fmt.Errorf("how long a session lasts was not changed: %w", refusal(err))
-				}
-				out.SessionTimeout = 0
-				out.Changes = append(out.Changes, "set a signed-in session never to end")
-			} else {
-				request.SessionTimeout, sends = *t, true
-			}
+			request.SessionTimeout, sends = new(*t), true
 		}
 		if provider != "" && provider != out.DefaultProvider {
 			request.DefaultProvider, sends = provider, true
@@ -658,8 +646,12 @@ func registerUserTools(r *registry) {
 		if err != nil {
 			return nil, out, fmt.Errorf("how the Dockhand is signed in to was not changed: %w", refusal(err))
 		}
-		if request.SessionTimeout != 0 {
-			out.Changes = append(out.Changes, fmt.Sprintf("set a signed-in session to last %d seconds", request.SessionTimeout))
+		switch {
+		case request.SessionTimeout == nil:
+		case *request.SessionTimeout == 0:
+			out.Changes = append(out.Changes, "set a signed-in session never to end")
+		default:
+			out.Changes = append(out.Changes, fmt.Sprintf("set a signed-in session to last %d seconds", *request.SessionTimeout))
 		}
 		if request.DefaultProvider != "" {
 			out.Changes = append(out.Changes, "marked "+request.DefaultProvider+" the default provider")

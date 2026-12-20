@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/katbyte/dockhand-mcp/sdk/dockhand"
+	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -954,8 +955,13 @@ func registerGitTools(r *registry) {
 		}
 
 		request := dockhand.PutGitRepositoriesByIdRequest{}
-		if credential != 0 && credential != repository.CredentialId {
-			request.CredentialId = credential
+		switch {
+		case off:
+			// no credential is sent null, which is how Dockhand forgets one
+			request.CredentialId = client.Null[dockhand.GitCredentialID]()
+		case credential != 0 && credential != repository.CredentialId:
+			request.CredentialId = client.NullableOf(credential)
+		default:
 		}
 		if name != "" && name != repository.Name {
 			request.Name = name
@@ -1001,14 +1007,6 @@ func registerGitTools(r *registry) {
 		if request != (dockhand.PutGitRepositoriesByIdRequest{}) {
 			if _, err := r.dock.PutGitRepositoriesById(ctx, repository.Id, request); err != nil {
 				return nil, gitRepositoryOut{Changes: []string{}}, fmt.Errorf("the git repository %s was not changed: %w", repository.Name, refusal(err))
-			}
-		}
-		if off {
-			if _, err := r.dock.ForgetGitRepositoryCredential(ctx, int(repository.Id)); err != nil {
-				out.Changes = slices.DeleteFunc(out.Changes, func(change string) bool { return strings.HasSuffix(change, "with no credential") })
-				repositoryBack(ctx, &out, int(repository.Id))
-
-				return nil, out, fmt.Errorf("the credential of %s was not taken away: %w", repository.Name, refusal(err))
 			}
 		}
 		repositoryBack(ctx, &out, int(repository.Id))

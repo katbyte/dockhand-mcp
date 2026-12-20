@@ -36,9 +36,12 @@ func TestServerFiles(t *testing.T) {
 		t.Errorf("a file in it = %v", file)
 	}
 
-	// the root unless a path is given, and no more entries than asked for
-	if out = suite.Call(t, "server_files", map[string]any{"limit": 2}); dock.Last(browse).Query.Get("path") != "/" || len(acctest.Rows(t, out["entries"], "entries")) != 2 || acctest.Num(t, out["total"], "total") != 3 || !strings.Contains(acctest.Str(out["note"]), "the directory has 3 entries and the first 2 are listed") {
+	// the root unless a path is given, and no more entries than asked for, a page at a time
+	if out = suite.Call(t, "server_files", map[string]any{"limit": 2}); dock.Last(browse).Query.Get("path") != "/" || len(acctest.Rows(t, out["entries"], "entries")) != 2 || acctest.Num(t, out["total"], "total") != 3 || acctest.Num(t, out["next_offset"], "next_offset") != 2 || !strings.Contains(acctest.Str(out["note"]), "the directory has 3 entries and the first 2 are listed: offset 2 has the next") {
 		t.Errorf("the root, two at most = %v, asked with %v", out, dock.Last(browse).Query)
+	}
+	if out = suite.Call(t, "server_files", map[string]any{"limit": 2, "offset": 2}); len(acctest.Rows(t, out["entries"], "entries")) != 1 || acctest.Num(t, out["offset"], "offset") != 2 || out["next_offset"] != nil || out["note"] != nil {
+		t.Errorf("the root, its second page = %v", out)
 	}
 
 	for what, tc := range map[string]struct {

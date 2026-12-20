@@ -9,7 +9,7 @@ Start with `audit_all`. It gives a count for each audit. Then call the audit who
 - **Every host unless one is named.** `env` narrows an audit to one host. Most also take `stack`, to look at one compose stack.
 - **A host that could not be asked is named.** It is listed under `failed` with why. Nothing on it was checked.
 - **Each finding is one line.** It names the host, the thing, the check that failed as one word, and the same in a sentence.
-- **The list is cut, the counts are not.** `limit` is 100 unless given, and 1,000 at most. `total` and `by_check` count every finding.
+- **The list is cut, the counts are not.** `limit` is 100 unless given, and 1,000 at most; `offset` reads on from the answer's `next_offset`. `total` and `by_check` count every finding.
 - **Nothing to look at is not a clean bill.** `checked` says how many things were looked at. A total of 0 beside a `checked` of 0 means nothing was there.
 
 ## audit_all

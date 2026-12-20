@@ -301,7 +301,7 @@ func TestStackDeploys(t *testing.T) {
 	}
 
 	out = suite.Call(t, "stack_deploys", map[string]any{"stack": "mail", "limit": 1})
-	if one := acctest.Rows(t, out["deploys"], "deploys"); len(one) != 1 || acctest.Num(t, out["total"], "total") != 3 || !strings.Contains(acctest.Str(out["note"]), "the newest 1 of 3 are listed") {
+	if one := acctest.Rows(t, out["deploys"], "deploys"); len(one) != 1 || acctest.Num(t, out["total"], "total") != 3 || !strings.Contains(acctest.Str(out["note"]), "the first 1 of 3 are listed, the newest first: offset 1 has the next") {
 		t.Errorf("one deploy asked for = %v", out)
 	}
 

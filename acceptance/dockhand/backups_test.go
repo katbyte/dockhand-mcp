@@ -141,7 +141,7 @@ func TestBackupDestinationsTriedSavedChangedAndRemoved(t *testing.T) {
 
 	// changed: its flags are kept as one text of the two, a flag Dockhand does not allow and a schedule that is none are refused, and what it is
 	// signed in to with is replaced whole
-	changed, err := c.PutBackupDestinationsById(t.Context(), id, dockhand.PutBackupDestinationsByIdRequest{Name: prefix + "renamed", BackupFlags: "--limit-upload 500", Policies: `{"pruneEnabled":false,"verifyEnabled":true,"verifySchedule":"0 4 * * 0"}`, EnvVars: map[string]any{"IT_OTHER": "elsewhere"}})
+	changed, err := c.PutBackupDestinationsById(t.Context(), id, dockhand.PutBackupDestinationsByIdRequest{Name: prefix + "renamed", BackupFlags: new("--limit-upload 500"), Policies: `{"pruneEnabled":false,"verifyEnabled":true,"verifySchedule":"0 4 * * 0"}`, EnvVars: map[string]any{"IT_OTHER": "elsewhere"}})
 	if err != nil || changed.Answer.Name != prefix+"renamed" || changed.Answer.BackupFlags != "--limit-upload 500" || !strings.Contains(changed.Answer.Flags, `"backup":"--limit-upload 500"`) || !strings.Contains(changed.Answer.Policies, `"verifyEnabled":true`) {
 		t.Fatalf("the destination changed = %+v, %v", changed.Answer, err)
 	}
@@ -149,7 +149,7 @@ func TestBackupDestinationsTriedSavedChangedAndRemoved(t *testing.T) {
 		t.Errorf("what the destination is signed in to with after a change = %v, want the new set alone", changed.Answer.EnvVars)
 	}
 	for what, request := range map[string]dockhand.PutBackupDestinationsByIdRequest{
-		"Disallowed restic flag":  {BackupFlags: "--password-command true"},
+		"Disallowed restic flag":  {BackupFlags: new("--password-command true")},
 		"Invalid cron expression": {Policies: `{"checkEnabled":true,"checkSchedule":"whenever"}`},
 		"Invalid policies JSON":   {Policies: "not json"},
 	} {
@@ -157,7 +157,7 @@ func TestBackupDestinationsTriedSavedChangedAndRemoved(t *testing.T) {
 			t.Errorf("a change of %+v = %v, want a 400 saying %s", request, err, what)
 		}
 	}
-	if cleared, err := c.ForgetBackupDestinationFlags(t.Context(), id, dockhand.BackupDestinationFlags{Backup: true}); err != nil || cleared.Answer.BackupFlags != "" {
+	if cleared, err := c.PutBackupDestinationsById(t.Context(), id, dockhand.PutBackupDestinationsByIdRequest{BackupFlags: new("")}); err != nil || cleared.Answer.BackupFlags != "" {
 		t.Errorf("the destination's flags cleared = %+v, %v", cleared.Answer, err)
 	}
 	// a password that is not the repository's is saved without a word, and only a try says so
@@ -325,23 +325,23 @@ func TestBackupConfigsSavedChangedAndRemoved(t *testing.T) {
 	if kept := change("stop first alone", dockhand.PutBackupConfigsByIdRequest{StopBeforeBackup: new(false)}); kept.StopBeforeBackup || kept.Retention != `{"keepLast":2}` || kept.SelectedVolumes != `["it-data"]` {
 		t.Errorf("a change of one thing = %+v, want the rest kept", kept)
 	}
-	if scheduled := change("a schedule alone", dockhand.PutBackupConfigsByIdRequest{Schedule: "0 3 * * *"}); scheduled.Schedule != "0 3 * * *" || scheduled.Retention != `{"keepDaily":7,"keepWeekly":4,"keepMonthly":6}` {
+	if scheduled := change("a schedule alone", dockhand.PutBackupConfigsByIdRequest{Schedule: new("0 3 * * *")}); scheduled.Schedule != "0 3 * * *" || scheduled.Retention != `{"keepDaily":7,"keepWeekly":4,"keepMonthly":6}` {
 		t.Errorf("a schedule sent alone = %+v, where Dockhand writes its own policy over what was kept", scheduled)
 	}
-	if kept := change("a schedule with what to keep", dockhand.PutBackupConfigsByIdRequest{Schedule: "0 4 * * *", Retention: &dockhand.PutBackupConfigsByIdRequestRetention{KeepLast: 5}}); kept.Schedule != "0 4 * * *" || kept.Retention != `{"keepLast":5}` {
+	if kept := change("a schedule with what to keep", dockhand.PutBackupConfigsByIdRequest{Schedule: new("0 4 * * *"), Retention: client.NullableOf(dockhand.PutBackupConfigsByIdRequestRetention{KeepLast: 5})}); kept.Schedule != "0 4 * * *" || kept.Retention != `{"keepLast":5}` {
 		t.Errorf("a schedule sent with what to keep = %+v", kept)
 	}
-	// the schedule cleared, which the generated call cannot ask for: with what to keep beside it, and with nothing, which keeps every snapshot
-	cleared, err := c.ForgetBackupConfigSchedule(t.Context(), id, &dockhand.PutBackupConfigsByIdRequestRetention{KeepLast: 5})
+	// the schedule cleared, sent empty: with what to keep beside it, and with nothing, sent null, which keeps every snapshot
+	cleared, err := c.PutBackupConfigsById(t.Context(), id, dockhand.PutBackupConfigsByIdRequest{Schedule: new(""), Retention: client.NullableOf(dockhand.PutBackupConfigsByIdRequestRetention{KeepLast: 5})})
 	if now := read("the schedule cleared", cleared, err); now.Schedule != "" || now.Retention != `{"keepLast":5}` {
 		t.Errorf("the schedule cleared with what to keep = %+v", now)
 	}
-	cleared, err = c.ForgetBackupConfigSchedule(t.Context(), id, nil)
+	cleared, err = c.PutBackupConfigsById(t.Context(), id, dockhand.PutBackupConfigsByIdRequest{Schedule: new(""), Retention: client.Null[dockhand.PutBackupConfigsByIdRequestRetention]()})
 	if now := read("the schedule cleared again", cleared, err); now.Schedule != "" || now.Retention != "" {
 		t.Errorf("the schedule cleared with nothing to keep = %+v", now)
 	}
 	// given a schedule where it had none, it is switched on whatever is said, and the same again is then taken
-	off := dockhand.PutBackupConfigsByIdRequest{Schedule: "0 5 * * *", Enabled: new(false), Retention: &dockhand.PutBackupConfigsByIdRequestRetention{KeepLast: 5}}
+	off := dockhand.PutBackupConfigsByIdRequest{Schedule: new("0 5 * * *"), Enabled: new(false), Retention: client.NullableOf(dockhand.PutBackupConfigsByIdRequestRetention{KeepLast: 5})}
 	if first := change("a schedule switched off, where there was none", off); !first.Enabled {
 		t.Errorf("a schedule given switched off to a configuration that had none = %+v, where Dockhand switches it on", first)
 	}
@@ -352,7 +352,7 @@ func TestBackupConfigsSavedChangedAndRemoved(t *testing.T) {
 		request dockhand.PutBackupConfigsByIdRequest
 		status  int
 	}{
-		"Invalid cron expression": {dockhand.PutBackupConfigsByIdRequest{Schedule: "whenever"}, http.StatusBadRequest},
+		"Invalid cron expression": {dockhand.PutBackupConfigsByIdRequest{Schedule: new("whenever")}, http.StatusBadRequest},
 		"FOREIGN KEY":             {dockhand.PutBackupConfigsByIdRequest{DestinationId: 999999}, http.StatusInternalServerError},
 	} {
 		if _, err := c.PutBackupConfigsById(t.Context(), id, refusal.request); client.StatusCode(err) != refusal.status || !strings.Contains(err.Error(), what) {

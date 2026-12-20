@@ -298,7 +298,7 @@ func TestPreferencesSet(t *testing.T) {
 		// one part of the sidebar is set and the other is sent as it was; one of the two pages is set and the other forgotten, which is a null
 		out = suite.Call(t, "preferences_set", map[string]any{"sidebar_order": []string{"containers"}, "dashboard_locked": false, "landing_page": "logs", "env_click_page": ""})
 		pages := dock.Requests(pagesSave)
-		if got := flat(sent(t, dock.Last(sidebarSave))); got != `{"hidden":["terminal"],"order":["containers"]}` || dock.Last(dashboardSave).Body != `{"locked":false}` || len(pages) != 2 || pages[0].Body != `{"landingPage":"logs"}` || pages[1].Body != `{"envClickPage":null}` || pages[1].Query.Get("scope") != "global" {
+		if got := flat(sent(t, dock.Last(sidebarSave))); got != `{"hidden":["terminal"],"order":["containers"]}` || dock.Last(dashboardSave).Body != `{"locked":false}` || len(pages) != 1 || pages[0].Body != `{"envClickPage":null,"landingPage":"logs"}` || pages[0].Query.Get("scope") != "global" {
 			t.Errorf("a part of each = sidebar %s, dashboard %s, pages %v", got, dock.Last(dashboardSave).Body, pages)
 		}
 		if got := strings.Join(acctest.Strs(t, out["changes"], "changes"), "; "); got != "set the sidebar in the order containers, with terminal left out; had the dashboard unlocked; made the opening page logs and the page a click on an environment opens Dockhand's own, for everyone who chose none" {
@@ -345,22 +345,13 @@ func TestPreferencesSet(t *testing.T) {
 			t.Errorf("a change refused part way = %q, after %v", msg, writesOf(dock))
 		}
 
-		// either half of setting the pages may be the one refused: the page set, or the one forgotten after it
+		// the pages, one set and one forgotten, refused together
 		dock.Answer(pagesCall, chosenPages)
 		dock.Fail(pagesSave, http.StatusBadRequest, "Invalid landingPage")
 		if msg = suite.CallErr(t, "preferences_set", map[string]any{"landing_page": "logs", "env_click_page": ""}); !strings.Contains(msg, "this was not done") || len(dock.Requests(pagesSave)) != 1 {
 			t.Errorf("a page refused = %q", msg)
 		}
 		dock.Answer(pagesSave, pagesSet)
-		dock.Then(pagesSave, func(r dockhandtest.Request) {
-			if strings.Contains(r.Body, "null") {
-				dock.Fail(pagesSave, http.StatusInternalServerError, "Failed to update navigation settings")
-			}
-		})
-		if msg = suite.CallErr(t, "preferences_set", map[string]any{"landing_page": "logs", "env_click_page": ""}); !strings.Contains(msg, "Failed to update navigation settings") || len(dock.Requests(pagesSave)) != 3 {
-			t.Errorf("a page not forgotten = %q", msg)
-		}
-		dock.Then(pagesSave, nil)
 		for call, args := range map[string]map[string]any{
 			tagOrderSave:  {"tag_order": []any{"web"}},
 			sidebarSave:   {"sidebar_hidden": []string{"terminal"}},

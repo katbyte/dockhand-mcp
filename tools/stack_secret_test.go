@@ -297,7 +297,7 @@ func TestStackEditOfItsSecretProvider(t *testing.T) {
 			t.Errorf("another provider was saved with %v", body)
 		}
 
-		// taken off it: the provider is sent as nothing, which the generated call cannot, and what that means for the next deploy is said
+		// taken off it: the provider is sent null, and what that means for the next deploy is said
 		dry := suite.Call(t, "stack_edit", map[string]any{"stack": "mail", "secret_provider": " ", "dry_run": true})
 		if got := changes(t, dry); got != "would take it off its secret provider" {
 			t.Errorf("a dry run of taking a stack off its provider = %v", dry)

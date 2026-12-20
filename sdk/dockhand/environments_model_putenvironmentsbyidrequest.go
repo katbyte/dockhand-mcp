@@ -15,7 +15,7 @@ type PutEnvironmentsByIdRequest struct {
 	Name             string              `json:"name,omitempty"`
 	Port             int                 `json:"port,omitempty"`
 	Protocol         EnvironmentProtocol `json:"protocol,omitempty"`
-	PublicIp         string              `json:"publicIp,omitempty"`
+	PublicIp         *string             `json:"publicIp,omitempty"`
 	SocketPath       string              `json:"socketPath,omitempty"`
 	TlsCa            string              `json:"tlsCa,omitempty"`
 	TlsCert          string              `json:"tlsCert,omitempty"`

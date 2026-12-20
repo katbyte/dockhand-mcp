@@ -1,8 +1,7 @@
 package workarounds
 
 import (
-	"errors"
-
+	pandorest "github.com/katbyte/pandorest/importer/workarounds"
 	"github.com/katbyte/pandorest/openapi"
 )
 
@@ -17,15 +16,7 @@ func (diskAnswers) Bug() string {
 }
 
 func (diskAnswers) Apply(spec *openapi.Spec) error {
-	answer, err := answerOf(spec, "/api/system/disk")
-	if err != nil {
-		return err
-	}
-	if answer.Properties["diskUsage"] == nil || len(answer.Properties["diskUsage"].Properties) > 0 {
-		return errors.New("GET /api/system/disk no longer declares diskUsage an object with nothing in it")
-	}
-
-	answer.Properties["diskUsage"] = said(record(map[string]*openapi.Schema{
+	return pandorest.AddShapes(spec, map[string]*openapi.Schema{"GET /api/system/disk diskUsage": said(record(map[string]*openapi.Schema{
 		"LayersSize": said(integer(), "what the images take together, the layers they share counted once, in bytes"),
 		"Images": listOf(record(map[string]*openapi.Schema{
 			"Id":         text(),
@@ -60,7 +51,5 @@ func (diskAnswers) Apply(spec *openapi.Spec) error {
 			"Size":        said(integer(), "in bytes"),
 			"LastUsedAt":  text(),
 		})),
-	}), "Docker's own account of what its disk holds, in Docker's spelling; null when Dockhand could not get it from the host in time")
-
-	return nil
+	}), "Docker's own account of what its disk holds, in Docker's spelling; null when Dockhand could not get it from the host in time")})
 }

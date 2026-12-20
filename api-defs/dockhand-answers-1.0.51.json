@@ -2431,7 +2431,7 @@
             },
             "memoryPercent": {
               "kinds": [
-                "integer"
+                "number"
               ]
             },
             "memoryTotal": {
@@ -6840,7 +6840,10 @@
                   "integer"
                 ]
               }
-            }
+            },
+            "optional": [
+              "Reclaimable"
+            ]
           },
           "Containers": {
             "kinds": [
@@ -7266,6 +7269,11 @@
                   }
                 }
               },
+              "Reclaimable": {
+                "kinds": [
+                  "integer"
+                ]
+              },
               "TotalCount": {
                 "kinds": [
                   "integer"
@@ -7276,7 +7284,10 @@
                   "integer"
                 ]
               }
-            }
+            },
+            "optional": [
+              "Reclaimable"
+            ]
           },
           "Images": {
             "kinds": [
@@ -8339,6 +8350,7 @@
             }
           },
           "optional": [
+            "containers",
             "description",
             "stacks"
           ]

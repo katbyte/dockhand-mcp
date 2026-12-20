@@ -4,11 +4,11 @@ package dockhand
 
 // PutUsersByIdRequest is an object the document declares inline.
 type PutUsersByIdRequest struct {
-	ConfirmDisableAuth *bool  `json:"confirmDisableAuth,omitempty"`
-	DisplayName        string `json:"displayName,omitempty"`
-	Email              string `json:"email,omitempty"`
-	IsActive           *bool  `json:"isActive,omitempty"`
-	IsAdmin            *bool  `json:"isAdmin,omitempty"`
-	Password           string `json:"password,omitempty"`
-	Username           string `json:"username,omitempty"`
+	ConfirmDisableAuth *bool   `json:"confirmDisableAuth,omitempty"`
+	DisplayName        *string `json:"displayName,omitempty"`
+	Email              *string `json:"email,omitempty"`
+	IsActive           *bool   `json:"isActive,omitempty"`
+	IsAdmin            *bool   `json:"isAdmin,omitempty"`
+	Password           string  `json:"password,omitempty"`
+	Username           string  `json:"username,omitempty"`
 }

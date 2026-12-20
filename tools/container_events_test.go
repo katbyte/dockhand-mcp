@@ -63,8 +63,11 @@ func TestContainerEvents(t *testing.T) {
 
 	// more matched than are given, and nothing matched
 	dock.Answer(log, `{"events":[`+diedEvent+`],"total":140,"limit":1,"offset":0}`)
-	if out = suite.Call(t, "container_events", map[string]any{"limit": 1}); !strings.Contains(acctest.Str(out["note"]), "140 events matched and the latest 1 are given") {
+	if out = suite.Call(t, "container_events", map[string]any{"limit": 1}); !strings.Contains(acctest.Str(out["note"]), "140 events matched and the first 1 are given, the latest first: narrow it by container, actions or time, or offset 1 has the next") || acctest.Num(t, out["next_offset"], "next_offset") != 1 {
 		t.Errorf("more events than were asked for = %v", out)
+	}
+	if out = suite.Call(t, "container_events", map[string]any{"limit": 1, "offset": 139}); dock.Last(log).Query.Get("offset") != "139" || acctest.Num(t, out["offset"], "offset") != 139 || out["next_offset"] != nil {
+		t.Errorf("the last page of events = %v, asked with %v", out, dock.Last(log).Query)
 	}
 	dock.Answer(log, `{"events":[],"total":0,"limit":50,"offset":0}`)
 	dock.Fail(stats, http.StatusInternalServerError, "Failed to get activity stats")

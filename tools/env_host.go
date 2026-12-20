@@ -248,12 +248,10 @@ func registerEnvironmentHostTools(r *registry) {
 			request.Labels = in.Labels
 			out.Changes = append(out.Changes, fmt.Sprintf("its labels, which were %v, are %v", orNone(was.Labels), in.Labels))
 		}
-		// an address forgotten is a call of its own: the one that saves the rest leaves an empty text out, and Dockhand keeps what it is not sent
-		forget := false
+		// an empty address is sent as one, which is how Dockhand forgets it
 		if in.PublicIP != nil && strings.TrimSpace(*in.PublicIP) != was.PublicIp {
-			request.PublicIp = strings.TrimSpace(*in.PublicIP)
-			forget = request.PublicIp == ""
-			out.Changes = append(out.Changes, fmt.Sprintf("its public address, which was %q, is %q", was.PublicIp, request.PublicIp))
+			request.PublicIp = new(strings.TrimSpace(*in.PublicIP))
+			out.Changes = append(out.Changes, fmt.Sprintf("its public address, which was %q, is %q", was.PublicIp, *request.PublicIp))
 		}
 		if in.CollectActivity != nil && *in.CollectActivity != was.CollectActivity {
 			request.CollectActivity = in.CollectActivity
@@ -303,11 +301,6 @@ func registerEnvironmentHostTools(r *registry) {
 			return nil, out, fmt.Errorf("%s was not changed: %w", env.Name, refusal(err))
 		}
 		out.Env = saved.Answer.Name
-		if forget {
-			if _, err := r.dock.ForgetEnvironmentPublicIP(ctx, int(env.ID)); err != nil {
-				return nil, out, fmt.Errorf("%s was changed, and its public address was not forgotten: %w", env.Name, refusal(err))
-			}
-		}
 
 		if reached {
 			tried, failed := r.dock.PostEnvironmentsByIdTest(ctx, env.ID)

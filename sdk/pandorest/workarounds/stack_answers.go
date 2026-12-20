@@ -2,9 +2,9 @@ package workarounds
 
 import (
 	"errors"
-	"fmt"
 	"net/http"
 
+	pandorest "github.com/katbyte/pandorest/importer/workarounds"
 	"github.com/katbyte/pandorest/openapi"
 )
 
@@ -20,77 +20,44 @@ func (stackAnswers) Bug() string {
 }
 
 func (stackAnswers) Apply(spec *openapi.Spec) error {
-	compose, err := unanswered(spec, http.MethodGet, "/api/stacks/{name}/compose")
-	if err != nil {
+	if err := pandorest.AddAnswers(spec, map[string]pandorest.Answer{
+		"GET /api/stacks/{name}/compose": pandorest.Shape(record(map[string]*openapi.Schema{
+			"content":          said(text(), "the compose file's text, as it is kept"),
+			"stackDir":         said(text(), "the directory the stack's files are kept in, as Dockhand's own container sees it"),
+			"composePath":      text(),
+			"envPath":          said(text(), "where the stack's .env file is kept; absent when it has none"),
+			"suggestedEnvPath": said(text(), "where a .env file would be kept if the stack were given one"),
+		})),
+		"GET /api/stacks/sources": pandorest.Shape(said(byName(record(map[string]*openapi.Schema{
+			"sourceType":       said(text(), "internal for a stack Dockhand has the compose file of, wherever the file lies, git for one deployed from a repository, and external for one it keeps a record of with no file, as a stack it only found is once it is given an icon"),
+			"composePath":      text(),
+			"secretProviderId": integer(),
+			"icon":             text(),
+			"envVarCount":      said(integer(), "how many variables the stack is given: the ones in its .env file and the ones Dockhand keeps as secrets"),
+		})), "how each stack Dockhand has a record of is kept, by the stack's name; a stack it only found running on the host is not here")),
+		"POST /api/stacks": pandorest.Shape(record(map[string]*openapi.Schema{
+			"success": flag(),
+			"started": said(flag(), "whether the stack was brought up as well as made"),
+			"output":  said(text(), "what compose printed bringing it up, when it was"),
+			"error":   said(text(), "why not, when it was made and could not be brought up"),
+			"jobId":   said(text(), "the job the stack is made and brought up as, for a caller that did not ask for JSON alone and so was not made to wait: GET /api/jobs/{id} says how it went"),
+		})),
+		"PUT /api/stacks/{name}/compose": pandorest.Shape(record(map[string]*openapi.Schema{
+			"success": flag(),
+			"output":  said(text(), "what compose printed, when the stack was brought up again with the file"),
+			"error":   said(text(), "why not, when the file was saved and the stack could not be brought up again"),
+			"jobId":   said(text(), "the job the file is saved and the stack brought up again as, for a caller that did not ask for JSON alone"),
+		})),
+		"PUT /api/stacks/{name}/env": pandorest.Shape(record(map[string]*openapi.Schema{
+			"success": flag(),
+			"count":   said(integer(), "how many variables were sent"),
+		})),
+	}); err != nil {
 		return err
 	}
-	answering(compose, record(map[string]*openapi.Schema{
-		"content":          said(text(), "the compose file's text, as it is kept"),
-		"stackDir":         said(text(), "the directory the stack's files are kept in, as Dockhand's own container sees it"),
-		"composePath":      text(),
-		"envPath":          said(text(), "where the stack's .env file is kept; absent when it has none"),
-		"suggestedEnvPath": said(text(), "where a .env file would be kept if the stack were given one"),
-	}))
 
-	sources, err := unanswered(spec, http.MethodGet, "/api/stacks/sources")
-	if err != nil {
-		return err
-	}
-	answering(sources, said(byName(record(map[string]*openapi.Schema{
-		"sourceType":       said(text(), "internal for a stack Dockhand has the compose file of, wherever the file lies, git for one deployed from a repository, and external for one it keeps a record of with no file, as a stack it only found is once it is given an icon"),
-		"composePath":      text(),
-		"secretProviderId": integer(),
-		"icon":             text(),
-		"envVarCount":      said(integer(), "how many variables the stack is given: the ones in its .env file and the ones Dockhand keeps as secrets"),
-	})), "how each stack Dockhand has a record of is kept, by the stack's name; a stack it only found running on the host is not here"))
-
-	made, err := unanswered(spec, http.MethodPost, "/api/stacks")
-	if err != nil {
-		return err
-	}
-	answering(made, record(map[string]*openapi.Schema{
-		"success": flag(),
-		"started": said(flag(), "whether the stack was brought up as well as made"),
-		"output":  said(text(), "what compose printed bringing it up, when it was"),
-		"error":   said(text(), "why not, when it was made and could not be brought up"),
-		"jobId":   said(text(), "the job the stack is made and brought up as, for a caller that did not ask for JSON alone and so was not made to wait: GET /api/jobs/{id} says how it went"),
-	}))
-
-	saved, err := unanswered(spec, http.MethodPut, "/api/stacks/{name}/compose")
-	if err != nil {
-		return err
-	}
-	answering(saved, record(map[string]*openapi.Schema{
-		"success": flag(),
-		"output":  said(text(), "what compose printed, when the stack was brought up again with the file"),
-		"error":   said(text(), "why not, when the file was saved and the stack could not be brought up again"),
-		"jobId":   said(text(), "the job the file is saved and the stack brought up again as, for a caller that did not ask for JSON alone"),
-	}))
-
-	variables, err := unanswered(spec, http.MethodPut, "/api/stacks/{name}/env")
-	if err != nil {
-		return err
-	}
-	answering(variables, record(map[string]*openapi.Schema{
-		"success": flag(),
-		"count":   said(integer(), "how many variables were sent"),
-	}))
-
-	for _, path := range []string{"/api/stacks/{name}/deploys", "/api/stacks/{name}/deploys/{runId}"} {
-		run, failed := answerOf(spec, path)
-		if failed != nil {
-			return failed
-		}
-		if runs := run.Properties["runs"]; runs != nil {
-			run = runs.Items
-		}
-		if run == nil || run.Properties["details"] == nil {
-			return fmt.Errorf("GET %s no longer declares a deploy's details", path)
-		}
-		if len(run.Properties["details"].Properties) > 0 {
-			return errors.New("GET " + path + " now declares what a deploy's details hold")
-		}
-		run.Properties["details"] = record(map[string]*openapi.Schema{
+	details := func() *openapi.Schema {
+		return record(map[string]*openapi.Schema{
 			"options": record(map[string]*openapi.Schema{
 				"pull":          flag(),
 				"build":         flag(),
@@ -111,6 +78,9 @@ func (stackAnswers) Apply(spec *openapi.Spec) error {
 			"envHash":     text(),
 			"logFile":     text(),
 		})
+	}
+	if err := pandorest.AddShapes(spec, map[string]*openapi.Schema{"GET /api/stacks/{name}/deploys runs[].details": details(), "GET /api/stacks/{name}/deploys/{runId} details": details()}); err != nil {
+		return err
 	}
 
 	scan, err := answerTo(spec, http.MethodPost, "/api/stacks/scan")
@@ -145,14 +115,5 @@ func (stackAnswers) Apply(spec *openapi.Spec) error {
 	skipped.Description = "the compose files found that are stacks Dockhand has already"
 	skipped.Items = record(found())
 
-	checked, err := answerTo(spec, http.MethodPost, "/api/stacks/validate-path")
-	if err != nil {
-		return err
-	}
-	if checked.Properties["resolvedPath"] != nil {
-		return errors.New("POST /api/stacks/validate-path now declares the path it resolved")
-	}
-	checked.Properties["resolvedPath"] = said(text(), "the path as Dockhand resolved it, when it is one that can be used")
-
-	return nil
+	return pandorest.AddProperties(spec, map[string]map[string]*openapi.Schema{"POST /api/stacks/validate-path": {"resolvedPath": said(text(), "the path as Dockhand resolved it, when it is one that can be used")}})
 }

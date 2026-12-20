@@ -71,88 +71,43 @@ func (scanAnswers) Apply(spec *openapi.Spec) error {
 	summary := func() *openapi.Schema {
 		return said(scanCounts(map[string]*openapi.Schema{"total": integer(), "imagesScanned": said(integer(), "how many of the images the host has were scanned"), "totalImages": said(integer(), "how many images the host has")}), "the findings counted by how grave, of the ones that matched")
 	}
-	found, err := answerOf(spec, "/api/vulnerabilities")
-	if err != nil {
+	if err := pandorest.AddProperties(spec, map[string]map[string]*openapi.Schema{"GET /api/vulnerabilities": {"summary": summary()}}); err != nil {
 		return err
-	}
-	if found.Properties["findings"] == nil || found.Properties["findings"].Items == nil || len(found.Properties["findings"].Items.Properties) > 0 || found.Properties["summary"] != nil {
-		return errors.New("GET /api/vulnerabilities no longer declares a finding an object with nothing in it")
-	}
-	found.Properties["summary"] = summary()
-	found.Properties["findings"] = listOf(record(map[string]*openapi.Schema{
-		"key":              text(),
-		"cve":              text(),
-		"package":          text(),
-		"severity":         said(text(), "critical, high, medium, low, negligible or unknown"),
-		"installedVersion": text(),
-		"fixedVersion":     said(text(), "the version it is put right in; empty when none is known"),
-		"imageId":          text(),
-		"imageName":        text(),
-		"description":      text(),
-		"link":             text(),
-		"scannedAt":        text(),
-		"containers":       said(listOf(record(map[string]*openapi.Schema{"id": text(), "name": text()})), "the containers made from the image, as Dockhand last looked, which is up to half a minute ago; absent when there are none"),
-		"stacks":           said(listOf(text()), "the stacks those containers belong to; absent when there are none"),
-	}))
-
-	counted, err := answerOf(spec, "/api/vulnerabilities/count")
-	if err != nil {
-		return err
-	}
-	if counted.Properties["summary"] == nil || len(counted.Properties["summary"].Properties) > 0 {
-		return errors.New("GET /api/vulnerabilities/count no longer declares its summary an object with nothing in it")
-	}
-	counted.Properties["summary"] = summary()
-
-	latest, err := answerOf(spec, "/api/images/scan")
-	if err != nil {
-		return err
-	}
-	if latest.Properties["result"] == nil || len(latest.Properties["result"].Properties) > 0 {
-		return errors.New("GET /api/images/scan no longer declares its result an object with nothing in it")
 	}
 	kept := scanResult()
 	delete(kept.Properties, "summary")
-	latest.Properties["result"] = said(record(withFields(kept.Properties, map[string]*openapi.Schema{
-		"id":              integer(),
-		"environmentId":   integer(),
-		"criticalCount":   integer(),
-		"highCount":       integer(),
-		"mediumCount":     integer(),
-		"lowCount":        integer(),
-		"negligibleCount": integer(),
-		"unknownCount":    integer(),
-		"error":           said(text(), "why the scan failed; null for one that did not"),
-		"createdAt":       text(),
-	})), "the latest scan kept of the image, by the scanner asked for or by whichever ran last; absent when none is kept")
-
-	settings, err := unanswered(spec, http.MethodGet, "/api/settings/scanner")
-	if err != nil {
+	if err := pandorest.AddShapes(spec, map[string]*openapi.Schema{
+		"GET /api/vulnerabilities/count summary": summary(),
+		"GET /api/vulnerabilities findings[]": record(map[string]*openapi.Schema{
+			"key":              text(),
+			"cve":              text(),
+			"package":          text(),
+			"severity":         said(text(), "critical, high, medium, low, negligible or unknown"),
+			"installedVersion": text(),
+			"fixedVersion":     said(text(), "the version it is put right in; empty when none is known"),
+			"imageId":          text(),
+			"imageName":        text(),
+			"description":      text(),
+			"link":             text(),
+			"scannedAt":        text(),
+			"containers":       said(listOf(record(map[string]*openapi.Schema{"id": text(), "name": text()})), "the containers made from the image, as Dockhand last looked, which is up to half a minute ago; absent when there are none"),
+			"stacks":           said(listOf(text()), "the stacks those containers belong to; absent when there are none"),
+		}),
+		"GET /api/images/scan result": said(record(withFields(kept.Properties, map[string]*openapi.Schema{
+			"id":              integer(),
+			"environmentId":   integer(),
+			"criticalCount":   integer(),
+			"highCount":       integer(),
+			"mediumCount":     integer(),
+			"lowCount":        integer(),
+			"negligibleCount": integer(),
+			"unknownCount":    integer(),
+			"error":           said(text(), "why the scan failed; null for one that did not"),
+			"createdAt":       text(),
+		})), "the latest scan kept of the image, by the scanner asked for or by whichever ran last; absent when none is kept"),
+	}); err != nil {
 		return err
 	}
-	each := func(of func() *openapi.Schema) *openapi.Schema {
-		return record(map[string]*openapi.Schema{"grype": of(), "trivy": of()})
-	}
-	set := func() map[string]*openapi.Schema {
-		return map[string]*openapi.Schema{
-			"grypeArgs":  said(text(), "what grype is run with, {image} standing for the image"),
-			"trivyArgs":  said(text(), "what trivy is run with, {image} standing for the image"),
-			"grypeImage": said(text(), "the image grype is run from, which is the same for every environment"),
-			"trivyImage": said(text(), "the image trivy is run from, which is the same for every environment"),
-		}
-	}
-	answering(settings, record(map[string]*openapi.Schema{
-		"settings":     record(withFields(set(), map[string]*openapi.Schema{"scanner": said(text(), "what the environment's images are scanned with: none, grype, trivy or both")})),
-		"defaults":     record(withFields(set(), map[string]*openapi.Schema{"networkMode": text(), "dns": listOf(text())})),
-		"availability": said(each(flag), "whether the environment has each scanner's image; absent when settingsOnly is asked"),
-		"versions":     said(each(text), "the version each scanner says it is, where Dockhand could tell; null where it could not or the image is not there"),
-		"updates": said(each(func() *openapi.Schema {
-			return record(map[string]*openapi.Schema{"hasUpdate": flag(), "localDigest": text(), "remoteDigest": text()})
-		}), "with checkUpdates: whether the registry has a newer image under the same tag"),
-		"newerVersions": said(each(func() *openapi.Schema {
-			return record(map[string]*openapi.Schema{"current": text(), "latest": said(text(), "the newest release there is; null when it could not be told")})
-		}), "with checkNewerVersions: the newest release of each scanner"),
-	}))
 
 	saved, err := answerTo(spec, http.MethodPost, "/api/settings/scanner")
 	if err != nil {
@@ -164,32 +119,47 @@ func (scanAnswers) Apply(spec *openapi.Spec) error {
 	saved.Properties["settings"].Properties["grypeImage"] = text()
 	saved.Properties["settings"].Properties["trivyImage"] = text()
 
-	scanned, err := unanswered(spec, http.MethodPost, "/api/images/scan")
-	if err != nil {
-		return err
+	each := func(of func() *openapi.Schema) *openapi.Schema {
+		return record(map[string]*openapi.Schema{"grype": of(), "trivy": of()})
 	}
-	answering(scanned, record(map[string]*openapi.Schema{
-		"jobId":    said(text(), "the job the scan runs as, for a caller that did not ask for JSON alone"),
-		"stage":    said(text(), "complete, or error with why in message"),
-		"message":  text(),
-		"progress": integer(),
-		"result":   said(scanResult(), "the first scanner's scan; absent when the environment scans with nothing"),
-		"results":  said(listOf(scanResult()), "one scan for each scanner that ran: none when the environment scans with nothing, which is answered as complete all the same"),
-	}))
-
-	everything, err := unanswered(spec, http.MethodPost, "/api/vulnerabilities/scan-all")
-	if err != nil {
-		return err
+	set := func() map[string]*openapi.Schema {
+		return map[string]*openapi.Schema{
+			"grypeArgs":  said(text(), "what grype is run with, {image} standing for the image"),
+			"trivyArgs":  said(text(), "what trivy is run with, {image} standing for the image"),
+			"grypeImage": said(text(), "the image grype is run from, which is the same for every environment"),
+			"trivyImage": said(text(), "the image trivy is run from, which is the same for every environment"),
+		}
 	}
-	answering(everything, record(map[string]*openapi.Schema{
-		"jobId":     said(text(), "the job the scans run as, for a caller that did not ask for JSON alone"),
-		"scanned":   said(integer(), "how many images were scanned"),
-		"failed":    said(integer(), "how many could not be"),
-		"total":     said(integer(), "how many images the environment has"),
-		"cancelled": flag(),
-		"success":   said(flag(), "false, with why in error, for an environment there is none of or none given: answered with 200 all the same"),
-		"error":     text(),
-	}))
 
-	return nil
+	return pandorest.AddAnswers(spec, map[string]pandorest.Answer{
+		"GET /api/settings/scanner": pandorest.Shape(record(map[string]*openapi.Schema{
+			"settings":     record(withFields(set(), map[string]*openapi.Schema{"scanner": said(text(), "what the environment's images are scanned with: none, grype, trivy or both")})),
+			"defaults":     record(withFields(set(), map[string]*openapi.Schema{"networkMode": text(), "dns": listOf(text())})),
+			"availability": said(each(flag), "whether the environment has each scanner's image; absent when settingsOnly is asked"),
+			"versions":     said(each(text), "the version each scanner says it is, where Dockhand could tell; null where it could not or the image is not there"),
+			"updates": said(each(func() *openapi.Schema {
+				return record(map[string]*openapi.Schema{"hasUpdate": flag(), "localDigest": text(), "remoteDigest": text()})
+			}), "with checkUpdates: whether the registry has a newer image under the same tag"),
+			"newerVersions": said(each(func() *openapi.Schema {
+				return record(map[string]*openapi.Schema{"current": text(), "latest": said(text(), "the newest release there is; null when it could not be told")})
+			}), "with checkNewerVersions: the newest release of each scanner"),
+		})),
+		"POST /api/images/scan": pandorest.Shape(record(map[string]*openapi.Schema{
+			"jobId":    said(text(), "the job the scan runs as, for a caller that did not ask for JSON alone"),
+			"stage":    said(text(), "complete, or error with why in message"),
+			"message":  text(),
+			"progress": integer(),
+			"result":   said(scanResult(), "the first scanner's scan; absent when the environment scans with nothing"),
+			"results":  said(listOf(scanResult()), "one scan for each scanner that ran: none when the environment scans with nothing, which is answered as complete all the same"),
+		})),
+		"POST /api/vulnerabilities/scan-all": pandorest.Shape(record(map[string]*openapi.Schema{
+			"jobId":     said(text(), "the job the scans run as, for a caller that did not ask for JSON alone"),
+			"scanned":   said(integer(), "how many images were scanned"),
+			"failed":    said(integer(), "how many could not be"),
+			"total":     said(integer(), "how many images the environment has"),
+			"cancelled": flag(),
+			"success":   said(flag(), "false, with why in error, for an environment there is none of or none given: answered with 200 all the same"),
+			"error":     text(),
+		})),
+	})
 }

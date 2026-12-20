@@ -1155,7 +1155,8 @@
           "JsonName": "description",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "EnvVars",

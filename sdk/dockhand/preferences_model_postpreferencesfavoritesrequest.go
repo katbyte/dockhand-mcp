@@ -7,5 +7,7 @@ type PostPreferencesFavoritesRequest struct {
 	Action        string        `json:"action"`
 	ContainerName string        `json:"containerName,omitempty"`
 	EnvironmentId EnvironmentID `json:"environmentId"`
-	Favorites     []string      `json:"favorites,omitzero"`
+
+	// everything to keep for the environment's log view, in order: a container's name as a text, and a group as a record of its name and its containers
+	Favorites []any `json:"favorites,omitzero"`
 }

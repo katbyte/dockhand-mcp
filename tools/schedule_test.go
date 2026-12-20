@@ -134,7 +134,7 @@ func TestScheduleHistory(t *testing.T) {
 
 	// more matched than are given, and nothing matched
 	dock.Answer(runList, runs(170, skippedRun))
-	if out = suite.Call(t, "schedule_history", map[string]any{"limit": 1, "offset": 4}); !strings.Contains(acctest.Str(out["note"]), "170 runs matched and 1 are given") || !strings.Contains(acctest.Str(out["note"]), "offset 5") {
+	if out = suite.Call(t, "schedule_history", map[string]any{"limit": 1, "offset": 4}); !strings.Contains(acctest.Str(out["note"]), "170 runs matched and 5 to 5 are given, the latest first: narrow it, or offset 5 has the next") || acctest.Num(t, out["next_offset"], "next_offset") != 5 {
 		t.Errorf("more runs than were asked for = %v", out)
 	}
 	dock.Answer(runList, runs(0))

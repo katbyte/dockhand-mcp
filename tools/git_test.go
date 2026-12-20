@@ -679,28 +679,16 @@ func TestGitRepositoryEdit(t *testing.T) {
 		t.Errorf("a branch that can be fetched = %v", out)
 	}
 
-	// its credential taken away is sent apart, as nothing, after it was tried with none
-	out = suite.Call(t, "git_repository_edit", map[string]any{"repository": "apps", "credential": " ", "name": "programs"})
-	saves := dock.Requests(appsSave)
-	if got := strings.Join(acctest.Strs(t, out["changes"], "changes"), "; "); got != "had it fetched with no credential; renamed it from apps to programs" || saves[len(saves)-2].Body != `{"name":"programs"}` || saves[len(saves)-1].Body != `{"credentialId":null}` || sent(t, dock.Last(gitRepositoryTry))["credentialId"] != nil {
-		t.Errorf("a credential taken away = %q, sent as %v", got, saves[len(saves)-2:])
-	}
+	// its credential taken away is sent null, beside the rest, after it was tried with none
 	before := len(dock.Requests(appsSave))
+	out = suite.Call(t, "git_repository_edit", map[string]any{"repository": "apps", "credential": " ", "name": "programs"})
+	if got := strings.Join(acctest.Strs(t, out["changes"], "changes"), "; "); got != "had it fetched with no credential; renamed it from apps to programs" || len(dock.Requests(appsSave)) != before+1 || dock.Last(appsSave).Body != `{"credentialId":null,"name":"programs"}` || sent(t, dock.Last(gitRepositoryTry))["credentialId"] != nil {
+		t.Errorf("a credential taken away = %q, sent as %v", got, dock.Last(appsSave))
+	}
+	before = len(dock.Requests(appsSave))
 	if out = suite.Call(t, "git_repository_edit", map[string]any{"repository": "apps", "credential": ""}); len(dock.Requests(appsSave)) != before+1 || dock.Last(appsSave).Body != `{"credentialId":null}` {
 		t.Errorf("a credential taken away alone = %v", out)
 	}
-
-	// one that is not taken away is said not to have been, with what was saved before it
-	dock.Then(appsSave, func(r dockhandtest.Request) {
-		if strings.Contains(r.Body, "null") {
-			dock.Fail(appsSave, http.StatusInternalServerError, "Failed to update repository")
-		}
-	})
-	msg := suite.CallErr(t, "git_repository_edit", map[string]any{"repository": "apps", "credential": "", "name": "programs"})
-	if !strings.Contains(msg, "the credential of apps was not taken away") {
-		t.Errorf("a credential that is not taken away = %q", msg)
-	}
-	dock.Then(appsSave, nil)
 
 	dock.Fail(appsSave, http.StatusBadRequest, "A repository with this name already exists")
 	if msg := suite.CallErr(t, "git_repository_edit", map[string]any{"repository": "apps", "name": "programs"}); !strings.Contains(msg, "the git repository apps was not changed") {

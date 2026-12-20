@@ -213,7 +213,7 @@ func TestUserEditPasswordForgettingAndMarks(t *testing.T) {
 	dock.Answer(userChange, userChanged)
 	suite := session(t, dock, everything)
 
-	// a password alone, and what follows from one is said; then an email and a display name forgotten, which is a call of its own
+	// a password alone, and what follows from one is said; then an email and a display name forgotten, each sent empty
 	out := suite.Call(t, "user_edit", map[string]any{"user": "second", "password": "not-a-real-password"})
 	if body := sent(t, dock.Last(userChange)); body["password"] != "not-a-real-password" || len(body) != 1 || !strings.Contains(acctest.Str(out["note"]), "ends the user's signed-in sessions, and its API tokens go on working") || strings.Contains(flat(out), "not-a-real-password") {
 		t.Errorf("a password changed = %v, sent %v", out, body)
@@ -302,7 +302,7 @@ func TestUserEditWhenItGoesWrong(t *testing.T) {
 	if msg := suite.CallErr(t, "user_edit", map[string]any{"user": "second", "username": "other"}); !strings.Contains(msg, "second was not changed") || !strings.Contains(msg, "Username already exists") {
 		t.Errorf("a change Dockhand refuses = %q", msg)
 	}
-	if msg := suite.CallErr(t, "user_edit", map[string]any{"user": "second", "email": ""}); !strings.Contains(msg, "what was to be forgotten was not") {
+	if msg := suite.CallErr(t, "user_edit", map[string]any{"user": "second", "email": ""}); !strings.Contains(msg, "second was not changed") {
 		t.Errorf("a forgetting Dockhand refuses = %q", msg)
 	}
 	dock.Fail(usersCall, http.StatusForbidden, notAllowed)
@@ -462,6 +462,9 @@ func TestLoginSet(t *testing.T) {
 		t.Errorf("a session and a default provider set = %v, sent %v", out, body)
 	}
 	// a session that never ends is a time of 0, sent as it is
+	never := strings.Replace(changed, "7200", "0", 1)
+	dock.Answer(loginSave, never)
+	dock.Then(loginSave, func(dockhandtest.Request) { dock.Answer(loginCall, never) })
 	before := len(dock.Requests(loginSave))
 	out = suite.Call(t, "login_set", map[string]any{"session_timeout": 0})
 	if body := sent(t, dock.Last(loginSave)); len(dock.Requests(loginSave)) != before+1 || body["sessionTimeout"] != float64(0) || len(body) != 1 || acctest.Num(t, out["session_timeout"], "session_timeout") != 0 || !strings.Contains(flat(out), "never to end") {
@@ -541,7 +544,7 @@ func TestLoginSetWhenItGoesWrong(t *testing.T) {
 	if msg := suite.CallErr(t, "login_set", off); !strings.Contains(msg, "how the Dockhand is signed in to was not changed") {
 		t.Errorf("a switch Dockhand refuses = %q", msg)
 	}
-	if msg := suite.CallErr(t, "login_set", map[string]any{"session_timeout": 0}); !strings.Contains(msg, "how long a session lasts was not changed") {
+	if msg := suite.CallErr(t, "login_set", map[string]any{"session_timeout": 0}); !strings.Contains(msg, "how the Dockhand is signed in to was not changed") {
 		t.Errorf("a session Dockhand refuses to make endless = %q", msg)
 	}
 

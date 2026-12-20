@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/katbyte/dockhand-mcp/sdk/dockhand"
 	"github.com/katbyte/dockhand-mcp/sdk/dockhandtest"
 	"github.com/katbyte/go-kt/mcp/acctest"
 )
@@ -317,5 +318,17 @@ func TestSettingsSetNewerVersionsWhenItGoesWrong(t *testing.T) {
 	dock.Fail(semverCall, http.StatusForbidden, notAllowed)
 	if msg := suite.CallErr(t, "settings_set", asked); !strings.Contains(msg, "the settings for newer versions could not be read") {
 		t.Errorf("a setting for newer versions changed when they cannot be read = %q", msg)
+	}
+}
+
+// TestEverySettingCanBeSentEmpty holds each text and number of the general settings to a pointer, so that a save can send one empty or 0 and leave out
+// the ones not named. One Dockhand adds is named in generalSettings in sdk/pandorest/workarounds/service.go.
+func TestEverySettingCanBeSentEmpty(t *testing.T) {
+	t.Parallel()
+
+	for field := range reflect.TypeFor[dockhand.PostSettingsGeneralRequest]().Fields() {
+		if kind := field.Type.Kind(); kind == reflect.String || kind == reflect.Int {
+			t.Errorf("%s is held by value, so a save cannot send it empty or 0: name it in generalSettings in sdk/pandorest/workarounds/service.go", field.Name)
+		}
 	}
 }

@@ -111,8 +111,8 @@ func TestTagsMadeChangedGivenAndRemoved(t *testing.T) {
 	if ghost, err := c.PutTagsById(ctx, nobody, dockhand.PutTagsByIdRequest{Name: "it-tag-nobody"}); err != nil || !ghost.Answer.Success || len(tags()) != before+2 {
 		t.Errorf("a tag there is none of, changed = %+v, %v, with %d tags: Dockhand answers that it was", ghost.Answer, err, len(tags()))
 	}
-	// its icon is forgotten when it is sent empty, which the generated call leaves out
-	if forgot, err := c.ForgetTagIcon(ctx, int(id)); err != nil || !forgot.Answer.Success || tags()[renamed].Icon != "" || tags()[renamed].Color != "pink" {
+	// its icon is forgotten when it is sent empty
+	if forgot, err := c.PutTagsById(ctx, id, dockhand.PutTagsByIdRequest{Icon: new("")}); err != nil || !forgot.Answer.Success || tags()[renamed].Icon != "" || tags()[renamed].Color != "pink" {
 		t.Errorf("the icon forgotten = %+v, %v, leaving %+v", forgot.Answer, err, tags()[renamed])
 	}
 

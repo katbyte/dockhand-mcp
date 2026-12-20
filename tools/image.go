@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/katbyte/dockhand-mcp/sdk/dockhand"
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -298,10 +299,11 @@ func registerImageTools(r *registry) {
 		Name   string `json:"name,omitempty"   jsonschema:"only images one of whose names contains this, whatever its case"`
 		Unused bool   `json:"unused,omitempty" jsonschema:"only images no container on the host was made from: what image_prune with all would remove"`
 		Limit  int    `json:"limit,omitempty"  jsonschema:"the most images to list, 200 unless given; the counts are of every image that matched"`
+		Offset int    `json:"offset,omitempty" jsonschema:"rows to skip: a previous page's next_offset"`
 	}
 	type imageListOut struct {
-		Images   []imageRow   `json:"images"           jsonschema:"the images that matched, by environment and then by name, the ones with no name last"`
-		Total    int          `json:"total"            jsonschema:"how many images matched, on every environment asked; more than are listed when the list was cut at the limit"`
+		Images []imageRow `json:"images" jsonschema:"the images that matched, by environment and then by name, the ones with no name last"`
+		mcpregistry.PageOut
 		TotalMB  float64      `json:"total_mb"         jsonschema:"the sizes of every image that matched, added up, in megabytes: more than the disk they take, since images share layers"`
 		Unused   int          `json:"unused"           jsonschema:"how many of those no container was made from"`
 		UnusedMB float64      `json:"unused_mb"        jsonschema:"the sizes of the unused ones added up, in megabytes: the most pruning them could give back"`
@@ -315,7 +317,7 @@ func registerImageTools(r *registry) {
 		if in.Limit < 0 {
 			return nil, imageListOut{}, fmt.Errorf("limit is %d: it is how many images to list at most, a number above 0, or left out for %d", in.Limit, defaultImages)
 		}
-		limit := cmp.Or(in.Limit, defaultImages)
+		page := newPager(pageIn(in.Limit, in.Offset, defaultImages))
 
 		envs, err := r.pick(ctx, in.envArg)
 		if err != nil {
@@ -339,7 +341,6 @@ func registerImageTools(r *registry) {
 					continue
 				}
 
-				out.Total++
 				bytes += img.Size
 				if row.Containers == 0 {
 					out.Unused++
@@ -352,8 +353,13 @@ func registerImageTools(r *registry) {
 				return cmp.Or(cmp.Compare(min(len(b.Tags), 1), min(len(a.Tags), 1)), cmp.Compare(strings.Join(a.Tags, " "), strings.Join(b.Tags, " ")), cmp.Compare(a.ID, b.ID))
 			})
 
-			out.Images = append(out.Images, rows[:min(len(rows), max(0, limit-len(out.Images)))]...)
+			for i := range rows {
+				if page.keep() {
+					out.Images = append(out.Images, rows[i])
+				}
+			}
 		}
+		out.PageOut = page.page()
 		out.TotalMB, out.UnusedMB = megabytes(bytes), megabytes(unusedBytes)
 
 		if len(out.Failed) == len(envs) {
@@ -362,8 +368,8 @@ func registerImageTools(r *registry) {
 		if len(out.Failed) > 0 {
 			out.Note = fmt.Sprintf("%d of the %d environments could not be asked, and their images are missing from this", len(out.Failed), len(envs))
 		}
-		if out.Total > len(out.Images) {
-			out.Note = note(out.Note, fmt.Sprintf("%d images matched and the first %d are listed: narrow it by env or name, or raise limit", out.Total, len(out.Images)))
+		if out.NextOffset > 0 {
+			out.Note = note(out.Note, fmt.Sprintf("%d images matched and %s are listed: narrow it by env or name, or %s", out.Total, shown(out.PageOut, len(out.Images)), readOn(out.PageOut)))
 		}
 
 		return nil, out, nil

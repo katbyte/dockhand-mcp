@@ -4,7 +4,7 @@ package dockhand
 
 // PutBackupDestinationsByIdRequest is an object the document declares inline.
 type PutBackupDestinationsByIdRequest struct {
-	BackupFlags   string         `json:"backupFlags,omitempty"`
+	BackupFlags   *string        `json:"backupFlags,omitempty"`
 	Cacert        string         `json:"cacert,omitempty"`
 	EnvVars       map[string]any `json:"envVars,omitzero"`
 	Flags         string         `json:"flags,omitempty"`
@@ -13,6 +13,6 @@ type PutBackupDestinationsByIdRequest struct {
 	Password      string         `json:"password,omitempty"`
 	Policies      string         `json:"policies,omitempty"`
 	Repository    string         `json:"repository,omitempty"`
-	RestoreFlags  string         `json:"restoreFlags,omitempty"`
+	RestoreFlags  *string        `json:"restoreFlags,omitempty"`
 	TlsClientCert string         `json:"tlsClientCert,omitempty"`
 }

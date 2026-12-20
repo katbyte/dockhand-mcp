@@ -2,6 +2,8 @@
 
 package dockhand
 
+import "github.com/katbyte/pandorest/client"
+
 // PutGitStacksByIdRequest is an object the document declares inline.
 type PutGitStacksByIdRequest struct {
 	AutoUpdate     *bool  `json:"autoUpdate,omitempty"`
@@ -11,28 +13,28 @@ type PutGitStacksByIdRequest struct {
 	AutoUpdateSchedule string `json:"autoUpdateSchedule,omitempty"`
 
 	// the branch this stack follows instead of the repository's own
-	Branch        string `json:"branch,omitempty"`
-	BuildOnDeploy *bool  `json:"buildOnDeploy,omitempty"`
+	Branch        client.Nullable[string] `json:"branch,omitzero"`
+	BuildOnDeploy *bool                   `json:"buildOnDeploy,omitempty"`
 
 	// the compose file's path in the repository; compose.yaml unless said
 	ComposePath string `json:"composePath,omitempty"`
 
 	// the folder of the repository that is copied beside the compose file
-	ContextDir string `json:"contextDir,omitempty"`
+	ContextDir client.Nullable[string] `json:"contextDir,omitzero"`
 
 	// deploy it at once, and answer the stack with how that went as deployResult
 	DeployNow *bool `json:"deployNow,omitempty"`
 
 	// one more .env file in the repository to fill the compose file in from
-	EnvFilePath string `json:"envFilePath,omitempty"`
+	EnvFilePath client.Nullable[string] `json:"envFilePath,omitzero"`
 
 	// the variables Dockhand keeps for the stack, whole: the ones left out are removed, and an empty list removes them all
-	EnvVars          []PutGitStacksByIdRequestEnvVars `json:"envVars,omitzero"`
-	ForceRedeploy    *bool                            `json:"forceRedeploy,omitempty"`
-	NoBuildCache     *bool                            `json:"noBuildCache,omitempty"`
-	RepullImages     *bool                            `json:"repullImages,omitempty"`
-	SecretProviderId SecretProviderID                 `json:"secretProviderId,omitempty"`
-	StackName        string                           `json:"stackName,omitempty"`
-	WebhookEnabled   *bool                            `json:"webhookEnabled,omitempty"`
-	WebhookSecret    string                           `json:"webhookSecret,omitempty"`
+	EnvVars          []PutGitStacksByIdRequestEnvVars  `json:"envVars,omitzero"`
+	ForceRedeploy    *bool                             `json:"forceRedeploy,omitempty"`
+	NoBuildCache     *bool                             `json:"noBuildCache,omitempty"`
+	RepullImages     *bool                             `json:"repullImages,omitempty"`
+	SecretProviderId client.Nullable[SecretProviderID] `json:"secretProviderId,omitzero"`
+	StackName        string                            `json:"stackName,omitempty"`
+	WebhookEnabled   *bool                             `json:"webhookEnabled,omitempty"`
+	WebhookSecret    client.Nullable[string]           `json:"webhookSecret,omitzero"`
 }

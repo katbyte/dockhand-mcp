@@ -4,9 +4,9 @@ package dockhand
 
 // PutRegistriesByIdRequest is an object the document declares inline.
 type PutRegistriesByIdRequest struct {
-	IsDefault *bool  `json:"isDefault,omitempty"`
-	Name      string `json:"name,omitempty"`
-	Password  string `json:"password,omitempty"`
-	Url       string `json:"url,omitempty"`
-	Username  string `json:"username,omitempty"`
+	IsDefault *bool   `json:"isDefault,omitempty"`
+	Name      string  `json:"name,omitempty"`
+	Password  *string `json:"password,omitempty"`
+	Url       string  `json:"url,omitempty"`
+	Username  *string `json:"username,omitempty"`
 }

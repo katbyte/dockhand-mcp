@@ -1,18 +1,22 @@
 package tools
 
 import (
+	"bufio"
 	"cmp"
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"path"
 	"slices"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/katbyte/dockhand-mcp/sdk/dockhand"
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -168,13 +172,14 @@ func registerVolumeTools(r *registry) {
 		Stack  string `json:"stack,omitempty"  jsonschema:"only the volumes this compose stack (project) made, by its name"`
 		Unused bool   `json:"unused,omitempty" jsonschema:"only volumes no container mounts: what volume_prune would remove"`
 		Limit  int    `json:"limit,omitempty"  jsonschema:"the most volumes to list, 200 unless given; the counts are of every volume that matched"`
+		Offset int    `json:"offset,omitempty" jsonschema:"rows to skip: a previous page's next_offset"`
 	}
 	type volumeListOut struct {
-		Volumes []volumeRow  `json:"volumes"          jsonschema:"the volumes that matched, by environment and then by name"`
-		Total   int          `json:"total"            jsonschema:"how many volumes matched, on every environment asked; more than are listed when the list was cut at the limit"`
-		Unused  int          `json:"unused"           jsonschema:"how many of those no container mounts"`
-		Failed  []envFailure `json:"failed,omitempty" jsonschema:"the environments that could not be asked, each with why; their volumes are in no count"`
-		Note    string       `json:"note,omitempty"`
+		Volumes []volumeRow `json:"volumes" jsonschema:"the volumes that matched, by environment and then by name"`
+		mcpregistry.PageOut
+		Unused int          `json:"unused"           jsonschema:"how many of those no container mounts"`
+		Failed []envFailure `json:"failed,omitempty" jsonschema:"the environments that could not be asked, each with why; their volumes are in no count"`
+		Note   string       `json:"note,omitempty"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "volume_list",
@@ -183,7 +188,7 @@ func registerVolumeTools(r *registry) {
 		if in.Limit < 0 {
 			return nil, volumeListOut{}, fmt.Errorf("limit is %d: it is how many volumes to list at most, a number above 0, or left out for %d", in.Limit, defaultVolumes)
 		}
-		limit := cmp.Or(in.Limit, defaultVolumes)
+		page := newPager(pageIn(in.Limit, in.Offset, defaultVolumes))
 
 		envs, err := r.pick(ctx, in.envArg)
 		if err != nil {
@@ -205,7 +210,6 @@ func registerVolumeTools(r *registry) {
 					continue
 				}
 
-				out.Total++
 				if len(row.UsedBy) == 0 {
 					out.Unused++
 				}
@@ -213,8 +217,13 @@ func registerVolumeTools(r *registry) {
 			}
 			slices.SortFunc(rows, func(a, b volumeRow) int { return cmp.Compare(a.Name, b.Name) })
 
-			out.Volumes = append(out.Volumes, rows[:min(len(rows), max(0, limit-len(out.Volumes)))]...)
+			for i := range rows {
+				if page.keep() {
+					out.Volumes = append(out.Volumes, rows[i])
+				}
+			}
 		}
+		out.PageOut = page.page()
 
 		if len(out.Failed) == len(envs) {
 			return nil, out, fmt.Errorf("no environment could be asked for its volumes: %s: %s", out.Failed[0].Env, out.Failed[0].Error)
@@ -222,8 +231,8 @@ func registerVolumeTools(r *registry) {
 		if len(out.Failed) > 0 {
 			out.Note = fmt.Sprintf("%d of the %d environments could not be asked, and their volumes are missing from this", len(out.Failed), len(envs))
 		}
-		if out.Total > len(out.Volumes) {
-			out.Note = note(out.Note, fmt.Sprintf("%d volumes matched and the first %d are listed: narrow it by env, stack or name, or raise limit", out.Total, len(out.Volumes)))
+		if out.NextOffset > 0 {
+			out.Note = note(out.Note, fmt.Sprintf("%d volumes matched and %s are listed: narrow it by env, stack or name, or %s", out.Total, shown(out.PageOut, len(out.Volumes)), readOn(out.PageOut)))
 		}
 
 		return nil, out, nil
@@ -541,7 +550,7 @@ func registerVolumeTools(r *registry) {
 		}
 		out.Chars = utf8.RuneCountInString(text)
 		if limit := cmp.Or(in.MaxChars, defaultFileChars); out.Chars > limit {
-			text, out.Truncated = string([]rune(text)[:limit]), true
+			text, out.Truncated = firstChars(text, limit), true
 			out.Note = noted(fmt.Sprintf("the file is %d characters and its first %d are given: raise max_chars for more", out.Chars, limit), out.Note)
 		}
 		out.Content = text
@@ -674,6 +683,59 @@ const (
 	defaultFileChars = 20000
 	maxFileChars     = 200000
 )
+
+// firstChars is the first n characters of a text, cut where it lies rather than copied whole to count them: a file can run to megabytes.
+func firstChars(text string, n int) string {
+	for at := range text {
+		if n == 0 {
+			return text[:at]
+		}
+		n--
+	}
+
+	return text
+}
+
+// lastChars is the last n characters of a text, cut where it lies as firstChars is.
+func lastChars(text string, n int) string {
+	at := len(text)
+	for ; n > 0 && at > 0; n-- {
+		_, size := utf8.DecodeLastRuneInString(text[:at])
+		at -= size
+	}
+
+	return text[at:]
+}
+
+// readStart reads a text to its end and keeps only its first limit characters, with how many it has in all and whether it has more than one line once
+// the space around it is left out. An export can run to megabytes where a caller is given thousands of characters, so the rest is counted, not kept.
+func readStart(from io.Reader, limit int) (start string, chars int, lines bool, err error) {
+	read := bufio.NewReader(from)
+	var kept strings.Builder
+	content, broken := false, false
+	for {
+		c, _, err := read.ReadRune()
+		if errors.Is(err, io.EOF) {
+			return kept.String(), chars, lines, nil
+		}
+		if err != nil {
+			return kept.String(), chars, lines, err
+		}
+
+		if chars < limit {
+			kept.WriteRune(c)
+		}
+		chars++
+
+		switch {
+		case c == '\n':
+			broken = broken || content
+		case !unicode.IsSpace(c):
+			content, lines = true, lines || broken
+		default:
+		}
+	}
+}
 
 // b2i is a flag as a number, to sort by.
 func b2i(flag bool) int {

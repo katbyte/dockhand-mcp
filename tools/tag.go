@@ -337,15 +337,15 @@ func registerTagTools(r *registry) {
 			out.Changes = append(out.Changes, fmt.Sprintf("%s its colour from %s to %s", done("changed", "would change"), saved.Color, colour))
 		}
 		sends := len(out.Changes) > 0
-		forget := false
 		if in.Icon != nil {
 			icon := strings.TrimSpace(*in.Icon)
+			// no icon is sent empty, which is how Dockhand forgets one
 			if icon == "" && saved.Icon != "" {
-				forget, wanted.Icon = true, ""
+				sends, request.Icon, wanted.Icon = true, new(""), ""
 				out.Changes = append(out.Changes, fmt.Sprintf("%s its icon, which was %s", done("took away", "would take away"), saved.Icon))
 			}
 			if icon != "" && icon != saved.Icon {
-				sends, request.Icon, wanted.Icon = true, icon, icon
+				sends, request.Icon, wanted.Icon = true, new(icon), icon
 				out.Changes = append(out.Changes, fmt.Sprintf("%s its icon to %s", done("changed", "would change"), icon))
 			}
 		}
@@ -367,12 +367,6 @@ func registerTagTools(r *registry) {
 				out.Changes = []string{}
 
 				return nil, out, fmt.Errorf("the tag %s was not changed: %w", saved.Name, cmp.Or(refusal(failed), errNotSaid))
-			}
-		}
-		if forget {
-			forgot, failed := r.dock.ForgetTagIcon(ctx, int(saved.Id))
-			if failed != nil || !forgot.Answer.Success {
-				return nil, out, fmt.Errorf("the icon of the tag %s was not taken away, and anything else asked for was done: %w", saved.Name, cmp.Or(refusal(failed), errNotSaid))
 			}
 		}
 		after, err := r.tags(ctx)

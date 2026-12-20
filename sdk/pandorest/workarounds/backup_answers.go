@@ -2,7 +2,6 @@ package workarounds
 
 import (
 	"errors"
-	"fmt"
 	"net/http"
 
 	pandorest "github.com/katbyte/pandorest/importer/workarounds"
@@ -138,24 +137,6 @@ func (backupAnswers) Bug() string {
 	return "of the 31 backup calls only GET /api/backup/instance declares what it answers; the others answer a destination, a configuration, a snapshot, what is in one, how a run or a restore went, and a plain success, each as a 1.0.51 server with FEAT_BACKUPS_ENABLED=true sends it. POST /api/backup/restore/preview declares volumeDestinations as an object, and the server takes a list and fails on an object; POST /api/backup/restore declares its entries as objects of nothing, and the server wants the volume, a kind of volume or path, and the target"
 }
 
-// answers gives one call's answer of one status a JSON shape, and refuses a call the document has since given one.
-func answers(spec *openapi.Spec, method, path, status string, shape *openapi.Schema) error {
-	op, err := pandorest.Operation(spec, method, path)
-	if err != nil {
-		return err
-	}
-	answered := op.Responses[status]
-	if answered == nil {
-		return fmt.Errorf("%s %s no longer declares a %s", method, path, status)
-	}
-	if media := answered.Content[answersJSON]; media != nil && media.Schema != nil {
-		return fmt.Errorf("%s %s now declares what its %s answers", method, path, status)
-	}
-	answered.Content = map[string]*openapi.MediaType{answersJSON: {Schema: shape}}
-
-	return nil
-}
-
 func (backupAnswers) Apply(spec *openapi.Spec) error {
 	done := func() *openapi.Schema { return record(map[string]*openapi.Schema{"success": flag(), "error": text()}) }
 	stopped := func() *openapi.Schema {
@@ -178,41 +159,38 @@ func (backupAnswers) Apply(spec *openapi.Spec) error {
 		}, more))
 	}
 
-	for _, call := range []struct {
-		method, path, status string
-		shape                *openapi.Schema
-	}{
-		{http.MethodGet, "/api/backup/destinations", "200", listOf(backupDestination())},
-		{http.MethodPost, "/api/backup/destinations", "201", backupDestination()},
-		{http.MethodGet, "/api/backup/destinations/{id}", "200", backupDestination()},
-		{http.MethodPut, "/api/backup/destinations/{id}", "200", backupDestination()},
-		{http.MethodDelete, "/api/backup/destinations/{id}", "200", done()},
-		{http.MethodPost, "/api/backup/destinations/test", "200", tried()},
-		{http.MethodPost, "/api/backup/destinations/{id}/test", "200", tried()},
-		{http.MethodPost, "/api/backup/destinations/{id}/init", "200", record(map[string]*openapi.Schema{"success": flag(), "message": text(), "error": text()})},
-		{http.MethodPost, "/api/backup/destinations/{id}/rotate-key", "200", done()},
-		{http.MethodPost, "/api/backup/destinations/{id}/task", "200", ran(map[string]*openapi.Schema{"stats": said(record(map[string]*openapi.Schema{"totalSize": integer(), "totalFiles": integer(), "snapshots": integer()}), "for the stats task: what the store holds")})},
-		{http.MethodPost, "/api/backup/destinations/{id}/verify", "200", ran(nil)},
-		{http.MethodGet, "/api/backup/configs", "200", listOf(backupConfig())},
-		{http.MethodPost, "/api/backup/configs", "201", backupConfig()},
-		{http.MethodGet, "/api/backup/configs/{id}", "200", backupConfig()},
-		{http.MethodPut, "/api/backup/configs/{id}", "200", backupConfig()},
-		{http.MethodDelete, "/api/backup/configs/{id}", "200", record(map[string]*openapi.Schema{"success": flag(), "snapshots": said(record(map[string]*openapi.Schema{"deleted": integer(), "skipped": integer(), "error": text()}), "with deleteSnapshots: how many of its snapshots were removed")})},
-		{http.MethodPost, "/api/backup/configs/{id}/run", "200", backupRun()},
-		{http.MethodPost, "/api/backup/configs/{id}/stop", "200", stopped()},
-		{http.MethodGet, "/api/backup/snapshots", "200", listOf(record(map[string]*openapi.Schema{
+	if err := pandorest.AddAnswers(spec, map[string]pandorest.Answer{
+		"GET /api/backup/destinations":                  pandorest.Shape(listOf(backupDestination())),
+		"POST /api/backup/destinations":                 pandorest.Shape(backupDestination()),
+		"GET /api/backup/destinations/{id}":             pandorest.Shape(backupDestination()),
+		"PUT /api/backup/destinations/{id}":             pandorest.Shape(backupDestination()),
+		"DELETE /api/backup/destinations/{id}":          pandorest.Shape(done()),
+		"POST /api/backup/destinations/test":            pandorest.Shape(tried()),
+		"POST /api/backup/destinations/{id}/test":       pandorest.Shape(tried()),
+		"POST /api/backup/destinations/{id}/init":       pandorest.Shape(record(map[string]*openapi.Schema{"success": flag(), "message": text(), "error": text()})),
+		"POST /api/backup/destinations/{id}/rotate-key": pandorest.Shape(done()),
+		"POST /api/backup/destinations/{id}/task":       pandorest.Shape(ran(map[string]*openapi.Schema{"stats": said(record(map[string]*openapi.Schema{"totalSize": integer(), "totalFiles": integer(), "snapshots": integer()}), "for the stats task: what the store holds")})),
+		"POST /api/backup/destinations/{id}/verify":     pandorest.Shape(ran(nil)),
+		"GET /api/backup/configs":                       pandorest.Shape(listOf(backupConfig())),
+		"POST /api/backup/configs":                      pandorest.Shape(backupConfig()),
+		"GET /api/backup/configs/{id}":                  pandorest.Shape(backupConfig()),
+		"PUT /api/backup/configs/{id}":                  pandorest.Shape(backupConfig()),
+		"DELETE /api/backup/configs/{id}":               pandorest.Shape(record(map[string]*openapi.Schema{"success": flag(), "snapshots": said(record(map[string]*openapi.Schema{"deleted": integer(), "skipped": integer(), "error": text()}), "with deleteSnapshots: how many of its snapshots were removed")})),
+		"POST /api/backup/configs/{id}/run":             pandorest.Shape(backupRun()),
+		"POST /api/backup/configs/{id}/stop":            pandorest.Shape(stopped()),
+		"GET /api/backup/snapshots": pandorest.Shape(listOf(record(map[string]*openapi.Schema{
 			"id":       text(),
 			"shortId":  text(),
 			"time":     said(text(), "when it was taken, as restic writes it"),
 			"hostname": text(),
 			"tags":     said(listOf(text()), "what Dockhand marked it with: its own instance, the configuration, the environment, container or stack, and the name"),
 			"paths":    listOf(text()),
-		}))},
-		{http.MethodDelete, "/api/backup/snapshots/{id}", "200", done()},
-		{http.MethodPost, "/api/backup/snapshots/batch-delete", "200", record(map[string]*openapi.Schema{"success": flag(), "deleted": listOf(text()), "skipped": said(listOf(text()), "the ones that are not this Dockhand's, or are not there")})},
-		{http.MethodGet, "/api/backup/snapshots/diff", "200", record(map[string]*openapi.Schema{"added": listOf(text()), "removed": listOf(text()), "modified": listOf(text()), "metadataChanged": listOf(text()), "raw": said(text(), "what restic printed, a JSON line for each change"), "error": text()})},
-		{http.MethodGet, "/api/backup/snapshots/{id}/browse", "200", record(map[string]*openapi.Schema{"entries": listOf(backupSnapshotEntry()), "path": text(), "error": text()})},
-		{http.MethodGet, "/api/backup/snapshots/{id}/metadata", "200", record(map[string]*openapi.Schema{
+		}))),
+		"DELETE /api/backup/snapshots/{id}":       pandorest.Shape(done()),
+		"POST /api/backup/snapshots/batch-delete": pandorest.Shape(record(map[string]*openapi.Schema{"success": flag(), "deleted": listOf(text()), "skipped": said(listOf(text()), "the ones that are not this Dockhand's, or are not there")})),
+		"GET /api/backup/snapshots/diff":          pandorest.Shape(record(map[string]*openapi.Schema{"added": listOf(text()), "removed": listOf(text()), "modified": listOf(text()), "metadataChanged": listOf(text()), "raw": said(text(), "what restic printed, a JSON line for each change"), "error": text()})),
+		"GET /api/backup/snapshots/{id}/browse":   pandorest.Shape(record(map[string]*openapi.Schema{"entries": listOf(backupSnapshotEntry()), "path": text(), "error": text()})),
+		"GET /api/backup/snapshots/{id}/metadata": pandorest.Shape(record(map[string]*openapi.Schema{
 			"version":       integer(),
 			"type":          text(),
 			"targetName":    text(),
@@ -228,8 +206,8 @@ func (backupAnswers) Apply(spec *openapi.Spec) error {
 				"secretKeys":       said(listOf(text()), "the names of the stack's secrets, never their values"),
 			}), "for a stack: the files that were taken with it"),
 			"error": text(),
-		})},
-		{http.MethodPost, "/api/backup/restore", "200", record(map[string]*openapi.Schema{
+		})),
+		"POST /api/backup/restore": pandorest.Shape(record(map[string]*openapi.Schema{
 			"jobId":           said(text(), "the job the restore runs as, for a caller that asked for one"),
 			"status":          said(text(), "success, warning or error"),
 			"executionId":     integer(),
@@ -238,8 +216,8 @@ func (backupAnswers) Apply(spec *openapi.Spec) error {
 			"postRestore":     said(record(map[string]*openapi.Schema{"action": said(text(), "none, start or recreate"), "ok": flag(), "error": text()}), "what was done with the container or stack once its data was back"),
 			"code":            text(),
 			"error":           text(),
-		})},
-		{http.MethodPost, "/api/backup/restore/preview", "200", record(map[string]*openapi.Schema{
+		})),
+		"POST /api/backup/restore/preview": pandorest.Shape(record(map[string]*openapi.Schema{
 			"snapshotId":          text(),
 			"volumes":             listOf(text()),
 			"volumeTypes":         byName(text()),
@@ -251,14 +229,12 @@ func (backupAnswers) Apply(spec *openapi.Spec) error {
 			"sourceSecretKeys":    listOf(text()),
 			"targets":             said(backupRestoreTargets(), "with includeTargets: where each volume and the stack's files would be written"),
 			"error":               text(),
-		})},
-		{http.MethodPost, "/api/backup/restore/stop", "200", stopped()},
-		{http.MethodGet, "/api/backup/stack-path", "200", backupStackFolder()},
-		{http.MethodGet, "/api/backup/stack-dir-listing", "200", backupStackFolder()},
-	} {
-		if err := answers(spec, call.method, call.path, call.status, call.shape); err != nil {
-			return err
-		}
+		})),
+		"POST /api/backup/restore/stop":     pandorest.Shape(stopped()),
+		"GET /api/backup/stack-path":        pandorest.Shape(backupStackFolder()),
+		"GET /api/backup/stack-dir-listing": pandorest.Shape(backupStackFolder()),
+	}); err != nil {
+		return err
 	}
 
 	preview, err := jsonBody(spec, http.MethodPost, "/api/backup/restore/preview")

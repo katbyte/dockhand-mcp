@@ -9,6 +9,7 @@ import (
 	"github.com/katbyte/dockhand-mcp/sdk/dockhand"
 	"github.com/katbyte/dockhand-mcp/sdk/dockhandtest"
 	"github.com/katbyte/go-kt/mcp/acctest"
+	"github.com/katbyte/pandorest/client"
 )
 
 // What a 1.0.51 server answers about one git stack and about deploying one, with invented names: the stack on alpha read by its number, which runs
@@ -112,8 +113,8 @@ func TestGitStackPieces(t *testing.T) {
 	if err := variablesNamed(map[string]string{secretPathKey: "prod/db"}); err == nil || !strings.Contains(err.Error(), "which secret_path sets") {
 		t.Errorf("the path of a stack's secrets given as a variable = %v", err)
 	}
-	if !equalRequests(dockhand.PutGitStacksByIdRequest{}, dockhand.PutGitStacksByIdRequest{}) || equalRequests(dockhand.PutGitStacksByIdRequest{Branch: "next"}, dockhand.PutGitStacksByIdRequest{}) {
-		t.Error("a change that says something is told from one that says nothing")
+	if !equalRequests(dockhand.PutGitStacksByIdRequest{}, dockhand.PutGitStacksByIdRequest{}) || equalRequests(dockhand.PutGitStacksByIdRequest{Branch: client.Null[string]()}, dockhand.PutGitStacksByIdRequest{}) {
+		t.Error("a change that says something, even null, is told from one that says nothing")
 	}
 }
 
@@ -556,11 +557,11 @@ func TestGitStackEdit(t *testing.T) {
 			t.Errorf("a git stack that was changed = %v", out)
 		}
 
-		// what is taken away is sent apart, as nothing: its schedule is stopped with the rest, and its webhook goes with its secret
+		// what is taken away is sent null, beside the rest: its schedule is stopped, and its webhook goes with its secret
 		before := len(dock.Requests(archiveGitSave))
 		out = suite.Call(t, "git_stack_edit", map[string]any{"stack": "archive", "auto_update_cron": " ", "webhook_secret": " "})
 		saves := dock.Requests(archiveGitSave)
-		if got := strings.Join(acctest.Strs(t, out["changes"], "changes"), "; "); got != "had Dockhand no longer fetch it by itself; switched its webhook off, with its secret forgotten" || len(saves) != before+2 || saves[before].Body != `{"autoUpdate":false}` || saves[before+1].Body != `{"webhookEnabled":false,"webhookSecret":null}` {
+		if got := strings.Join(acctest.Strs(t, out["changes"], "changes"), "; "); got != "had Dockhand no longer fetch it by itself; switched its webhook off, with its secret forgotten" || len(saves) != before+1 || saves[before].Body != `{"autoUpdate":false,"webhookEnabled":false,"webhookSecret":null}` {
 			t.Errorf("a schedule and a webhook taken away = %q, sent as %v", got, saves[before:])
 		}
 
@@ -569,23 +570,14 @@ func TestGitStackEdit(t *testing.T) {
 		dock.Answer(shopGitSave, shopGitStack)
 		out = suite.Call(t, "git_stack_edit", map[string]any{"stack": "shop", "branch": " ", "env_file": "", "context_dir": "", "build": false, "no_build_cache": false, "pull": false, "recreate": false, "auto_update_cron": "0 5 * * *", "webhook_secret": "hook"})
 		saves = dock.Requests(shopGitSave)
-		if len(saves) != 2 || saves[0].Body != `{"autoUpdate":true,"autoUpdateCron":"0 5 * * *","autoUpdateSchedule":"custom","buildOnDeploy":false,"forceRedeploy":false,"noBuildCache":false,"repullImages":false,"webhookEnabled":true,"webhookSecret":"hook"}` || saves[1].Body != `{"branch":null,"contextDir":null,"envFilePath":null}` {
+		if len(saves) != 1 || saves[0].Body != `{"autoUpdate":true,"autoUpdateCron":"0 5 * * *","autoUpdateSchedule":"custom","branch":null,"buildOnDeploy":false,"contextDir":null,"envFilePath":null,"forceRedeploy":false,"noBuildCache":false,"repullImages":false,"webhookEnabled":true,"webhookSecret":"hook"}` {
 			t.Errorf("a git stack with much taken away was sent %v", saves)
 		}
 		if got := strings.Join(acctest.Strs(t, out["changes"], "changes"), "; "); got != "had it follow its repository's own branch; had it read no extra .env file; had the folder copied be the compose file's own; had no deploy build its images; had its builds use what was built before; had no deploy pull an image the host has; had a deploy leave alone what did not change; had Dockhand fetch it by itself at 0 5 * * *; switched its webhook on" {
 			t.Errorf("a git stack with much taken away = %q", got)
 		}
 
-		// what was to be taken away and was not is said, with how the stack stands; and a change Dockhand refuses whole
-		dock.Then(shopGitSave, func(r dockhandtest.Request) {
-			if strings.Contains(r.Body, "null") {
-				dock.Fail(shopGitSave, http.StatusInternalServerError, "Failed to update git stack")
-			}
-		})
-		if msg := suite.CallErr(t, "git_stack_edit", map[string]any{"stack": "shop", "branch": "", "pull": false}); !strings.Contains(msg, "the git stack shop was changed in part: what was to be taken away was not") {
-			t.Errorf("a change done in part = %q", msg)
-		}
-		dock.Then(shopGitSave, nil)
+		// a change Dockhand refuses, whole
 		dock.Fail(shopGitSave, http.StatusBadRequest, "A webhook secret is required when the webhook is enabled")
 		if msg := suite.CallErr(t, "git_stack_edit", map[string]any{"stack": "shop", "pull": false}); !strings.Contains(msg, "the git stack shop was not changed") {
 			t.Errorf("a change Dockhand refuses = %q", msg)

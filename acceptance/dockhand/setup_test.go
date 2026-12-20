@@ -229,15 +229,14 @@ func TestEnvironmentMadeChangedAndRemoved(t *testing.T) {
 		t.Errorf("read back = %+v, %v", read.Answer, err)
 	}
 
-	// its public address is kept when a change says nothing of it, and an empty one is nothing said: the generated call leaves it out, so forgetting
-	// it is a call of its own
-	if set, err := c.PutEnvironmentsById(t.Context(), id, dockhand.PutEnvironmentsByIdRequest{PublicIp: "192.0.2.10"}); err != nil || set.Answer.PublicIp != "192.0.2.10" {
+	// its public address is kept when a change says nothing of it, and forgotten when it is sent empty
+	if set, err := c.PutEnvironmentsById(t.Context(), id, dockhand.PutEnvironmentsByIdRequest{PublicIp: new("192.0.2.10")}); err != nil || set.Answer.PublicIp != "192.0.2.10" {
 		t.Errorf("a public address set = %+v, %v", set.Answer, err)
 	}
-	if kept, err := c.PutEnvironmentsById(t.Context(), id, dockhand.PutEnvironmentsByIdRequest{PublicIp: ""}); err != nil || kept.Answer.PublicIp != "192.0.2.10" {
+	if kept, err := c.PutEnvironmentsById(t.Context(), id, dockhand.PutEnvironmentsByIdRequest{}); err != nil || kept.Answer.PublicIp != "192.0.2.10" {
 		t.Errorf("a change that says nothing of the public address = %+v, %v", kept.Answer, err)
 	}
-	if forgot, err := c.ForgetEnvironmentPublicIP(t.Context(), int(id)); err != nil || forgot.Answer.PublicIp != "" || forgot.Answer.Name != name {
+	if forgot, err := c.PutEnvironmentsById(t.Context(), id, dockhand.PutEnvironmentsByIdRequest{PublicIp: new("")}); err != nil || forgot.Answer.PublicIp != "" || forgot.Answer.Name != name {
 		t.Errorf("the public address forgotten = %+v, %v", forgot.Answer, err)
 	}
 

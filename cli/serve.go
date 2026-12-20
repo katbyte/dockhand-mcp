@@ -43,7 +43,7 @@ not a reason to have no tools.`,
 				Name:    "dockhand",
 				Title:   "Dockhand",
 				Version: version.Version,
-			}, nil)
+			}, &mcp.ServerOptions{Capabilities: server.FixedTools(), SchemaCache: mcp.NewSchemaCache()})
 
 			opts, err := f.ToolOptions()
 			if err != nil {

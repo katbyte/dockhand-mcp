@@ -161,9 +161,8 @@ func TestRegistrySavedPushedToBrowsedAndRemoved(t *testing.T) {
 	if err != nil || renamed.Answer.Name != name+"-two" || renamed.Answer.Username != world.User || !renamed.Answer.HasCredentials {
 		t.Errorf("renamed = %+v, %v: the login it was not sent is kept", renamed.Answer, err)
 	}
-	// the login forgotten, which the generated call cannot ask for: the registry is then reached and not signed in to, and what it holds is refused,
-	// the registry's 401 handed on
-	if forgot, err := c.ForgetRegistryCredentials(t.Context(), int(id), name, address); err != nil || forgot.Answer.Name != name || forgot.Answer.Username != "" || forgot.Answer.HasCredentials {
+	// the login forgotten, sent empty: the registry is then reached and not signed in to, and what it holds is refused, the registry's 401 handed on
+	if forgot, err := c.PutRegistriesById(t.Context(), id, dockhand.PutRegistriesByIdRequest{Name: name, Url: address, Username: new(""), Password: new("")}); err != nil || forgot.Answer.Name != name || forgot.Answer.Username != "" || forgot.Answer.HasCredentials {
 		t.Errorf("its login forgotten = %+v, %v", forgot.Answer, err)
 	}
 	if tried, err := c.PostRegistriesTest(t.Context(), dockhand.PostRegistriesTestRequest{RegistryId: id}); err != nil || !tried.Answer.Success || tried.Answer.Authenticated != nil {
@@ -172,7 +171,7 @@ func TestRegistrySavedPushedToBrowsedAndRemoved(t *testing.T) {
 	if _, err := c.GetRegistryCatalog(t.Context(), dockhand.GetRegistryCatalogOptions{Registry: id}); client.StatusCode(err) != 401 {
 		t.Errorf("what it holds, asked with no login kept = %v", err)
 	}
-	if back, err := c.PutRegistriesById(t.Context(), id, dockhand.PutRegistriesByIdRequest{Name: name, Url: address, Username: world.User, Password: world.Password}); err != nil || !back.Answer.HasCredentials {
+	if back, err := c.PutRegistriesById(t.Context(), id, dockhand.PutRegistriesByIdRequest{Name: name, Url: address, Username: new(world.User), Password: new(world.Password)}); err != nil || !back.Answer.HasCredentials {
 		t.Fatalf("its login put back = %+v, %v", back.Answer, err)
 	}
 

@@ -1,9 +1,7 @@
 package workarounds
 
 import (
-	"errors"
-	"net/http"
-
+	pandorest "github.com/katbyte/pandorest/importer/workarounds"
 	"github.com/katbyte/pandorest/openapi"
 )
 
@@ -18,38 +16,23 @@ func (iconAnswers) Bug() string {
 }
 
 func (iconAnswers) Apply(spec *openapi.Spec) error {
-	given, err := unanswered(spec, http.MethodGet, "/api/container-icons")
-	if err != nil {
+	if err := pandorest.AddAnswers(spec, map[string]pandorest.Answer{
+		"GET /api/container-icons": pandorest.Shape(said(byName(text()), "the icon each container that was given one has, by the container's name: a name of Dockhand's own icons, selfhst: and a reference for one of selfh.st's, or custom:container for a picture that was sent")),
+		"GET /api/icons/selfhst-manifest": pandorest.Shape(listOf(record(map[string]*openapi.Schema{
+			"Name":      text(),
+			"Reference": said(text(), "what the icon is asked for by"),
+			"SVG":       said(text(), "Yes when it comes as SVG, and No"),
+			"PNG":       text(),
+			"WebP":      text(),
+			"Light":     said(text(), "Yes when it has a form for a light background"),
+			"Dark":      text(),
+			"Category":  text(),
+			"Tags":      said(text(), "its tags, with commas between"),
+			"CreatedAt": text(),
+		}))),
+	}); err != nil {
 		return err
 	}
-	answering(given, said(byName(text()), "the icon each container that was given one has, by the container's name: a name of Dockhand's own icons, selfhst: and a reference for one of selfh.st's, or custom:container for a picture that was sent"))
 
-	manifest, err := unanswered(spec, http.MethodGet, "/api/icons/selfhst-manifest")
-	if err != nil {
-		return err
-	}
-	answering(manifest, listOf(record(map[string]*openapi.Schema{
-		"Name":      text(),
-		"Reference": said(text(), "what the icon is asked for by"),
-		"SVG":       said(text(), "Yes when it comes as SVG, and No"),
-		"PNG":       text(),
-		"WebP":      text(),
-		"Light":     said(text(), "Yes when it has a form for a light background"),
-		"Dark":      text(),
-		"Category":  text(),
-		"Tags":      said(text(), "its tags, with commas between"),
-		"CreatedAt": text(),
-	})))
-
-	batch, err := answerTo(spec, http.MethodPost, "/api/icons/selfhst/batch")
-	if err != nil {
-		return err
-	}
-	icons := batch.Properties["icons"]
-	if icons == nil || icons.Type != openapi.TypeObject || len(icons.Properties) != 0 || icons.AdditionalProperties != nil {
-		return errors.New("POST /api/icons/selfhst/batch no longer declares its icons as an object of nothing")
-	}
-	batch.Properties["icons"] = said(byName(text()), "each icon that could be had as a data: address, by its reference; one that could not is left out")
-
-	return nil
+	return pandorest.AddShapes(spec, map[string]*openapi.Schema{"POST /api/icons/selfhst/batch icons": said(byName(text()), "each icon that could be had as a data: address, by its reference; one that could not is left out")})
 }

@@ -166,17 +166,14 @@ func TestSSOEdit(t *testing.T) {
 		t.Fatal("a provider was changed by a call that was refused, changed nothing or was a dry run")
 	}
 
-	// several at once: only what changes is sent, the claim is forgotten by a call of its own, and the secret is never said
+	// several at once: only what changes is sent, the claim and its value empty to forget them, and the secret is never said
 	out := suite.Call(t, "sso_edit", map[string]any{"provider": "COMPANY", "name": " Renamed ", "issuer_url": "https://sso.example/realms/main", "client_id": "dockhand", "client_secret": aSecret, "scopes": "openid email", "enabled": false, "admin_claim": " "})
 	calls := dock.Requests(ssoChange)
-	if len(calls) != 2 {
-		t.Fatalf("a change with a claim to forget made %d calls, want the change and the forgetting", len(calls))
+	if len(calls) != 1 {
+		t.Fatalf("a change with a claim to forget made %d calls, want one", len(calls))
 	}
-	if body := sent(t, calls[0]); body["name"] != "Renamed" || body["issuerUrl"] != "https://sso.example/realms/main" || body["clientSecret"] != aSecret || body["scopes"] != "openid email" || !acctest.IsBool(body["enabled"], false) || len(body) != 5 {
+	if body := sent(t, calls[0]); body["name"] != "Renamed" || body["issuerUrl"] != "https://sso.example/realms/main" || body["clientSecret"] != aSecret || body["scopes"] != "openid email" || !acctest.IsBool(body["enabled"], false) || body["adminClaim"] != "" || body["adminValue"] != "" || len(body) != 7 {
 		t.Errorf("changing a provider sent %v", body)
-	}
-	if body := sent(t, calls[1]); body["adminClaim"] != "" || body["adminValue"] != "" || len(body) != 2 {
-		t.Errorf("forgetting its claim sent %v", body)
 	}
 	if row := acctest.Object(t, out["provider"], "provider"); row["name"] != "Renamed" || !acctest.IsBool(row["enabled"], false) || row["admin_claim"] != nil || len(acctest.Strs(t, out["changes"], "changes")) != 6 || out["note"] != nil || strings.Contains(flat(out), aSecret) {
 		t.Errorf("a provider changed = %v", out)
@@ -203,12 +200,12 @@ func TestSSOEditWhenItGoesWrong(t *testing.T) {
 	}
 	dock.Answer(ssoCall, `[`+spareSSO+`,`+companySSO+`]`)
 
-	// refused by Dockhand: nothing is said to have been done; and a claim it would not forget
+	// refused by Dockhand, a claim to forget among it: nothing is said to have been done
 	dock.Fail(ssoChange, http.StatusNotFound, "OIDC configuration not found")
 	if msg := suite.CallErr(t, "sso_edit", map[string]any{"provider": "company", "scopes": "openid"}); !strings.Contains(msg, "Company was not changed") || !strings.Contains(msg, "OIDC configuration not found") {
 		t.Errorf("a change Dockhand refuses = %q", msg)
 	}
-	if msg := suite.CallErr(t, "sso_edit", map[string]any{"provider": "company", "admin_claim": ""}); !strings.Contains(msg, "the claim named for an administrator was not forgotten") {
+	if msg := suite.CallErr(t, "sso_edit", map[string]any{"provider": "company", "admin_claim": ""}); !strings.Contains(msg, "Company was not changed") {
 		t.Errorf("a forgetting Dockhand refuses = %q", msg)
 	}
 	dock.Fail(ssoCall, http.StatusForbidden, notAllowed)

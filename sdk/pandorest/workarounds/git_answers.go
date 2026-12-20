@@ -2,8 +2,10 @@ package workarounds
 
 import (
 	"errors"
+	"maps"
 	"net/http"
 
+	pandorest "github.com/katbyte/pandorest/importer/workarounds"
 	"github.com/katbyte/pandorest/openapi"
 )
 
@@ -104,116 +106,85 @@ func (gitAnswers) Bug() string {
 
 //nolint:gocyclo // one check and one fix for each of the calls the bug names
 func (gitAnswers) Apply(spec *openapi.Spec) error {
-	// a repository, wherever one is answered whole
-	for _, call := range []struct{ method, path string }{{http.MethodGet, "/api/git/repositories"}, {http.MethodPost, "/api/git/repositories"}, {http.MethodGet, "/api/git/repositories/{id}"}, {http.MethodPut, "/api/git/repositories/{id}"}} {
-		repository, err := answerTo(spec, call.method, call.path)
-		if err != nil {
-			return err
-		}
-		inList := repository.Items != nil
-		if inList {
-			repository = repository.Items
-		}
-		if repository.Properties["credentialId"] == nil || repository.Properties["syncStatus"] != nil {
-			return errors.New(call.method + " " + call.path + " no longer declares a repository by five fields alone")
-		}
-		repository.Properties = withFields(repository.Properties, gitRepositoryLeftovers())
-		if inList {
-			repository.Properties["credentialName"] = said(text(), "the name of the credential it is fetched with; null for none")
-			repository.Properties["credentialAuthType"] = said(text(), "that credential's kind: none, password or ssh")
-		}
+	// what each answers that the document leaves out
+	added := map[string]map[string]*openapi.Schema{
+		"GET /api/git/repositories/{id}/sync": {
+			"currentCommit": said(text(), "the commit the repository's own copy is at; none for one never fetched"),
+			"latestCommit":  said(text(), "the newest commit on the branch; unknown for a copy never fetched"),
+		},
+		"POST /api/git/repositories/{id}/sync": {
+			"commit":         text(),
+			"composeContent": said(text(), "the compose file at that commit"),
+			"updated":        said(flag(), "whether the commit is a new one"),
+		},
+		"POST /api/git/repositories/{id}/deploy": {
+			"output":   text(),
+			"command":  said(text(), "the compose command that was run"),
+			"exitCode": integer(),
+		},
+		"POST /api/git/stacks/{id}/sync": {
+			"commit":          said(text(), "the commit fetched, shortened"),
+			"newCommitFull":   text(),
+			"updated":         said(flag(), "whether anything differs from what was last fetched"),
+			"changedFiles":    said(listOf(text()), "the files that differ; one line in brackets for a first fetch"),
+			"composeContent":  said(text(), "the compose file at that commit"),
+			"composeDir":      said(text(), "where Dockhand keeps its copy of the repository"),
+			"composeFileName": text(),
+			"newFiles":        said(byName(text()), "a hash of each file at that commit, by its path"),
+			"deletionPlan": said(record(map[string]*openapi.Schema{
+				"toDelete": said(listOf(record(map[string]*openapi.Schema{"path": text(), "hash": text()})), "the files the next deploy removes from the stack's folder, for having gone from the repository"),
+				"skipped":  said(listOf(&openapi.Schema{Type: openapi.TypeObject}), "the files it would leave though they are gone from the repository"),
+			}), "what the next deploy would take out of the stack's folder"),
+			"previousManifest": said(record(map[string]*openapi.Schema{"commit": text(), "files": byName(text())}), "what was fetched the time before"),
+		},
+		"POST /api/git/stacks/{id}/deploy": {
+			"success":  flag(),
+			"output":   said(text(), "what compose printed"),
+			"error":    text(),
+			"command":  said(text(), "the compose command that was run"),
+			"exitCode": integer(),
+		},
+		"GET /api/git/stacks/{id}/webhook":  {"output": said(text(), "what compose printed, or that nothing had changed and nothing was deployed")},
+		"POST /api/git/stacks/{id}/webhook": {"output": said(text(), "what compose printed, or that nothing had changed and nothing was deployed")},
 	}
-
+	for _, repository := range []string{"GET /api/git/repositories []", "POST /api/git/repositories", "GET /api/git/repositories/{id}", "PUT /api/git/repositories/{id}"} {
+		added[repository] = gitRepositoryLeftovers()
+	}
+	maps.Copy(added["GET /api/git/repositories []"], map[string]*openapi.Schema{
+		"credentialName":     said(text(), "the name of the credential it is fetched with; null for none"),
+		"credentialAuthType": said(text(), "that credential's kind: none, password or ssh"),
+	})
 	// trying a repository, saved or not, and a git stack
-	for _, path := range []string{"/api/git/repositories/test", "/api/git/repositories/{id}/test", "/api/git/stacks/{id}/test"} {
-		tried, err := answerTo(spec, http.MethodPost, path)
-		if err != nil {
-			return err
+	for _, tried := range []string{"POST /api/git/repositories/test", "POST /api/git/repositories/{id}/test", "POST /api/git/stacks/{id}/test"} {
+		added[tried] = map[string]*openapi.Schema{
+			"branch":     said(text(), "the branch that was looked for"),
+			"lastCommit": said(text(), "the newest commit on it, shortened"),
 		}
-		if tried.Properties["success"] == nil || tried.Properties["lastCommit"] != nil {
-			return errors.New("POST " + path + " no longer declares success and an error alone")
-		}
-		tried.Properties["branch"] = said(text(), "the branch that was looked for")
-		tried.Properties["lastCommit"] = said(text(), "the newest commit on it, shortened")
 	}
-
-	branches, err := answerTo(spec, http.MethodPost, "/api/git/branches")
-	if err != nil {
+	if err := pandorest.AddProperties(spec, added); err != nil {
 		return err
 	}
-	if branches.Properties["branches"] == nil || branches.Properties["branches"].Items == nil || len(branches.Properties["branches"].Items.Properties) != 0 {
-		return errors.New("POST /api/git/branches no longer declares a branch as an object of nothing")
-	}
-	branches.Properties["branches"].Items = record(map[string]*openapi.Schema{"name": text(), "sha": said(text(), "its newest commit, shortened")})
 
-	// the repository's own copy: whether it is behind, fetching it, deploying it
-	behind, err := answerOf(spec, "/api/git/repositories/{id}/sync")
-	if err != nil {
+	// a branch, and the variables read out of a repository
+	if err := pandorest.AddShapes(spec, map[string]*openapi.Schema{
+		"POST /api/git/branches branches[]":        record(map[string]*openapi.Schema{"name": text(), "sha": said(text(), "its newest commit, shortened")}),
+		"POST /api/git/preview-env vars":           said(byName(text()), "each variable's value, by its name"),
+		"POST /api/git/preview-env sources":        said(byName(text()), "which file each variable came from, by its name: .env for the one beside the compose file, envFile for the one named"),
+		"POST /api/git/stacks/{id}/env-files vars": said(byName(text()), "each variable's value, by its name"),
+	}); err != nil {
 		return err
-	}
-	if behind.Properties["hasUpdates"] == nil || behind.Properties["latestCommit"] != nil {
-		return errors.New("GET /api/git/repositories/{id}/sync no longer declares hasUpdates and an error alone")
-	}
-	behind.Properties["currentCommit"] = said(text(), "the commit the repository's own copy is at; none for one never fetched")
-	behind.Properties["latestCommit"] = said(text(), "the newest commit on the branch; unknown for a copy never fetched")
-
-	fetched, err := answerTo(spec, http.MethodPost, "/api/git/repositories/{id}/sync")
-	if err != nil {
-		return err
-	}
-	if fetched.Properties["success"] == nil || fetched.Properties["commit"] != nil {
-		return errors.New("POST /api/git/repositories/{id}/sync no longer declares success and an error alone")
-	}
-	fetched.Properties["commit"] = text()
-	fetched.Properties["composeContent"] = said(text(), "the compose file at that commit")
-	fetched.Properties["updated"] = said(flag(), "whether the commit is a new one")
-
-	deployed, err := answerTo(spec, http.MethodPost, "/api/git/repositories/{id}/deploy")
-	if err != nil {
-		return err
-	}
-	if deployed.Properties["success"] == nil || deployed.Properties["output"] != nil {
-		return errors.New("POST /api/git/repositories/{id}/deploy no longer declares success and an error alone")
-	}
-	deployed.Properties["output"] = text()
-	deployed.Properties["command"] = said(text(), "the compose command that was run")
-	deployed.Properties["exitCode"] = integer()
-
-	// variables read out of a repository
-	for path, fields := range map[string][]string{"/api/git/preview-env": {"vars", "sources"}, "/api/git/stacks/{id}/env-files": {"vars"}} {
-		read, undeclared := answerTo(spec, http.MethodPost, path)
-		if undeclared != nil {
-			return undeclared
-		}
-		for _, field := range fields {
-			if read.Properties[field] == nil || read.Properties[field].Type != openapi.TypeObject || len(read.Properties[field].AdditionalProperties) != 0 {
-				return errors.New("POST " + path + " no longer declares " + field + " as an object of nothing")
-			}
-		}
-		read.Properties["vars"] = said(byName(text()), "each variable's value, by its name")
-		if len(fields) > 1 {
-			read.Properties["sources"] = said(byName(text()), "which file each variable came from, by its name: .env for the one beside the compose file, envFile for the one named")
-		}
 	}
 
 	// a git stack, wherever one is answered
-	listing, err := unanswered(spec, http.MethodGet, "/api/git/stacks")
-	if err != nil {
+	if err := pandorest.AddAnswers(spec, map[string]pandorest.Answer{
+		"GET /api/git/stacks":         pandorest.Shape(listOf(gitStack())),
+		"POST /api/git/stacks":        pandorest.Shape(gitStack()),
+		"GET /api/git/stacks/{id}":    pandorest.Shape(gitStack()),
+		"PUT /api/git/stacks/{id}":    pandorest.Shape(gitStack()),
+		"DELETE /api/git/stacks/{id}": pandorest.Shape(record(map[string]*openapi.Schema{"success": flag()})),
+	}); err != nil {
 		return err
 	}
-	answering(listing, listOf(gitStack()))
-	for _, call := range []struct{ method, path string }{{http.MethodPost, "/api/git/stacks"}, {http.MethodGet, "/api/git/stacks/{id}"}, {http.MethodPut, "/api/git/stacks/{id}"}} {
-		one, declared := unanswered(spec, call.method, call.path)
-		if declared != nil {
-			return declared
-		}
-		answering(one, gitStack())
-	}
-	removed, err := unanswered(spec, http.MethodDelete, "/api/git/stacks/{id}")
-	if err != nil {
-		return err
-	}
-	answering(removed, record(map[string]*openapi.Schema{"success": flag()}))
 
 	// what making and changing a git stack take
 	making, err := jsonBody(spec, http.MethodPost, "/api/git/stacks")
@@ -232,54 +203,6 @@ func (gitAnswers) Apply(spec *openapi.Spec) error {
 	making.Properties["credentialId"] = said(integer(), "with url: the credential to fetch it with")
 	making.Properties["repoName"] = said(text(), "with url: what to call the repository; the stack's name unless said")
 	changing.Properties = withFields(changing.Properties, gitStackSettings())
-
-	// fetching and deploying a git stack
-	synced, err := answerTo(spec, http.MethodPost, "/api/git/stacks/{id}/sync")
-	if err != nil {
-		return err
-	}
-	if synced.Properties["success"] == nil || synced.Properties["commit"] != nil {
-		return errors.New("POST /api/git/stacks/{id}/sync no longer declares success and an error alone")
-	}
-	synced.Properties["commit"] = said(text(), "the commit fetched, shortened")
-	synced.Properties["newCommitFull"] = text()
-	synced.Properties["updated"] = said(flag(), "whether anything differs from what was last fetched")
-	synced.Properties["changedFiles"] = said(listOf(text()), "the files that differ; one line in brackets for a first fetch")
-	synced.Properties["composeContent"] = said(text(), "the compose file at that commit")
-	synced.Properties["composeDir"] = said(text(), "where Dockhand keeps its copy of the repository")
-	synced.Properties["composeFileName"] = text()
-	synced.Properties["newFiles"] = said(byName(text()), "a hash of each file at that commit, by its path")
-	synced.Properties["deletionPlan"] = said(record(map[string]*openapi.Schema{
-		"toDelete": said(listOf(record(map[string]*openapi.Schema{"path": text(), "hash": text()})), "the files the next deploy removes from the stack's folder, for having gone from the repository"),
-		"skipped":  said(listOf(&openapi.Schema{Type: openapi.TypeObject}), "the files it would leave though they are gone from the repository"),
-	}), "what the next deploy would take out of the stack's folder")
-	synced.Properties["previousManifest"] = said(record(map[string]*openapi.Schema{"commit": text(), "files": byName(text())}), "what was fetched the time before")
-
-	ran, err := answerTo(spec, http.MethodPost, "/api/git/stacks/{id}/deploy")
-	if err != nil {
-		return err
-	}
-	if ran.Type != openapi.TypeObject || len(ran.Properties) != 0 {
-		return errors.New("POST /api/git/stacks/{id}/deploy no longer declares an object of nothing")
-	}
-	ran.Properties = map[string]*openapi.Schema{
-		"success":  flag(),
-		"output":   said(text(), "what compose printed"),
-		"error":    text(),
-		"command":  said(text(), "the compose command that was run"),
-		"exitCode": integer(),
-	}
-
-	for _, method := range []string{http.MethodGet, http.MethodPost} {
-		called, err := answerTo(spec, method, "/api/git/stacks/{id}/webhook")
-		if err != nil {
-			return err
-		}
-		if called.Properties["skipped"] == nil || called.Properties["output"] != nil {
-			return errors.New(method + " /api/git/stacks/{id}/webhook no longer declares success, skipped and an error alone")
-		}
-		called.Properties["output"] = said(text(), "what compose printed, or that nothing had changed and nothing was deployed")
-	}
 
 	return nil
 }

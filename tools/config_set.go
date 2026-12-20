@@ -444,15 +444,15 @@ func registerConfigSetTools(r *registry) {
 			request.Name = name
 			out.Changes = append(out.Changes, fmt.Sprintf("%s it from %s to %s", done("renamed", "would rename"), saved.Name, name))
 		}
-		forget := false
 		if in.Description != nil {
 			description := strings.TrimSpace(*in.Description)
+			// an empty description is sent as one, which is how Dockhand forgets it
 			if description == "" && saved.Description != "" {
-				forget = true
+				request.Description = new("")
 				out.Changes = append(out.Changes, done("forgot", "would forget")+" its description")
 			}
 			if description != "" && description != saved.Description {
-				request.Description = description
+				request.Description = new(description)
 				out.Changes = append(out.Changes, done("changed", "would change")+" its description")
 			}
 		}
@@ -527,17 +527,10 @@ func registerConfigSetTools(r *registry) {
 			return nil, out, nil
 		}
 
-		if !forget || len(out.Changes) > 1 {
-			if _, failed := r.dock.PutConfigSetsById(ctx, saved.Id, request); failed != nil {
-				out.Changes = []string{}
+		if _, failed := r.dock.PutConfigSetsById(ctx, saved.Id, request); failed != nil {
+			out.Changes = []string{}
 
-				return nil, out, fmt.Errorf("the config set %s was not changed: %w", saved.Name, refusal(failed))
-			}
-		}
-		if forget {
-			if _, failed := r.dock.ForgetConfigSetDescription(ctx, int(saved.Id)); failed != nil {
-				return nil, out, fmt.Errorf("the description of the config set %s was not forgotten, and anything else asked for was done: %w", saved.Name, refusal(failed))
-			}
+			return nil, out, fmt.Errorf("the config set %s was not changed: %w", saved.Name, refusal(failed))
 		}
 		r.configSetBack(ctx, int(saved.Id), &out)
 

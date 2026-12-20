@@ -14,6 +14,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/katbyte/dockhand-mcp/sdk/dockhand"
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -237,16 +238,16 @@ func registerScheduleTools(r *registry) {
 		Since       string   `json:"since,omitempty"        jsonschema:"only runs from this on: how long ago (10m, 2h, 36h) or a time (2026-10-10T07:00:00Z)"`
 		Until       string   `json:"until,omitempty"        jsonschema:"only runs up to this: how long ago or a time, as since"`
 		Limit       int      `json:"limit,omitempty"        jsonschema:"the most runs to give, 20 unless given and 200 at most; total counts every one that matched"`
-		Offset      int      `json:"offset,omitempty"       jsonschema:"how many of the latest to pass over, to read further back"`
+		Offset      int      `json:"offset,omitempty"       jsonschema:"how many of the latest to pass over, to read further back: a previous page's next_offset"`
 		MaxChars    int      `json:"max_chars,omitempty"    jsonschema:"with run: how much of its log to give, from its end: 20000 characters unless given, 200000 at most"`
 	}
 	type scheduleHistoryOut struct {
-		Runs      []scheduleRun `json:"runs"                jsonschema:"the runs, the latest first"`
-		Total     int           `json:"total"               jsonschema:"how many runs matched"`
-		Log       string        `json:"log,omitempty"       jsonschema:"with run: what the run logged, its end when it is long"`
-		Truncated bool          `json:"truncated,omitempty" jsonschema:"the log is longer than what is given"`
-		Hidden    int           `json:"hidden,omitempty"    jsonschema:"how many secrets in the log are hidden"`
-		Note      string        `json:"note,omitempty"`
+		Runs []scheduleRun `json:"runs" jsonschema:"the runs, the latest first"`
+		mcpregistry.PageOut
+		Log       string `json:"log,omitempty"       jsonschema:"with run: what the run logged, its end when it is long"`
+		Truncated bool   `json:"truncated,omitempty" jsonschema:"the log is longer than what is given"`
+		Hidden    int    `json:"hidden,omitempty"    jsonschema:"how many secrets in the log are hidden"`
+		Note      string `json:"note,omitempty"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "schedule_history",
@@ -269,13 +270,13 @@ func registerScheduleTools(r *registry) {
 			if failed != nil {
 				return nil, scheduleHistoryOut{}, fmt.Errorf("run %d could not be read: %w", in.Run, refusal(failed))
 			}
-			out := scheduleHistoryOut{Runs: []scheduleRun{scheduleRunOf(new(dockhand.GetSchedulesExecutionsAnswerExecutions(*read.Answer)), envs)}, Total: 1}
+			out := scheduleHistoryOut{Runs: []scheduleRun{scheduleRunOf(new(dockhand.GetSchedulesExecutionsAnswerExecutions(*read.Answer)), envs)}, PageOut: mcpregistry.Paged(0, 1, 1)}
 			log := strings.TrimSpace(read.Answer.Logs)
 			if !in.RevealSecrets {
 				log, out.Hidden = maskText(log)
 			}
 			if limit, chars := cmp.Or(in.MaxChars, defaultFileChars), utf8.RuneCountInString(log); chars > limit {
-				log, out.Truncated = string([]rune(log)[chars-limit:]), true
+				log, out.Truncated = lastChars(log, limit), true
 				out.Note = fmt.Sprintf("the log is %d characters and its last %d are given: raise max_chars for more", chars, limit)
 			}
 			if out.Log = log; log == "" {
@@ -319,13 +320,13 @@ func registerScheduleTools(r *registry) {
 		if in.Limit < 0 || in.Limit > maxRuns || in.Offset < 0 {
 			return nil, scheduleHistoryOut{}, fmt.Errorf("limit is %d and offset %d: limit is how many runs to give at most, from 1 to %d or left out for %d, and offset how many of the latest to pass over", in.Limit, in.Offset, maxRuns, defaultRuns)
 		}
-		limit := cmp.Or(in.Limit, defaultRuns)
+		limit, offset := pageIn(in.Limit, in.Offset, defaultRuns).Args()
 		options := dockhand.GetSchedulesExecutionsOptions{ScheduleType: kind, Statuses: strings.Join(statuses, ","), TriggeredBy: by, FromDate: since, ToDate: until, Limit: &limit}
 		if in.ID != 0 {
 			options.ScheduleId = &in.ID
 		}
-		if in.Offset != 0 {
-			options.Offset = &in.Offset
+		if offset != 0 {
+			options.Offset = &offset
 		}
 		named, err := in.named()
 		if err != nil {
@@ -343,13 +344,14 @@ func registerScheduleTools(r *registry) {
 		if err != nil {
 			return nil, scheduleHistoryOut{}, fmt.Errorf("the runs could not be listed: %w", refusal(err))
 		}
-		out := scheduleHistoryOut{Runs: make([]scheduleRun, 0, len(listed.Answer.Executions)), Total: listed.Answer.Total}
+		out := scheduleHistoryOut{Runs: make([]scheduleRun, 0, len(listed.Answer.Executions))}
 		for i := range listed.Answer.Executions {
 			out.Runs = append(out.Runs, scheduleRunOf(&listed.Answer.Executions[i], envs))
 		}
+		out.PageOut = mcpregistry.Paged(offset, len(out.Runs), listed.Answer.Total)
 		switch {
-		case out.Total > in.Offset+len(out.Runs):
-			out.Note = fmt.Sprintf("%d runs matched and %d are given: narrow it, raise limit, or pass over these with offset %d", out.Total, len(out.Runs), in.Offset+len(out.Runs))
+		case out.NextOffset > 0:
+			out.Note = fmt.Sprintf("%d runs matched and %s are given, the latest first: narrow it, or %s", out.Total, shown(out.PageOut, len(out.Runs)), readOn(out.PageOut))
 		case out.Total == 0:
 			out.Note = "nothing matched: no run of that kind in the month Dockhand keeps them"
 		default:

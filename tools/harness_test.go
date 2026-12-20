@@ -7,6 +7,7 @@ import (
 	"github.com/katbyte/dockhand-mcp/sdk/dockhandtest"
 	"github.com/katbyte/go-kt/mcp/acctest"
 	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
+	"github.com/katbyte/go-kt/mcp/server"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -20,13 +21,18 @@ var everything = Options{EnableWrite: true, EnableDelete: true}
 func session(t *testing.T, dock *dockhandtest.Server, opts Options) *acctest.Suite {
 	t.Helper()
 
-	srv := mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil)
+	srv := newServer()
 	opts.Toolsets = []string{mcpregistry.All}
 	if _, err := RegisterAll(srv, dock.Client(), opts); err != nil {
 		t.Fatal(err)
 	}
 
 	return connect(t, srv)
+}
+
+// newServer is an MCP server made as serve makes one, so a tool built on its first call tells no client the list changed.
+func newServer() *mcp.Server {
+	return mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, &mcp.ServerOptions{Capabilities: server.FixedTools()})
 }
 
 // unreachable is a client for a Dockhand that is never called, for the tests of which tools are registered.
@@ -45,7 +51,7 @@ func unreachable(t *testing.T) *dockhand.Client {
 func register(t *testing.T, opts Options) []string {
 	t.Helper()
 
-	names, err := RegisterAll(mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil), unreachable(t), opts)
+	names, err := RegisterAll(newServer(), unreachable(t), opts)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -57,7 +63,7 @@ func register(t *testing.T, opts Options) []string {
 func refused(t *testing.T, opts Options) string {
 	t.Helper()
 
-	_, err := RegisterAll(mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil), unreachable(t), opts)
+	_, err := RegisterAll(newServer(), unreachable(t), opts)
 	if err == nil {
 		t.Errorf("%+v was accepted", opts)
 
@@ -71,7 +77,7 @@ func refused(t *testing.T, opts Options) string {
 func hostRegistry(t *testing.T, r *registry) *acctest.Suite {
 	t.Helper()
 
-	srv := mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil)
+	srv := newServer()
 	if _, err := r.queued().Register(srv, mcpregistry.Selection{EnableDelete: true}); err != nil {
 		t.Fatal(err)
 	}

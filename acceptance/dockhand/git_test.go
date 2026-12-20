@@ -368,13 +368,13 @@ func TestGitRepositoriesTriedSavedChangedAndRemoved(t *testing.T) {
 	}
 
 	// changed a field at a time; its credential is taken away only by sending it as nothing
-	if changed, unsaved := c.PutGitRepositoriesById(ctx, id, dockhand.PutGitRepositoriesByIdRequest{Url: private, Branch: "next", CredentialId: login.Answer.Id}); unsaved != nil || changed.Answer.Url != private || changed.Answer.Branch != "next" || changed.Answer.CredentialId != login.Answer.Id || changed.Answer.Name != name {
+	if changed, unsaved := c.PutGitRepositoriesById(ctx, id, dockhand.PutGitRepositoriesByIdRequest{Url: private, Branch: "next", CredentialId: client.NullableOf(login.Answer.Id)}); unsaved != nil || changed.Answer.Url != private || changed.Answer.Branch != "next" || changed.Answer.CredentialId != login.Answer.Id || changed.Answer.Name != name {
 		t.Errorf("a repository moved behind its login = %+v, %v", changed.Answer, unsaved)
 	}
 	if changed, unsaved := c.PutGitRepositoriesById(ctx, id, dockhand.PutGitRepositoriesByIdRequest{Name: name + "-renamed"}); unsaved != nil || changed.Answer.Name != name+"-renamed" || changed.Answer.CredentialId != login.Answer.Id {
 		t.Errorf("a repository renamed keeps its credential: %+v, %v", changed.Answer, unsaved)
 	}
-	if changed, unsaved := c.ForgetGitRepositoryCredential(ctx, int(id)); unsaved != nil || changed.Answer.CredentialId != 0 || changed.Answer.Url != private {
+	if changed, unsaved := c.PutGitRepositoriesById(ctx, id, dockhand.PutGitRepositoriesByIdRequest{CredentialId: client.Null[dockhand.GitCredentialID]()}); unsaved != nil || changed.Answer.CredentialId != 0 || changed.Answer.Url != private {
 		t.Errorf("a repository with its credential taken away = %+v, %v", changed.Answer, unsaved)
 	}
 	for what, tc := range map[string]struct {
@@ -384,14 +384,14 @@ func TestGitRepositoriesTriedSavedChangedAndRemoved(t *testing.T) {
 		want    string
 	}{
 		"a name that is taken":          {int(id), dockhand.PutGitRepositoriesByIdRequest{Name: name + "-gone"}, 400, "A repository with this name already exists"},
-		"a credential there is none of": {int(id), dockhand.PutGitRepositoriesByIdRequest{CredentialId: nobody}, 400, "Invalid credential ID"},
+		"a credential there is none of": {int(id), dockhand.PutGitRepositoriesByIdRequest{CredentialId: client.NullableOf[dockhand.GitCredentialID](nobody)}, 400, "Invalid credential ID"},
 		"one there is none of":          {nobody, dockhand.PutGitRepositoriesByIdRequest{Name: "it"}, 404, "Repository not found"},
 	} {
 		if _, err = c.PutGitRepositoriesById(ctx, dockhand.GitRepositoryID(tc.id), tc.request); client.StatusCode(err) != tc.status || !strings.Contains(err.Error(), tc.want) {
 			t.Errorf("%s, changed = %v, want a %d saying %q", what, err, tc.status, tc.want)
 		}
 	}
-	if _, err = c.ForgetGitRepositoryCredential(ctx, nobody); !client.IsNotFound(err) {
+	if _, err = c.PutGitRepositoriesById(ctx, nobody, dockhand.PutGitRepositoriesByIdRequest{CredentialId: client.Null[dockhand.GitCredentialID]()}); !client.IsNotFound(err) {
 		t.Errorf("a repository there is none of, its credential taken away = %v", err)
 	}
 
@@ -559,7 +559,7 @@ func TestAGitStackMadeFetchedDeployedChangedAndForgotten(t *testing.T) {
 	if _, err = c.GetGitStacksByIdWebhook(ctx, id, dockhand.GetGitStacksByIdWebhookOptions{}); !client.IsForbidden(err) || !strings.Contains(err.Error(), "Webhook is not enabled for this stack") {
 		t.Errorf("a webhook that is off, called = %v", err)
 	}
-	if changed, unsaved := c.PutGitStacksById(ctx, id, dockhand.PutGitStacksByIdRequest{WebhookEnabled: new(true), WebhookSecret: "it-hook-secret"}); unsaved != nil || !changed.Answer.WebhookEnabled || changed.Answer.WebhookSecret != "it-hook-secret" {
+	if changed, unsaved := c.PutGitStacksById(ctx, id, dockhand.PutGitStacksByIdRequest{WebhookEnabled: new(true), WebhookSecret: client.NullableOf("it-hook-secret")}); unsaved != nil || !changed.Answer.WebhookEnabled || changed.Answer.WebhookSecret != "it-hook-secret" {
 		t.Fatalf("a webhook switched on = %+v, %v: the secret is given back whole", changed.Answer, unsaved)
 	}
 	open, err := dockhand.NewWithoutLogin(world.Server)
@@ -599,13 +599,13 @@ func TestAGitStackMadeFetchedDeployedChangedAndForgotten(t *testing.T) {
 	}
 
 	// changed: a branch the repository does not have is saved, a compose path that is not there too, and each is said only when it is next fetched
-	if changed, unsaved := c.PutGitStacksById(ctx, id, dockhand.PutGitStacksByIdRequest{Branch: "it-nope", ComposePath: "it-nope.yaml", EnvFilePath: "it.env", ContextDir: "it", BuildOnDeploy: new(true), NoBuildCache: new(true), RepullImages: new(true), ForceRedeploy: new(true)}); unsaved != nil || changed.Answer.Branch != "it-nope" || changed.Answer.ComposePath != "it-nope.yaml" || changed.Answer.EnvFilePath != "it.env" || changed.Answer.ContextDir != "it" || !changed.Answer.BuildOnDeploy || !changed.Answer.NoBuildCache || !changed.Answer.RepullImages || !changed.Answer.ForceRedeploy {
+	if changed, unsaved := c.PutGitStacksById(ctx, id, dockhand.PutGitStacksByIdRequest{Branch: client.NullableOf("it-nope"), ComposePath: "it-nope.yaml", EnvFilePath: client.NullableOf("it.env"), ContextDir: client.NullableOf("it"), BuildOnDeploy: new(true), NoBuildCache: new(true), RepullImages: new(true), ForceRedeploy: new(true)}); unsaved != nil || changed.Answer.Branch != "it-nope" || changed.Answer.ComposePath != "it-nope.yaml" || changed.Answer.EnvFilePath != "it.env" || changed.Answer.ContextDir != "it" || !changed.Answer.BuildOnDeploy || !changed.Answer.NoBuildCache || !changed.Answer.RepullImages || !changed.Answer.ForceRedeploy {
 		t.Errorf("a git stack changed = %+v, %v", changed.Answer, unsaved)
 	}
 	if tried, untried := c.PostGitStacksByIdTest(ctx, id); untried != nil || tried.Answer.Success || !strings.Contains(tried.Answer.Error, "Branch 'it-nope' not found") {
 		t.Errorf("a git stack on a branch there is none of, tried = %+v, %v", tried.Answer, untried)
 	}
-	if cleared, unsaved := c.ForgetGitStackSettings(ctx, int(id), dockhand.GitStackSettings{Branch: true, EnvFilePath: true, ContextDir: true}); unsaved != nil || cleared.Answer.Branch != "" || cleared.Answer.EnvFilePath != "" || cleared.Answer.ContextDir != "" || cleared.Answer.ComposePath != "it-nope.yaml" {
+	if cleared, unsaved := c.PutGitStacksById(ctx, id, dockhand.PutGitStacksByIdRequest{Branch: client.Null[string](), EnvFilePath: client.Null[string](), ContextDir: client.Null[string]()}); unsaved != nil || cleared.Answer.Branch != "" || cleared.Answer.EnvFilePath != "" || cleared.Answer.ContextDir != "" || cleared.Answer.ComposePath != "it-nope.yaml" {
 		t.Errorf("a git stack with its branch and paths taken away = %+v, %v", cleared.Answer, unsaved)
 	}
 	if refetched, unfetched := c.PostGitStacksByIdSync(ctx, id); unfetched != nil || refetched.Answer.Success || !strings.Contains(refetched.Answer.Error, "Compose file not found: it-nope.yaml") {
@@ -667,7 +667,7 @@ func TestAGitStackMadeFetchedDeployedChangedAndForgotten(t *testing.T) {
 	}
 
 	// its webhook goes with its secret, which Dockhand will not forget while the webhook is on
-	if cleared, unsaved := c.ForgetGitStackSettings(ctx, int(id), dockhand.GitStackSettings{Webhook: true}); unsaved != nil || cleared.Answer.WebhookEnabled || cleared.Answer.WebhookSecret != "" {
+	if cleared, unsaved := c.PutGitStacksById(ctx, id, dockhand.PutGitStacksByIdRequest{WebhookEnabled: new(false), WebhookSecret: client.Null[string]()}); unsaved != nil || cleared.Answer.WebhookEnabled || cleared.Answer.WebhookSecret != "" {
 		t.Errorf("a git stack with its webhook taken away = %+v, %v", cleared.Answer, unsaved)
 	}
 	for what, tc := range map[string]struct {
@@ -677,7 +677,7 @@ func TestAGitStackMadeFetchedDeployedChangedAndForgotten(t *testing.T) {
 		want    string
 	}{
 		"a webhook with no secret":    {int(id), dockhand.PutGitStacksByIdRequest{WebhookEnabled: new(true)}, 400, "A webhook secret is required when the webhook is enabled"},
-		"a provider there is none of": {int(id), dockhand.PutGitStacksByIdRequest{SecretProviderId: nobody}, 400, "The selected secret provider no longer exists"},
+		"a provider there is none of": {int(id), dockhand.PutGitStacksByIdRequest{SecretProviderId: client.NullableOf[dockhand.SecretProviderID](nobody)}, 400, "The selected secret provider no longer exists"},
 		"a name with a space in it":   {int(id), dockhand.PutGitStacksByIdRequest{StackName: "it git"}, 400, "Stack name must start with a letter or number"},
 		"one there is none of":        {nobody, dockhand.PutGitStacksByIdRequest{StackName: "it"}, 404, "Git stack not found"},
 	} {
@@ -685,7 +685,7 @@ func TestAGitStackMadeFetchedDeployedChangedAndForgotten(t *testing.T) {
 			t.Errorf("%s, changed = %v, want a %d saying %q", what, err, tc.status, tc.want)
 		}
 	}
-	if _, err = c.ForgetGitStackSettings(ctx, nobody, dockhand.GitStackSettings{Branch: true}); !client.IsNotFound(err) {
+	if _, err = c.PutGitStacksById(ctx, nobody, dockhand.PutGitStacksByIdRequest{Branch: client.Null[string]()}); !client.IsNotFound(err) {
 		t.Errorf("a git stack there is none of, its branch taken away = %v", err)
 	}
 

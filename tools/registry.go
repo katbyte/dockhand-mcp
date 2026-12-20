@@ -394,16 +394,16 @@ func registerRegistryTools(r *registry) {
 			out.Changes = append(out.Changes, fmt.Sprintf("%s its address from %s to %s", done("changed", "would change"), saved.Url, url))
 		}
 		if username != "" && username != saved.Username {
-			request.Username, reached = username, true
+			request.Username, reached = new(username), true
 			out.Changes = append(out.Changes, fmt.Sprintf("%s the user name it signs in with to %s", done("changed", "would change"), username))
 		}
 		if in.Password != "" {
-			request.Password, reached = in.Password, true
+			request.Password, reached = new(in.Password), true
 			out.Changes = append(out.Changes, done("changed", "would change")+" the password it signs in with to the one given")
 		}
-		forget := in.ForgetCredentials && (saved.HasCredentials || saved.Username != "")
-		if forget {
-			reached = true
+		// the user name and password are sent empty, which is how Dockhand forgets them
+		if in.ForgetCredentials && (saved.HasCredentials || saved.Username != "") {
+			request.Username, request.Password, reached = new(""), new(""), true
 			out.Changes = append(out.Changes, done("forgot", "would forget")+" the user name and password kept for it")
 		}
 		if in.Default && !saved.IsDefault {
@@ -422,30 +422,13 @@ func registerRegistryTools(r *registry) {
 			return nil, out, nil
 		}
 
-		// forgetting is a call of its own, since the one that changes a registry leaves out what is empty; it carries the new name and address with
-		// it
-		var back *dockhand.PutRegistriesByIdAnswer
-		if forget {
-			forgot, failed := r.dock.ForgetRegistryCredentials(ctx, int(saved.Id), request.Name, request.Url)
-			if failed != nil {
-				out.Changes = []string{}
+		changed, failed := r.dock.PutRegistriesById(ctx, saved.Id, request)
+		if failed != nil {
+			out.Changes = []string{}
 
-				return nil, out, fmt.Errorf("%s was not changed: %w", saved.Name, refusal(failed))
-			}
-			back = forgot.Answer
+			return nil, out, fmt.Errorf("%s was not changed: %w", saved.Name, refusal(failed))
 		}
-		if !forget || request.IsDefault != nil {
-			changed, failed := r.dock.PutRegistriesById(ctx, saved.Id, request)
-			if failed != nil {
-				if !forget {
-					out.Changes = []string{}
-				}
-
-				return nil, out, fmt.Errorf("%s was not changed: %w", saved.Name, refusal(failed))
-			}
-			back = changed.Answer
-		}
-		row = registryRowOf(new(dockhand.GetRegistriesAnswer(*back)))
+		row = registryRowOf(new(dockhand.GetRegistriesAnswer(*changed.Answer)))
 		out.Registry = &row
 
 		if reached {

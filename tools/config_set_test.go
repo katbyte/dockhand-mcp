@@ -276,13 +276,13 @@ func TestConfigSetEdit(t *testing.T) {
 		suite := session(t, dock, everything)
 		dock.Answer(setChange, fullSet)
 
-		// alone it is the one call that sends it empty, and with something else it follows the call that leaves it out
+		// it is sent empty, alone or beside the rest
 		out := suite.Call(t, "config_set_edit", map[string]any{"set": "web", "description": " "})
 		if calls := dock.Requests(setChange); len(calls) != 1 || calls[0].Body != `{"description":""}` || acctest.Strs(t, out["changes"], "changes")[0] != "forgot its description" {
 			t.Errorf("a description forgotten = %v, sent %v", out, calls)
 		}
 		out = suite.Call(t, "config_set_edit", map[string]any{"set": "web", "description": "", "restart_policy": "no", "remove_labels": []any{"team"}})
-		if calls := dock.Requests(setChange); len(calls) != 3 || calls[1].Body != `{"labels":[],"restartPolicy":"no"}` || calls[2].Body != `{"description":""}` || len(acctest.Strs(t, out["changes"], "changes")) != 3 {
+		if calls := dock.Requests(setChange); len(calls) != 2 || calls[1].Body != `{"description":"","labels":[],"restartPolicy":"no"}` || len(acctest.Strs(t, out["changes"], "changes")) != 3 {
 			t.Errorf("a description forgotten with something else changed = %v, sent %v", out, calls)
 		}
 	})
@@ -296,7 +296,7 @@ func TestConfigSetEdit(t *testing.T) {
 		if msg := suite.CallErr(t, "config_set_edit", map[string]any{"set": "web", "name": "site"}); !strings.Contains(msg, "the config set web was not changed") || !strings.Contains(msg, "already exists") {
 			t.Errorf("a change Dockhand refuses = %q", msg)
 		}
-		if msg := suite.CallErr(t, "config_set_edit", map[string]any{"set": "web", "description": ""}); !strings.Contains(msg, "the description of the config set web was not forgotten, and anything else asked for was done") {
+		if msg := suite.CallErr(t, "config_set_edit", map[string]any{"set": "web", "description": ""}); !strings.Contains(msg, "the config set web was not changed") {
 			t.Errorf("a description Dockhand refuses to forget = %q", msg)
 		}
 		dock.Answer(setChange, fullSet)

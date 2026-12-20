@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 
+	pandorest "github.com/katbyte/pandorest/importer/workarounds"
 	"github.com/katbyte/pandorest/openapi"
 )
 
@@ -19,21 +20,17 @@ func (preferenceAnswers) Bug() string {
 }
 
 func (preferenceAnswers) Apply(spec *openapi.Spec) error {
+	grids := map[string]*openapi.Schema{}
 	for _, method := range []string{http.MethodGet, http.MethodPost, http.MethodDelete} {
-		grids, err := answerTo(spec, method, "/api/preferences/grid")
-		if err != nil {
-			return err
-		}
-		saved := grids.Properties["preferences"]
-		if saved == nil || saved.Type != openapi.TypeObject || len(saved.Properties) != 0 || saved.AdditionalProperties != nil {
-			return errors.New(method + " /api/preferences/grid no longer declares its preferences as an object of nothing")
-		}
-		grids.Properties["preferences"] = said(byName(record(map[string]*openapi.Schema{
+		grids[method+" /api/preferences/grid preferences"] = said(byName(record(map[string]*openapi.Schema{
 			"columns": listOf(record(map[string]*openapi.Schema{
 				"id":      text(),
 				"visible": flag(),
 			})),
 		})), "the columns saved for each grid, by the grid's id")
+	}
+	if err := pandorest.AddShapes(spec, grids); err != nil {
+		return err
 	}
 
 	// the favourites of the log view and their groups are one list, which both calls answer whole: a name is a text in it and a group a record
@@ -51,21 +48,17 @@ func (preferenceAnswers) Apply(spec *openapi.Spec) error {
 		}
 	}
 
-	saved, err := unanswered(spec, http.MethodPut, "/api/settings/navigation")
-	if err != nil {
-		return err
-	}
 	pages := func() *openapi.Schema {
 		return record(map[string]*openapi.Schema{
 			"landingPage":  said(text(), "the page the web interface opens on; null for none chosen"),
 			"envClickPage": said(text(), "the page a click on an environment opens; null for none chosen"),
 		})
 	}
-	answering(saved, record(map[string]*openapi.Schema{
-		"success": flag(),
-		"global":  said(pages(), "the pages for everyone who chose none of their own, when that is what was changed"),
-		"user":    said(pages(), "the pages of the user who asked, when that is what was changed"),
-	}))
-
-	return nil
+	return pandorest.AddAnswers(spec, map[string]pandorest.Answer{
+		"PUT /api/settings/navigation": pandorest.Shape(record(map[string]*openapi.Schema{
+			"success": flag(),
+			"global":  said(pages(), "the pages for everyone who chose none of their own, when that is what was changed"),
+			"user":    said(pages(), "the pages of the user who asked, when that is what was changed"),
+		})),
+	})
 }

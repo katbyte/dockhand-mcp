@@ -520,7 +520,6 @@ func registerBackupDestinationTools(r *registry) {
 		name, repository := strings.TrimSpace(in.Name), strings.TrimSpace(in.Repository)
 
 		var request dockhand.PutBackupDestinationsByIdRequest
-		forget := dockhand.BackupDestinationFlags{}
 		if name != "" && name != destination.Name {
 			if slices.ContainsFunc(listed, func(d dockhand.GetBackupDestinationsAnswer) bool { return d.Name == name }) {
 				return nil, out, fmt.Errorf("a backup destination is already named %s", name)
@@ -551,14 +550,14 @@ func registerBackupDestinationTools(r *registry) {
 		for _, flags := range []struct {
 			given     *string
 			had, what string
-			set       *string
-			forget    *bool
-		}{{in.BackupFlags, had.Answer.BackupFlags, "backup_flags", &request.BackupFlags, &forget.Backup}, {in.RestoreFlags, had.Answer.RestoreFlags, "restore_flags", &request.RestoreFlags, &forget.Restore}} {
+			set       **string
+		}{{in.BackupFlags, had.Answer.BackupFlags, "backup_flags", &request.BackupFlags}, {in.RestoreFlags, had.Answer.RestoreFlags, "restore_flags", &request.RestoreFlags}} {
 			if flags.given == nil || strings.TrimSpace(*flags.given) == flags.had {
 				continue
 			}
-			*flags.set, *flags.forget = strings.TrimSpace(*flags.given), strings.TrimSpace(*flags.given) == ""
-			out.Changes = append(out.Changes, fmt.Sprintf("%s %s to %s", done, flags.what, cmp.Or(*flags.set, "none")))
+			// none is sent empty, which is how Dockhand forgets them
+			*flags.set = new(strings.TrimSpace(*flags.given))
+			out.Changes = append(out.Changes, fmt.Sprintf("%s %s to %s", done, flags.what, cmp.Or(**flags.set, "none")))
 		}
 		if changed := in.Upkeep.byName(); len(changed) > 0 {
 			policies := map[string]any{}
@@ -608,14 +607,9 @@ func registerBackupDestinationTools(r *registry) {
 			return nil, out, nil
 		}
 
-		if request.Name != "" || request.Repository != "" || request.Password != "" || request.EnvVars != nil || request.BackupFlags != "" || request.RestoreFlags != "" || request.Policies != "" {
+		if request.Name != "" || request.Repository != "" || request.Password != "" || request.EnvVars != nil || request.BackupFlags != nil || request.RestoreFlags != nil || request.Policies != "" {
 			if _, err := r.dock.PutBackupDestinationsById(ctx, destination.Id, request); err != nil {
 				return nil, out, fmt.Errorf("the destination %s was not changed: %w", destination.Name, refusal(err))
-			}
-		}
-		if forget != (dockhand.BackupDestinationFlags{}) {
-			if _, err := r.dock.ForgetBackupDestinationFlags(ctx, destination.Id, forget); err != nil {
-				return nil, out, fmt.Errorf("the destination %s was changed, and its flags could not be cleared: %w", destination.Name, refusal(err))
 			}
 		}
 

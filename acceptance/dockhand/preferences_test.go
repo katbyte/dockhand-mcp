@@ -180,14 +180,17 @@ func TestDashboardLayoutAndOpeningPagesSetAndForgotten(t *testing.T) {
 		if _, err := c.PostDashboardPreferences(after, dockhand.PostDashboardPreferencesRequest{Locked: new(dashboardBefore.Answer.Locked), ViewMode: dashboardBefore.Answer.ViewMode, GridLayout: append([]map[string]any{}, dashboardBefore.Answer.GridLayout...)}); err != nil {
 			t.Errorf("putting the dashboard back: %v", err)
 		}
-		was := pagesBefore.Answer.Global
-		if _, err := c.ForgetNavigationPages(after, was.LandingPage == "", was.EnvClickPage == ""); err != nil {
-			t.Errorf("forgetting the pages: %v", err)
-		}
-		if was.LandingPage != "" || was.EnvClickPage != "" {
-			if _, err := c.PutSettingsNavigation(after, dockhand.PutSettingsNavigationRequest{LandingPage: was.LandingPage, EnvClickPage: was.EnvClickPage}, dockhand.PutSettingsNavigationOptions{Scope: "global"}); err != nil {
-				t.Errorf("putting the pages back: %v", err)
+		// a page none was chosen for is put back as null
+		chosen := func(page string) client.Nullable[string] {
+			if page == "" {
+				return client.Null[string]()
 			}
+
+			return client.NullableOf(page)
+		}
+		was := pagesBefore.Answer.Global
+		if _, err := c.PutSettingsNavigation(after, dockhand.PutSettingsNavigationRequest{LandingPage: chosen(was.LandingPage), EnvClickPage: chosen(was.EnvClickPage)}, dockhand.PutSettingsNavigationOptions{Scope: "global"}); err != nil {
+			t.Errorf("putting the pages back: %v", err)
 		}
 	})
 
@@ -220,11 +223,11 @@ func TestDashboardLayoutAndOpeningPagesSetAndForgotten(t *testing.T) {
 
 	// the two pages, for everyone: set together or one at a time, with no scope named meaning everyone's
 	everyone := dockhand.PutSettingsNavigationOptions{Scope: "global"}
-	set, err := c.PutSettingsNavigation(ctx, dockhand.PutSettingsNavigationRequest{LandingPage: "stacks", EnvClickPage: "logs"}, everyone)
+	set, err := c.PutSettingsNavigation(ctx, dockhand.PutSettingsNavigationRequest{LandingPage: client.NullableOf("stacks"), EnvClickPage: client.NullableOf("logs")}, everyone)
 	if err != nil || !set.Answer.Success || set.Answer.Global == nil || set.Answer.Global.LandingPage != "stacks" || set.Answer.Global.EnvClickPage != "logs" {
 		t.Fatalf("the two pages set = %+v, %v", set.Answer, err)
 	}
-	if one, err := c.PutSettingsNavigation(ctx, dockhand.PutSettingsNavigationRequest{LandingPage: "images"}, dockhand.PutSettingsNavigationOptions{}); err != nil || one.Answer.Global == nil || one.Answer.Global.LandingPage != "images" || one.Answer.Global.EnvClickPage != "logs" {
+	if one, err := c.PutSettingsNavigation(ctx, dockhand.PutSettingsNavigationRequest{LandingPage: client.NullableOf("images")}, dockhand.PutSettingsNavigationOptions{}); err != nil || one.Answer.Global == nil || one.Answer.Global.LandingPage != "images" || one.Answer.Global.EnvClickPage != "logs" {
 		t.Errorf("one page set with no scope named = %+v, %v", one.Answer, err)
 	}
 	now, err := c.GetSettingsNavigation(ctx)
@@ -235,37 +238,37 @@ func TestDashboardLayoutAndOpeningPagesSetAndForgotten(t *testing.T) {
 		t.Errorf("the pages read back = set %+v, in effect %+v, the user's %+v", now.Answer.Global, now.Answer.Effective, now.Answer.User)
 	}
 	// a page there is none of is refused, and the dashboard is no page a click on an environment opens
-	if _, err := c.PutSettingsNavigation(ctx, dockhand.PutSettingsNavigationRequest{LandingPage: "it-nowhere"}, everyone); client.StatusCode(err) != http.StatusBadRequest || !strings.Contains(err.Error(), "Invalid landingPage") {
+	if _, err := c.PutSettingsNavigation(ctx, dockhand.PutSettingsNavigationRequest{LandingPage: client.NullableOf("it-nowhere")}, everyone); client.StatusCode(err) != http.StatusBadRequest || !strings.Contains(err.Error(), "Invalid landingPage") {
 		t.Errorf("an opening page there is none of = %v, want a 400", err)
 	}
-	if _, err := c.PutSettingsNavigation(ctx, dockhand.PutSettingsNavigationRequest{EnvClickPage: "dashboard"}, everyone); client.StatusCode(err) != http.StatusBadRequest || !strings.Contains(err.Error(), "Invalid envClickPage") {
+	if _, err := c.PutSettingsNavigation(ctx, dockhand.PutSettingsNavigationRequest{EnvClickPage: client.NullableOf("dashboard")}, everyone); client.StatusCode(err) != http.StatusBadRequest || !strings.Contains(err.Error(), "Invalid envClickPage") {
 		t.Errorf("the dashboard for a click on an environment = %v, want a 400", err)
 	}
 	// every page Dockhand has is taken for the opening page
 	for _, page := range []string{"dashboard", "containers", "stacks", "logs", "images", "volumes", "networks", "schedules", "activity", "terminal"} {
-		if _, err := c.PutSettingsNavigation(ctx, dockhand.PutSettingsNavigationRequest{LandingPage: page}, everyone); err != nil {
+		if _, err := c.PutSettingsNavigation(ctx, dockhand.PutSettingsNavigationRequest{LandingPage: client.NullableOf(page)}, everyone); err != nil {
 			t.Errorf("the opening page %s = %v", page, err)
 		}
 		if page == "dashboard" {
 			continue
 		}
-		if _, err := c.PutSettingsNavigation(ctx, dockhand.PutSettingsNavigationRequest{EnvClickPage: page}, everyone); err != nil {
+		if _, err := c.PutSettingsNavigation(ctx, dockhand.PutSettingsNavigationRequest{EnvClickPage: client.NullableOf(page)}, everyone); err != nil {
 			t.Errorf("the page %s for a click on an environment = %v", page, err)
 		}
 	}
 
 	// a user's own pages are theirs to set signed in: with nobody signed in there are none, and a token is not a session
-	_, err = c.PutSettingsNavigation(ctx, dockhand.PutSettingsNavigationRequest{LandingPage: "logs"}, dockhand.PutSettingsNavigationOptions{Scope: "user"})
+	_, err = c.PutSettingsNavigation(ctx, dockhand.PutSettingsNavigationRequest{LandingPage: client.NullableOf("logs")}, dockhand.PutSettingsNavigationOptions{Scope: "user"})
 	want := map[testenv.Stage]int{testenv.StageOpen: http.StatusBadRequest, testenv.StageLogin: http.StatusUnauthorized}[world.Stage]
 	if client.StatusCode(err) != want {
 		t.Errorf("a user's own page set in the %s stage = %v, want a %d", world.Stage, err, want)
 	}
 
 	// a page is forgotten with a null, one at a time or both, and Dockhand's own is in effect again
-	if forgot, err := c.ForgetNavigationPages(ctx, true, false); err != nil || forgot.Answer.Global == nil || forgot.Answer.Global.LandingPage != "" || forgot.Answer.Global.EnvClickPage != "terminal" {
+	if forgot, err := c.PutSettingsNavigation(ctx, dockhand.PutSettingsNavigationRequest{LandingPage: client.Null[string]()}, everyone); err != nil || forgot.Answer.Global == nil || forgot.Answer.Global.LandingPage != "" || forgot.Answer.Global.EnvClickPage != "terminal" {
 		t.Errorf("the opening page forgotten = %+v, %v", forgot.Answer, err)
 	}
-	if forgot, err := c.ForgetNavigationPages(ctx, true, true); err != nil || forgot.Answer.Global == nil || forgot.Answer.Global.LandingPage != "" || forgot.Answer.Global.EnvClickPage != "" {
+	if forgot, err := c.PutSettingsNavigation(ctx, dockhand.PutSettingsNavigationRequest{LandingPage: client.Null[string](), EnvClickPage: client.Null[string]()}, everyone); err != nil || forgot.Answer.Global == nil || forgot.Answer.Global.LandingPage != "" || forgot.Answer.Global.EnvClickPage != "" {
 		t.Errorf("both pages forgotten = %+v, %v", forgot.Answer, err)
 	}
 	if own, err := c.GetSettingsNavigation(ctx); err != nil || own.Answer.Effective == nil || own.Answer.Effective.LandingPage != "dashboard" || own.Answer.Effective.EnvClickPage != "containers" {
@@ -312,11 +315,11 @@ func TestLogFavouritesAreOneListOfNamesAndGroups(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
-		if _, err := c.SetLogFavorites(noCancel(t), int(alpha), append([]any{}, before.Answer.Favorites...)); err != nil {
+		if _, err := c.PostPreferencesFavorites(noCancel(t), dockhand.PostPreferencesFavoritesRequest{Action: "reorder", EnvironmentId: alpha, Favorites: append([]any{}, before.Answer.Favorites...)}); err != nil {
 			t.Errorf("putting the favourites of alpha back: %v", err)
 		}
 	})
-	if _, err := c.SetLogFavorites(ctx, int(alpha), []any{}); err != nil {
+	if _, err := c.PostPreferencesFavorites(ctx, dockhand.PostPreferencesFavoritesRequest{Action: "reorder", EnvironmentId: alpha, Favorites: []any{}}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -361,7 +364,7 @@ func TestLogFavouritesAreOneListOfNamesAndGroups(t *testing.T) {
 	}
 
 	// Dockhand's own reordering of names replaces the whole list, so the group is gone; and of groups, so the names are
-	if _, err := c.PostPreferencesFavorites(ctx, dockhand.PostPreferencesFavoritesRequest{Action: "reorder", EnvironmentId: alpha, Favorites: []string{second, first}}); err != nil {
+	if _, err := c.PostPreferencesFavorites(ctx, dockhand.PostPreferencesFavoritesRequest{Action: "reorder", EnvironmentId: alpha, Favorites: []any{second, first}}); err != nil {
 		t.Fatal(err)
 	}
 	if got := kept(); got != `["`+second+`","`+first+`"]` {
@@ -376,7 +379,7 @@ func TestLogFavouritesAreOneListOfNamesAndGroups(t *testing.T) {
 
 	// the whole list written at once keeps both kinds, in the order given
 	whole := []any{map[string]any{"name": group, "containers": []string{first}}, second, first}
-	set, err := c.SetLogFavorites(ctx, int(alpha), whole)
+	set, err := c.PostPreferencesFavorites(ctx, dockhand.PostPreferencesFavoritesRequest{Action: "reorder", EnvironmentId: alpha, Favorites: whole})
 	if want := `[{"containers":["` + first + `"],"name":"` + group + `"},"` + second + `","` + first + `"]`; err != nil || as(set.Answer.Favorites) != want || kept() != want {
 		t.Fatalf("the whole list set = %s, %v, kept %s, want %s", as(set.Answer.Favorites), err, kept(), want)
 	}
@@ -392,13 +395,13 @@ func TestLogFavouritesAreOneListOfNamesAndGroups(t *testing.T) {
 	}
 
 	// an environment there is none of cannot keep any, and one has to be named to read them
-	if _, err := c.SetLogFavorites(ctx, 987654, []any{first}); client.StatusCode(err) != http.StatusInternalServerError {
+	if _, err := c.PostPreferencesFavorites(ctx, dockhand.PostPreferencesFavoritesRequest{Action: "reorder", EnvironmentId: 987654, Favorites: []any{first}}); client.StatusCode(err) != http.StatusInternalServerError {
 		t.Errorf("favourites for an environment there is none of = %v, want a 500", err)
 	}
 	if _, err := c.GetPreferencesFavorites(ctx, dockhand.GetPreferencesFavoritesOptions{}); client.StatusCode(err) != http.StatusBadRequest {
 		t.Errorf("favourites of no environment = %v, want a 400", err)
 	}
-	if cleared, err := c.SetLogFavorites(ctx, int(alpha), []any{}); err != nil || len(cleared.Answer.Favorites) != 0 || kept() != `[]` {
+	if cleared, err := c.PostPreferencesFavorites(ctx, dockhand.PostPreferencesFavoritesRequest{Action: "reorder", EnvironmentId: alpha, Favorites: []any{}}); err != nil || len(cleared.Answer.Favorites) != 0 || kept() != `[]` {
 		t.Errorf("no favourites kept = %+v, %v", cleared.Answer, err)
 	}
 }
@@ -442,8 +445,8 @@ func TestWhichPreferencesAreOneUsersOwn(t *testing.T) {
 		_, _ = c.DeletePreferencesGrid(after, dockhand.DeletePreferencesGridOptions{GridId: "it-own-grid"})
 		_, _ = c.PutSchedulesSettings(after, dockhand.PutSchedulesSettingsRequest{HideSystemJobs: new(false)})
 		_, _ = c.PostDashboardPreferences(after, dockhand.PostDashboardPreferencesRequest{Locked: new(dashboardBefore.Answer.Locked)})
-		_, _ = c.SetLogFavorites(after, int(alpha), []any{})
-		_, _ = c.ForgetNavigationPages(after, true, true)
+		_, _ = c.PostPreferencesFavorites(after, dockhand.PostPreferencesFavoritesRequest{Action: "reorder", EnvironmentId: alpha, Favorites: []any{}})
+		_, _ = c.PutSettingsNavigation(after, dockhand.PutSettingsNavigationRequest{LandingPage: client.Null[string](), EnvClickPage: client.Null[string]()}, dockhand.PutSettingsNavigationOptions{Scope: "global"})
 	})
 	second, err := signedIn(t, other, password)
 	if err != nil {
@@ -492,13 +495,13 @@ func TestWhichPreferencesAreOneUsersOwn(t *testing.T) {
 	if got, err := second.GetDashboardPreferences(ctx); err != nil || got.Answer.Locked == dashboardBefore.Answer.Locked {
 		t.Errorf("the dashboard as another user sees it = %+v, %v, want what the first user set", got.Answer, err)
 	}
-	if _, err := c.SetLogFavorites(ctx, int(alpha), []any{"it-shared-favourite"}); err != nil {
+	if _, err := c.PostPreferencesFavorites(ctx, dockhand.PostPreferencesFavoritesRequest{Action: "reorder", EnvironmentId: alpha, Favorites: []any{"it-shared-favourite"}}); err != nil {
 		t.Fatal(err)
 	}
 	if got, err := second.GetPreferencesFavorites(ctx, dockhand.GetPreferencesFavoritesOptions{Env: alpha}); err != nil || len(got.Answer.Favorites) != 1 || got.Answer.Favorites[0] != "it-shared-favourite" {
 		t.Errorf("the favourites as another user sees them = %+v, %v, want what the first user set", got.Answer, err)
 	}
-	if _, err := c.PutSettingsNavigation(ctx, dockhand.PutSettingsNavigationRequest{LandingPage: "stacks"}, dockhand.PutSettingsNavigationOptions{Scope: "global"}); err != nil {
+	if _, err := c.PutSettingsNavigation(ctx, dockhand.PutSettingsNavigationRequest{LandingPage: client.NullableOf("stacks")}, dockhand.PutSettingsNavigationOptions{Scope: "global"}); err != nil {
 		t.Fatal(err)
 	}
 	if got, err := second.GetSettingsNavigation(ctx); err != nil || got.Answer.Effective == nil || got.Answer.Effective.LandingPage != "stacks" {
@@ -506,7 +509,7 @@ func TestWhichPreferencesAreOneUsersOwn(t *testing.T) {
 	}
 
 	// signed in, a user sets pages of their own, which are in effect for them alone; and reads a profile a token cannot
-	own, err := second.PutSettingsNavigation(ctx, dockhand.PutSettingsNavigationRequest{LandingPage: "logs"}, dockhand.PutSettingsNavigationOptions{Scope: "user"})
+	own, err := second.PutSettingsNavigation(ctx, dockhand.PutSettingsNavigationRequest{LandingPage: client.NullableOf("logs")}, dockhand.PutSettingsNavigationOptions{Scope: "user"})
 	if err != nil || own.Answer.User == nil || own.Answer.User.LandingPage != "logs" {
 		t.Fatalf("a user's own opening page = %+v, %v", own.Answer, err)
 	}

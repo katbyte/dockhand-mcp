@@ -45,6 +45,8 @@
     "dockhand-backup-answers",
     "dockhand-job-accept",
     "dockhand-unsaid-flags",
+    "dockhand-cleared-by-null",
+    "dockhand-favorite-groups-sent",
     "dockhand-dates",
     "dockhand-unix-dates",
     "dockhand-enums-everywhere",

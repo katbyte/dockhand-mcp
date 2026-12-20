@@ -784,14 +784,16 @@
           "JsonName": "displayName",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "Email",
           "JsonName": "email",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "IsActive",

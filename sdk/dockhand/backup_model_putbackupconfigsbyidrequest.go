@@ -2,15 +2,17 @@
 
 package dockhand
 
+import "github.com/katbyte/pandorest/client"
+
 // PutBackupConfigsByIdRequest is an object the document declares inline.
 type PutBackupConfigsByIdRequest struct {
-	AllVolumes       *bool                                 `json:"allVolumes,omitempty"`
-	DestinationId    BackupDestinationID                   `json:"destinationId,omitempty"`
-	Enabled          *bool                                 `json:"enabled,omitempty"`
-	Options          map[string]any                        `json:"options,omitzero"`
-	Retention        *PutBackupConfigsByIdRequestRetention `json:"retention,omitempty"`
-	Schedule         string                                `json:"schedule,omitempty"`
-	SelectedVolumes  []string                              `json:"selectedVolumes,omitzero"`
-	StopBeforeBackup *bool                                 `json:"stopBeforeBackup,omitempty"`
-	Tags             []string                              `json:"tags,omitzero"`
+	AllVolumes       *bool                                                 `json:"allVolumes,omitempty"`
+	DestinationId    BackupDestinationID                                   `json:"destinationId,omitempty"`
+	Enabled          *bool                                                 `json:"enabled,omitempty"`
+	Options          map[string]any                                        `json:"options,omitzero"`
+	Retention        client.Nullable[PutBackupConfigsByIdRequestRetention] `json:"retention,omitzero"`
+	Schedule         *string                                               `json:"schedule,omitempty"`
+	SelectedVolumes  []string                                              `json:"selectedVolumes,omitzero"`
+	StopBeforeBackup *bool                                                 `json:"stopBeforeBackup,omitempty"`
+	Tags             []string                                              `json:"tags,omitzero"`
 }

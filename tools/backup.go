@@ -563,13 +563,27 @@ func registerBackupTools(r *registry) {
 
 		// the whole of it goes each time: a schedule sent with nothing to keep has Dockhand write its own, and one sent to a backup that had none
 		// switches it on whatever is said, which the second sending puts right
-		request.Enabled, request.Schedule, request.Retention = new(enabled), schedule, retentionOf(keep)
+		var kept client.Nullable[dockhand.PutBackupConfigsByIdRequestRetention]
+		if given := retentionOf(keep); given != nil {
+			kept = client.NullableOf(*given)
+		}
+		request.Enabled, request.Retention = new(enabled), kept
+		if schedule != "" {
+			request.Schedule = new(schedule)
+		}
+
+		// a schedule is forgotten by sending it empty, with what to keep beside it: Dockhand left to itself drops that when a schedule goes and keeps
+		// it when there was none to go, and null keeps every snapshot, which only a backup with no schedule can
+		cleared := dockhand.PutBackupConfigsByIdRequest{Schedule: new(""), Retention: kept}
+		if kept.IsZero() {
+			cleared.Retention = client.Null[dockhand.PutBackupConfigsByIdRequestRetention]()
+		}
 		for range 2 {
 			if _, err := r.dock.PutBackupConfigsById(ctx, cfg.Id, request); err != nil {
 				return nil, out, fmt.Errorf("the backup %d was not changed: %w", cfg.Id, refusal(err))
 			}
 			if schedule == "" && (was.Schedule != "" || (keep.none() && !was.Keep.none())) {
-				if _, err := r.dock.ForgetBackupConfigSchedule(ctx, cfg.Id, retentionOf(keep)); err != nil {
+				if _, err := r.dock.PutBackupConfigsById(ctx, cfg.Id, cleared); err != nil {
 					return nil, out, fmt.Errorf("the backup %d was changed, and its schedule could not be cleared: %w", cfg.Id, refusal(err))
 				}
 			}

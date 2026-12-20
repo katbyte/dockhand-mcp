@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/katbyte/dockhand-mcp/sdk/dockhand"
+	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -758,13 +759,15 @@ func registerStackWriteTools(r *registry) {
 			case in.DryRun:
 			case rebind:
 				var answer dockhand.PutStacksByNameComposeResponse
-				if answer, err = r.dock.PutStacksByNameCompose(ctx, stack.Name, dockhand.PutStacksByNameComposeRequest{Content: content, SecretProviderId: provider.Id, Restart: new(false)}, dockhand.PutStacksByNameComposeOptions{Env: at}); err != nil {
+				if answer, err = r.dock.PutStacksByNameCompose(ctx, stack.Name, dockhand.PutStacksByNameComposeRequest{Content: content, SecretProviderId: client.NullableOf(provider.Id), Restart: new(false)}, dockhand.PutStacksByNameComposeOptions{Env: at}); err != nil {
 					err = fmt.Errorf("its secret provider could not be saved: %w", refusal(err))
 				} else if !answer.Answer.Success {
 					err = fmt.Errorf("its secret provider could not be saved: Dockhand says %s", cmp.Or(lastLine(answer.Answer.Error), "it could not, and gives no reason"))
 				}
 			default:
-				if _, err = r.dock.ForgetStackSecretProvider(ctx, stack.Name, content, int(env.ID)); err != nil {
+				// a provider of null is how Dockhand forgets the one it had
+				unbound := dockhand.PutStacksByNameComposeRequest{Content: content, SecretProviderId: client.Null[dockhand.SecretProviderID]()}
+				if _, err = r.dock.PutStacksByNameCompose(ctx, stack.Name, unbound, dockhand.PutStacksByNameComposeOptions{Env: at}); err != nil {
 					err = fmt.Errorf("it could not be taken off its secret provider: %w", refusal(err))
 				}
 			}

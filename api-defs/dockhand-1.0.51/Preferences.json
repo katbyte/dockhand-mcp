@@ -800,10 +800,11 @@
         {
           "Name": "Favorites",
           "JsonName": "favorites",
+          "Description": "everything to keep for the environment's log view, in order: a container's name as a text, and a group as a record of its name and its containers",
           "Type": {
             "Type": "List",
             "NestedItem": {
-              "Type": "String"
+              "Type": "Any"
             }
           }
         }

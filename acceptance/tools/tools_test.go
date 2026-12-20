@@ -196,8 +196,11 @@ func TestContainerListNarrowed(t *testing.T) {
 	}
 
 	out := call(t, "container_list", map[string]any{"limit": 2})
-	if rows := acctest.Rows(t, out["containers"], "containers"); len(rows) != 2 || acctest.Num(t, out["total"], "total") != 6 || !strings.Contains(acctest.Str(out["note"]), "6 containers matched and the first 2 are listed") {
+	if rows := acctest.Rows(t, out["containers"], "containers"); len(rows) != 2 || acctest.Num(t, out["total"], "total") != 6 || acctest.Num(t, out["next_offset"], "next_offset") != 2 || !strings.Contains(acctest.Str(out["note"]), "6 containers matched and the first 2 are listed") {
 		t.Errorf("cut at 2 = %v", out)
+	}
+	if last := call(t, "container_list", map[string]any{"limit": 2, "offset": 4}); len(acctest.Rows(t, last["containers"], "containers")) != 2 || acctest.Num(t, last["offset"], "offset") != 4 || last["next_offset"] != nil {
+		t.Errorf("the last page = %v", last)
 	}
 
 	if msg := refused(t, "container_list", map[string]any{"env": "gamma"}); !strings.Contains(msg, `no environment is named or numbered "gamma"`) || !strings.Contains(msg, testenv.Alpha) || !strings.Contains(msg, testenv.Beta) {

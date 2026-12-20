@@ -260,7 +260,7 @@ func TestRegistryEditForgetsCredentials(t *testing.T) {
 	dock.Answer(tryRegistry, asksForLogin)
 	suite := session(t, dock, everything)
 
-	// forgetting sends the name and password empty, which is a call of its own, with the new name beside it
+	// forgetting sends the name and password empty, beside the new name
 	out := suite.Call(t, "registry_edit", map[string]any{"registry": "mirror", "forget_credentials": true, "name": "mirror-two"})
 	body := sent(t, dock.Last(change))
 	if username, there := body["username"]; !there || username != "" || body["password"] != "" || body["name"] != "mirror-two" || body["url"] != "http://registry.example:5000" || len(dock.Requests(change)) != 1 {
@@ -269,8 +269,8 @@ func TestRegistryEditForgetsCredentials(t *testing.T) {
 	if kept := acctest.Object(t, out["registry"], "registry"); !acctest.IsBool(kept["has_credentials"], false) || kept["username"] != nil || kept["name"] != "mirror-two" || len(acctest.Strs(t, out["changes"], "changes")) != 2 || acctest.Object(t, out["tried"], "tried")["authenticated"] != nil {
 		t.Errorf("a registry with its credentials forgotten = %v", out)
 	}
-	// made the default in the same go, which is the other call after it
-	if out = suite.Call(t, "registry_edit", map[string]any{"registry": "mirror", "forget_credentials": true, "default": true}); len(dock.Requests(change)) != 3 || !acctest.IsBool(sent(t, dock.Last(change))["isDefault"], true) || len(acctest.Strs(t, out["changes"], "changes")) != 2 {
+	// made the default in the same go, and the same call
+	if out = suite.Call(t, "registry_edit", map[string]any{"registry": "mirror", "forget_credentials": true, "default": true}); len(dock.Requests(change)) != 2 || !acctest.IsBool(sent(t, dock.Last(change))["isDefault"], true) || sent(t, dock.Last(change))["password"] != "" || len(acctest.Strs(t, out["changes"], "changes")) != 2 {
 		t.Errorf("forgotten and made the default = %v, in %d calls", out, len(dock.Requests(change)))
 	}
 	dock.Fail(change, http.StatusInternalServerError, "Failed to update registry")

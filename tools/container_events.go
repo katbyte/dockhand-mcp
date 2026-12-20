@@ -1,7 +1,6 @@
 package tools
 
 import (
-	"cmp"
 	"context"
 	"fmt"
 	"slices"
@@ -10,6 +9,7 @@ import (
 	"time"
 
 	"github.com/katbyte/dockhand-mcp/sdk/dockhand"
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -59,13 +59,14 @@ func registerContainerEventTools(r *registry) {
 		Since     string   `json:"since,omitempty"     jsonschema:"only events from this on: how long ago (10m, 2h, 36h) or a time (2026-10-10T07:00:00Z)"`
 		Until     string   `json:"until,omitempty"     jsonschema:"only events up to this: how long ago or a time, as since"`
 		Limit     int      `json:"limit,omitempty"     jsonschema:"the most events to give, 50 unless given and 500 at most; total counts every one that matched"`
+		Offset    int      `json:"offset,omitempty"    jsonschema:"rows to skip: a previous page's next_offset"`
 		Counts    bool     `json:"counts,omitempty"    jsonschema:"also count the whole log by action, for the environment asked or for all: how many deaths, kills and restarts it holds"`
 	}
 	type containerEventsOut struct {
-		Events   []containerEvent `json:"events"              jsonschema:"what the containers did, the latest first"`
-		Total    int              `json:"total"               jsonschema:"how many events matched"`
-		ByAction map[string]int   `json:"by_action,omitempty" jsonschema:"with counts: how many events of each action the log holds, whatever else was asked for"`
-		Note     string           `json:"note,omitempty"`
+		Events []containerEvent `json:"events" jsonschema:"what the containers did, the latest first"`
+		mcpregistry.PageOut
+		ByAction map[string]int `json:"by_action,omitempty" jsonschema:"with counts: how many events of each action the log holds, whatever else was asked for"`
+		Note     string         `json:"note,omitempty"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "container_events",
@@ -91,10 +92,13 @@ func registerContainerEventTools(r *registry) {
 		if in.Limit < 0 || in.Limit > maxEvents {
 			return nil, containerEventsOut{}, fmt.Errorf("limit is %d: it is how many events to give at most, from 1 to %d, or left out for %d", in.Limit, maxEvents, defaultEvents)
 		}
-		limit := cmp.Or(in.Limit, defaultEvents)
+		limit, offset := pageIn(in.Limit, in.Offset, defaultEvents).Args()
 
 		// the log is one for every host, and is asked once: for one environment, or for all
 		options := dockhand.GetActivityOptions{ContainerName: strings.TrimPrefix(strings.TrimSpace(in.Container), "/"), Actions: strings.Join(actions, ","), FromDate: since, ToDate: until, Limit: &limit}
+		if offset > 0 {
+			options.Offset = &offset
+		}
 		counted := dockhand.GetActivityStatsOptions{}
 		named, err := in.named()
 		if err != nil {
@@ -112,7 +116,7 @@ func registerContainerEventTools(r *registry) {
 		if err != nil {
 			return nil, containerEventsOut{}, fmt.Errorf("the activity log could not be read: %w", refusal(err))
 		}
-		out := containerEventsOut{Events: make([]containerEvent, 0, len(kept.Answer.Events)), Total: kept.Answer.Total}
+		out := containerEventsOut{Events: make([]containerEvent, 0, len(kept.Answer.Events))}
 		for i := range kept.Answer.Events {
 			e := &kept.Answer.Events[i]
 			event := containerEvent{At: when(e.Timestamp), Env: e.EnvironmentName, Container: e.ContainerName, Action: e.Action, Signal: e.ActorAttributes["signal"], Was: strings.TrimPrefix(e.ActorAttributes["oldName"], "/"), Image: e.Image, Stack: e.ActorAttributes[labelStack]}
@@ -121,10 +125,11 @@ func registerContainerEventTools(r *registry) {
 			}
 			out.Events = append(out.Events, event)
 		}
+		out.PageOut = mcpregistry.Paged(offset, len(out.Events), kept.Answer.Total)
 
 		switch {
-		case out.Total > len(out.Events):
-			out.Note = fmt.Sprintf("%d events matched and the latest %d are given: narrow it by container, actions or time, or raise limit", out.Total, len(out.Events))
+		case out.NextOffset > 0:
+			out.Note = fmt.Sprintf("%d events matched and %s are given, the latest first: narrow it by container, actions or time, or %s", out.Total, shown(out.PageOut, len(out.Events)), readOn(out.PageOut))
 		case out.Total == 0:
 			out.Note = "nothing matched: Dockhand keeps what containers did only for hosts it collects activity from, and only since it began watching them"
 		default:

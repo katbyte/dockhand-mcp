@@ -1701,7 +1701,8 @@
           "JsonName": "actionIconSize",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "AnimateIcons",
@@ -1736,42 +1737,48 @@
           "JsonName": "darkTheme",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "DateFormat",
           "JsonName": "dateFormat",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "DefaultBackupImage",
           "JsonName": "defaultBackupImage",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "DefaultComposeTemplate",
           "JsonName": "defaultComposeTemplate",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "DefaultGrypeArgs",
           "JsonName": "defaultGrypeArgs",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "DefaultGrypeImage",
           "JsonName": "defaultGrypeImage",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "DefaultScannerDns",
@@ -1788,35 +1795,40 @@
           "JsonName": "defaultScannerNetworkMode",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "DefaultTimezone",
           "JsonName": "defaultTimezone",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "DefaultTrivyArgs",
           "JsonName": "defaultTrivyArgs",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "DefaultTrivyImage",
           "JsonName": "defaultTrivyImage",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "DeployLogReconcileCron",
           "JsonName": "deployLogReconcileCron",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "DeployLogReconcileEnabled",
@@ -1830,14 +1842,16 @@
           "JsonName": "downloadFormat",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "EditorFont",
           "JsonName": "editorFont",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "EditorIndentGuides",
@@ -1851,14 +1865,16 @@
           "JsonName": "editorTheme",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "EventCleanupCron",
           "JsonName": "eventCleanupCron",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "EventCleanupEnabled",
@@ -1872,21 +1888,24 @@
           "JsonName": "eventCollectionMode",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "EventPollInterval",
           "JsonName": "eventPollInterval",
           "Type": {
             "Type": "Integer"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "EventRetentionDays",
           "JsonName": "eventRetentionDays",
           "Type": {
             "Type": "Integer"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "ExternalStackPaths",
@@ -1904,14 +1923,16 @@
           "JsonName": "font",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "FontSize",
           "JsonName": "fontSize",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "FormatLogTimestamps",
@@ -1925,7 +1946,8 @@
           "JsonName": "gridFontSize",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "HighlightUpdates",
@@ -1946,42 +1968,48 @@
           "JsonName": "labelFilterMode",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "LightTheme",
           "JsonName": "lightTheme",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "LogBufferSizeKb",
           "JsonName": "logBufferSizeKb",
           "Type": {
             "Type": "Integer"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "LogMaxLines",
           "JsonName": "logMaxLines",
           "Type": {
             "Type": "Integer"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "MetricsCollectionInterval",
           "JsonName": "metricsCollectionInterval",
           "Type": {
             "Type": "Integer"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "PrimaryStackLocation",
           "JsonName": "primaryStackLocation",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "ProtectScannerImages",
@@ -1995,7 +2023,8 @@
           "JsonName": "scanRetentionCron",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "ScanRetentionEnabled",
@@ -2009,21 +2038,24 @@
           "JsonName": "scanRetentionGraceDays",
           "Type": {
             "Type": "Integer"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "ScanRetentionKeep",
           "JsonName": "scanRetentionKeep",
           "Type": {
             "Type": "Integer"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "ScannerCleanupCron",
           "JsonName": "scannerCleanupCron",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "ScannerCleanupEnabled",
@@ -2037,7 +2069,8 @@
           "JsonName": "scheduleCleanupCron",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "ScheduleCleanupEnabled",
@@ -2051,7 +2084,8 @@
           "JsonName": "scheduleRetentionDays",
           "Type": {
             "Type": "Integer"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "ShowExposedPorts",
@@ -2103,14 +2137,16 @@
           "JsonName": "terminalFont",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "TimeFormat",
           "JsonName": "timeFormat",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "UseSelfhstIcons",
@@ -2363,14 +2399,18 @@
           "JsonName": "envClickPage",
           "Type": {
             "Type": "String"
-          }
+          },
+          "Nullable": true,
+          "SendsNull": true
         },
         {
           "Name": "LandingPage",
           "JsonName": "landingPage",
           "Type": {
             "Type": "String"
-          }
+          },
+          "Nullable": true,
+          "SendsNull": true
         }
       ]
     }

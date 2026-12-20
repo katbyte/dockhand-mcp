@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 
+	pandorest "github.com/katbyte/pandorest/importer/workarounds"
 	"github.com/katbyte/pandorest/openapi"
 )
 
@@ -109,17 +110,7 @@ func (stackList) Bug() string {
 }
 
 func (stackList) Apply(spec *openapi.Spec) error {
-	op := spec.Operation("GET", "/api/stacks")
-	if op == nil || op.Responses["200"] == nil {
-		return errors.New("GET /api/stacks no longer declares a 200")
-	}
-	if len(op.Responses["200"].Content) > 0 {
-		return errors.New("GET /api/stacks now declares what it answers")
-	}
-	media := &openapi.MediaType{}
-	op.Responses["200"].Content = map[string]*openapi.MediaType{answersJSON: media}
-
-	media.Schema = listOf(record(map[string]*openapi.Schema{
+	return pandorest.AddAnswers(spec, map[string]pandorest.Answer{"GET /api/stacks": pandorest.Shape(listOf(record(map[string]*openapi.Schema{
 		"name":              text(),
 		"status":            said(text(), "running, partial (some of its containers are not running) or stopped"),
 		"icon":              said(text(), "the icon the stack was given; absent for one given none"),
@@ -151,7 +142,5 @@ func (stackList) Apply(spec *openapi.Spec) error {
 				"display":     said(text(), "the port as a person writes it: 8080:80/tcp"),
 			})),
 		})),
-	}))
-
-	return nil
+	})))})
 }

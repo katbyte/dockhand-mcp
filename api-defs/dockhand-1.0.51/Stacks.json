@@ -3890,7 +3890,9 @@
           "Type": {
             "Type": "ID",
             "ReferenceName": "SecretProviderID"
-          }
+          },
+          "Nullable": true,
+          "SendsNull": true
         }
       ]
     },

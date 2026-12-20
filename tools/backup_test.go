@@ -515,7 +515,7 @@ func TestBackupSnapshotsListedAndLookedInto(t *testing.T) {
 		t.Fatalf("the snapshots of a destination = %v", out)
 	}
 	// a backup's own are the ones it took, which another Dockhand's backup of the same number did not
-	if own := suite.Call(t, "backup_snapshot_list", map[string]any{"backup": 3, "limit": 1}); acctest.Num(t, own["total"], "total") != 2 || len(acctest.Rows(t, own["snapshots"], "snapshots")) != 1 || own["note"] != "the newest 1 of 2: limit gives more" {
+	if own := suite.Call(t, "backup_snapshot_list", map[string]any{"backup": 3, "limit": 1}); acctest.Num(t, own["total"], "total") != 2 || len(acctest.Rows(t, own["snapshots"], "snapshots")) != 1 || own["note"] != "the first 1 of 2, the newest first: offset 1 has the next" || acctest.Num(t, own["next_offset"], "next_offset") != 1 {
 		t.Errorf("the newest snapshot of a backup = %v", own)
 	}
 	if none := suite.Call(t, "backup_snapshot_list", map[string]any{"destination": 1, "of": "nothing"}); acctest.Num(t, none["total"], "total") != 0 || none["note"] != "no snapshot is as asked for; the destination holds 3 snapshots" {

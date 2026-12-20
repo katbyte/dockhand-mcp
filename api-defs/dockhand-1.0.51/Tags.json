@@ -266,7 +266,8 @@
           "JsonName": "icon",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "Name",

@@ -4,7 +4,7 @@ package dockhand
 
 // PutConfigSetsByIdRequest is an object the document declares inline.
 type PutConfigSetsByIdRequest struct {
-	Description   string                            `json:"description,omitempty"`
+	Description   *string                           `json:"description,omitempty"`
 	EnvVars       []PutConfigSetsByIdRequestEnvVars `json:"envVars,omitzero"`
 	Labels        []PutConfigSetsByIdRequestLabels  `json:"labels,omitzero"`
 	Name          string                            `json:"name,omitempty"`

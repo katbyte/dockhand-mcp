@@ -14,6 +14,7 @@ import (
 
 	"github.com/katbyte/dockhand-mcp/sdk/dockhand"
 	"github.com/katbyte/go-kt/parallel"
+	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -749,14 +750,14 @@ func registerGitStackTools(r *registry) {
 			return nil, out, nil
 		}
 
-		// the settings of the git stack itself: what is given and differs is sent, and what is to be taken away is sent apart, as nothing
-		request, forget := dockhand.PutGitStacksByIdRequest{}, dockhand.GitStackSettings{}
+		// the settings of the git stack itself: what is given and differs is sent, and what is to be taken away is sent null, which is how Dockhand forgets it
+		request := dockhand.PutGitStacksByIdRequest{}
 		if in.Branch != nil {
 			branch := strings.TrimSpace(*in.Branch)
 			switch branch {
 			case stack.Branch:
 			case "":
-				forget.Branch = true
+				request.Branch = client.Null[string]()
 				out.Changes = append(out.Changes, does("had", "would have")+" it follow its repository's own branch")
 			default:
 				tried, err := r.dock.PostGitBranches(ctx, dockhand.PostGitBranchesRequest{RepositoryId: stack.RepositoryId})
@@ -770,7 +771,7 @@ func registerGitStackTools(r *registry) {
 				if !slices.Contains(names, branch) {
 					return nil, out, fmt.Errorf("its repository has no branch %s, so nothing was changed: it has %s", branch, cmp.Or(strings.Join(names, ", "), "none"))
 				}
-				request.Branch = branch
+				request.Branch = client.NullableOf(branch)
 				out.Changes = append(out.Changes, fmt.Sprintf("%s the branch it follows to %s", does("changed", "would change"), branch))
 			}
 		}
@@ -779,24 +780,23 @@ func registerGitStackTools(r *registry) {
 			out.Changes = append(out.Changes, fmt.Sprintf("%s its compose file's path from %s to %s", does("changed", "would change"), stack.ComposePath, path))
 		}
 		for _, optional := range []struct {
-			given  *string
-			was    string
-			set    *string
-			forget *bool
-			what   string
-			none   string
-		}{{in.EnvFile, stack.EnvFilePath, &request.EnvFilePath, &forget.EnvFilePath, "its extra .env file", "it read no extra .env file"}, {in.ContextDir, stack.ContextDir, &request.ContextDir, &forget.ContextDir, "the folder copied beside its compose file", "the folder copied be the compose file's own"}} {
+			given *string
+			was   string
+			set   *client.Nullable[string]
+			what  string
+			none  string
+		}{{in.EnvFile, stack.EnvFilePath, &request.EnvFilePath, "its extra .env file", "it read no extra .env file"}, {in.ContextDir, stack.ContextDir, &request.ContextDir, "the folder copied beside its compose file", "the folder copied be the compose file's own"}} {
 			if optional.given == nil || strings.TrimSpace(*optional.given) == optional.was {
 				continue
 			}
 			if strings.TrimSpace(*optional.given) == "" {
-				*optional.forget = true
+				*optional.set = client.Null[string]()
 				out.Changes = append(out.Changes, does("had ", "would have ")+optional.none)
 
 				continue
 			}
-			*optional.set = strings.TrimSpace(*optional.given)
-			out.Changes = append(out.Changes, fmt.Sprintf("%s %s to %s", does("changed", "would change"), optional.what, *optional.set))
+			*optional.set = client.NullableOf(strings.TrimSpace(*optional.given))
+			out.Changes = append(out.Changes, fmt.Sprintf("%s %s to %s", does("changed", "would change"), optional.what, optional.set.Value()))
 		}
 		for _, flag := range []struct {
 			given *bool
@@ -826,10 +826,11 @@ func registerGitStackTools(r *registry) {
 			hook := strings.TrimSpace(*in.WebhookSecret)
 			switch {
 			case hook == "" && (stack.WebhookEnabled || stack.WebhookSecret != ""):
-				forget.Webhook = true
+				// switched off with it, since Dockhand refuses to forget the secret of a webhook that is on
+				request.WebhookEnabled, request.WebhookSecret = new(false), client.Null[string]()
 				out.Changes = append(out.Changes, does("switched", "would switch")+" its webhook off, with its secret forgotten")
 			case hook != "" && (!stack.WebhookEnabled || hook != stack.WebhookSecret):
-				request.WebhookEnabled, request.WebhookSecret = new(true), hook
+				request.WebhookEnabled, request.WebhookSecret = new(true), client.NullableOf(hook)
 				out.Changes = append(out.Changes, map[bool]string{true: does("gave", "would give") + " its webhook another secret", false: does("switched", "would switch") + " its webhook on"}[stack.WebhookEnabled])
 			default:
 			}
@@ -943,21 +944,16 @@ func registerGitStackTools(r *registry) {
 		}
 
 		// each step, and what was not saved when one fails: the settings first, since they are refused whole
-		if rebind {
-			request.SecretProviderId = provider.Id
+		switch {
+		case rebind:
+			request.SecretProviderId = client.NullableOf(provider.Id)
+		case unbind:
+			request.SecretProviderId = client.Null[dockhand.SecretProviderID]()
+		default:
 		}
-		forget.SecretProvider = unbind
 		if !equalRequests(request, dockhand.PutGitStacksByIdRequest{}) {
 			if _, err := r.dock.PutGitStacksById(ctx, stack.Id, request); err != nil {
 				return nil, gitStackEditOut{Env: env.Name, Stack: stack.StackName, Changes: []string{}}, fmt.Errorf("the git stack %s was not changed: %w", stack.StackName, refusal(err))
-			}
-		}
-		if forget != (dockhand.GitStackSettings{}) {
-			if _, err := r.dock.ForgetGitStackSettings(ctx, int(stack.Id), forget); err != nil {
-				readBack()
-				out.Changes = []string{}
-
-				return nil, out, fmt.Errorf("the git stack %s was changed in part: what was to be taken away was not, and git_stack holds how it stands: %w", stack.StackName, refusal(err))
 			}
 		}
 		if variables != nil {

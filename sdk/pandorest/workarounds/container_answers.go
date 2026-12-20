@@ -1,8 +1,7 @@
 package workarounds
 
 import (
-	"net/http"
-
+	pandorest "github.com/katbyte/pandorest/importer/workarounds"
 	"github.com/katbyte/pandorest/openapi"
 )
 
@@ -20,74 +19,55 @@ func (containerAnswers) Bug() string {
 func (containerAnswers) Apply(spec *openapi.Spec) error {
 	share := func() *openapi.Schema { return &openapi.Schema{Type: openapi.TypeNumber, Format: "double"} }
 
-	stats, err := unanswered(spec, http.MethodGet, "/api/containers/stats")
-	if err != nil {
-		return err
-	}
-	answering(stats, said(listOf(record(map[string]*openapi.Schema{
-		"id":            text(),
-		"name":          text(),
-		"cpuPercent":    said(share(), "the share of the host's processors it is using, where 100 is one whole processor"),
-		"memoryUsage":   said(integer(), "the memory it holds, less what is only file cache, in bytes"),
-		"memoryRaw":     said(integer(), "the memory it holds with the file cache counted, in bytes"),
-		"memoryCache":   integer(),
-		"memoryLimit":   said(integer(), "the most memory it may hold, in bytes: the host's own when it has no limit"),
-		"memoryPercent": share(),
-		"networkRx":     said(integer(), "bytes received since it started"),
-		"networkTx":     integer(),
-		"blockRead":     said(integer(), "bytes read from disk since it started"),
-		"blockWrite":    integer(),
-	})), "what each running container of the environment is using, measured as the call is made"))
-
-	sizes, err := unanswered(spec, http.MethodGet, "/api/containers/sizes")
-	if err != nil {
-		return err
-	}
-	answering(sizes, said(byName(record(map[string]*openapi.Schema{
-		"sizeRw":     said(integer(), "what the container has written over its image, in bytes"),
-		"sizeRootFs": said(integer(), "what its whole filesystem takes, image included, in bytes"),
-	})), "the size of each container of the environment, running or not, by its whole id"))
-
-	files, err := unanswered(spec, http.MethodGet, "/api/containers/{id}/files")
-	if err != nil {
-		return err
-	}
-	answering(files, record(map[string]*openapi.Schema{
-		"path": text(),
-		"entries": listOf(record(map[string]*openapi.Schema{
-			"name":        text(),
-			"type":        said(text(), "file, directory or symlink"),
-			"size":        integer(),
-			"permissions": said(text(), "as ls writes them, without the kind: rwxr-xr-x"),
-			"owner":       text(),
-			"group":       text(),
-			"modified":    said(text(), "when it last changed, in the container's own time and to the minute: 2006-01-02T15:04:00"),
-			"linkTarget":  said(text(), "what a symlink points to"),
-			"readonly":    flag(),
+	return pandorest.AddAnswers(spec, map[string]pandorest.Answer{
+		"GET /api/containers/stats": pandorest.Shape(said(listOf(record(map[string]*openapi.Schema{
+			"id":            text(),
+			"name":          text(),
+			"cpuPercent":    said(share(), "the share of the host's processors it is using, where 100 is one whole processor"),
+			"memoryUsage":   said(integer(), "the memory it holds, less what is only file cache, in bytes"),
+			"memoryRaw":     said(integer(), "the memory it holds with the file cache counted, in bytes"),
+			"memoryCache":   integer(),
+			"memoryLimit":   said(integer(), "the most memory it may hold, in bytes: the host's own when it has no limit"),
+			"memoryPercent": share(),
+			"networkRx":     said(integer(), "bytes received since it started"),
+			"networkTx":     integer(),
+			"blockRead":     said(integer(), "bytes read from disk since it started"),
+			"blockWrite":    integer(),
+		})), "what each running container of the environment is using, measured as the call is made")),
+		"GET /api/containers/sizes": pandorest.Shape(said(byName(record(map[string]*openapi.Schema{
+			"sizeRw":     said(integer(), "what the container has written over its image, in bytes"),
+			"sizeRootFs": said(integer(), "what its whole filesystem takes, image included, in bytes"),
+		})), "the size of each container of the environment, running or not, by its whole id")),
+		"GET /api/containers/{id}/files": pandorest.Shape(record(map[string]*openapi.Schema{
+			"path": text(),
+			"entries": listOf(record(map[string]*openapi.Schema{
+				"name":        text(),
+				"type":        said(text(), "file, directory or symlink"),
+				"size":        integer(),
+				"permissions": said(text(), "as ls writes them, without the kind: rwxr-xr-x"),
+				"owner":       text(),
+				"group":       text(),
+				"modified":    said(text(), "when it last changed, in the container's own time and to the minute: 2006-01-02T15:04:00"),
+				"linkTarget":  said(text(), "what a symlink points to"),
+				"readonly":    flag(),
+			})),
 		})),
-	}))
-
-	checked, err := unanswered(spec, http.MethodPost, "/api/containers/check-updates")
-	if err != nil {
-		return err
-	}
-	answering(checked, record(map[string]*openapi.Schema{
-		"total":        said(integer(), "how many containers were checked"),
-		"updatesFound": integer(),
-		"results": listOf(record(map[string]*openapi.Schema{
-			"containerId":     text(),
-			"containerName":   text(),
-			"imageName":       text(),
-			"hasUpdate":       said(flag(), "whether the registry has another image under the name than the one the container was made from"),
-			"currentDigest":   text(),
-			"newDigest":       text(),
-			"error":           said(text(), "why the registry could not be asked, when it could not"),
-			"updateDisabled":  said(flag(), "the container carries the label dockhand.update=false, and was not looked at"),
-			"isLocalImage":    said(flag(), "the image was built on the host and no registry has it"),
-			"systemContainer": said(text(), "dockhand or hawser for a container that is Dockhand itself or one of its agents"),
-			"newerVersion":    newerVersion(),
+		"POST /api/containers/check-updates": pandorest.Shape(record(map[string]*openapi.Schema{
+			"total":        said(integer(), "how many containers were checked"),
+			"updatesFound": integer(),
+			"results": listOf(record(map[string]*openapi.Schema{
+				"containerId":     text(),
+				"containerName":   text(),
+				"imageName":       text(),
+				"hasUpdate":       said(flag(), "whether the registry has another image under the name than the one the container was made from"),
+				"currentDigest":   text(),
+				"newDigest":       text(),
+				"error":           said(text(), "why the registry could not be asked, when it could not"),
+				"updateDisabled":  said(flag(), "the container carries the label dockhand.update=false, and was not looked at"),
+				"isLocalImage":    said(flag(), "the image was built on the host and no registry has it"),
+				"systemContainer": said(text(), "dockhand or hawser for a container that is Dockhand itself or one of its agents"),
+				"newerVersion":    newerVersion(),
+			})),
 		})),
-	}))
-
-	return nil
+	})
 }

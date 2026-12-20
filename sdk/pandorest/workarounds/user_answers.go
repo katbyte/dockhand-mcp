@@ -1,9 +1,6 @@
 package workarounds
 
 import (
-	"errors"
-	"net/http"
-
 	pandorest "github.com/katbyte/pandorest/importer/workarounds"
 	"github.com/katbyte/pandorest/openapi"
 )
@@ -20,42 +17,28 @@ func (userAnswers) Bug() string {
 }
 
 func (userAnswers) Apply(spec *openapi.Spec) error {
-	user, err := listed(spec, "/api/users", "authProvider", "mfaEnabled")
-	if err != nil {
-		return err
-	}
-	user.Properties["mfaEnabled"] = flag()
-	user.Properties["lastLogin"] = said(text(), "when the user last signed in; null for one who never has")
-	user.Properties["createdAt"] = text()
-
-	// making one answers 201, which the helpers for a 200 do not read
-	op, err := pandorest.Operation(spec, http.MethodPost, "/api/users")
-	if err != nil {
-		return err
-	}
-	made := op.Responses["201"]
-	if made == nil || made.Content[answersJSON] == nil || made.Content[answersJSON].Schema == nil || made.Content[answersJSON].Schema.Properties["isAdmin"] == nil || made.Content[answersJSON].Schema.Properties["isActive"] != nil {
-		return errors.New("POST /api/users no longer declares the user it made with four fields")
-	}
-	created := made.Content[answersJSON].Schema
-	created.Properties["displayName"] = text()
-	created.Properties["isActive"] = flag()
-	created.Properties["createdAt"] = text()
-	created.Properties["autoLoggedIn"] = said(flag(), "sent false for a user made by a caller that was already let in")
-
-	for _, method := range []string{http.MethodGet, http.MethodPut} {
-		settings, err := answerTo(spec, method, "/api/auth/settings")
-		if err != nil {
-			return err
+	settings := func() map[string]*openapi.Schema {
+		return map[string]*openapi.Schema{
+			"id":             integer(),
+			"sessionTimeout": said(integer(), "how long a session lasts, in seconds: from 3600 to 604800 whatever was asked for, or 0 for one that never ends"),
+			"createdAt":      text(),
+			"updatedAt":      text(),
 		}
-		if settings.Properties["authEnabled"] == nil || settings.Properties["sessionTimeout"] != nil {
-			return errors.New(method + " /api/auth/settings no longer declares its answer without how long a session lasts")
-		}
-		settings.Properties["id"] = integer()
-		settings.Properties["sessionTimeout"] = said(integer(), "how long a session lasts, in seconds: from 3600 to 604800 whatever was asked for, or 0 for one that never ends")
-		settings.Properties["createdAt"] = text()
-		settings.Properties["updatedAt"] = text()
 	}
 
-	return nil
+	return pandorest.AddProperties(spec, map[string]map[string]*openapi.Schema{
+		"GET /api/users []": {
+			"mfaEnabled": flag(),
+			"lastLogin":  said(text(), "when the user last signed in; null for one who never has"),
+			"createdAt":  text(),
+		},
+		"POST /api/users": {
+			"displayName":  text(),
+			"isActive":     flag(),
+			"createdAt":    text(),
+			"autoLoggedIn": said(flag(), "sent false for a user made by a caller that was already let in"),
+		},
+		"GET /api/auth/settings": settings(),
+		"PUT /api/auth/settings": settings(),
+	})
 }

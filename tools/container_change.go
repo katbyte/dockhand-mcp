@@ -44,7 +44,7 @@ func tailOf(printed string, limit int, reveal bool) (text string, chars, hidden 
 	}
 	chars = utf8.RuneCountInString(printed)
 	if chars > limit {
-		printed = string([]rune(printed)[chars-limit:])
+		printed = lastChars(printed, limit)
 	}
 
 	return printed, chars, hidden

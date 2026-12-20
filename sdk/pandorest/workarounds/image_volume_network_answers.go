@@ -1,36 +1,11 @@
 package workarounds
 
 import (
-	"errors"
 	"fmt"
-	"net/http"
 
 	pandorest "github.com/katbyte/pandorest/importer/workarounds"
 	"github.com/katbyte/pandorest/openapi"
 )
-
-// unanswered is the 200 of a call the document gives no answer, to give it one: a call that has since been given an answer is refused, so a fix does
-// not write over what the document now says.
-func unanswered(spec *openapi.Spec, method, path string) (*openapi.Response, error) {
-	op, err := pandorest.Operation(spec, method, path)
-	if err != nil {
-		return nil, err
-	}
-	ok := op.Responses["200"]
-	if ok == nil {
-		return nil, fmt.Errorf("%s %s no longer declares a 200", method, path)
-	}
-	if len(ok.Content) > 0 {
-		return nil, fmt.Errorf("%s %s now declares what it answers", method, path)
-	}
-
-	return ok, nil
-}
-
-// answering gives a 200 a JSON answer of one shape.
-func answering(ok *openapi.Response, shape *openapi.Schema) {
-	ok.Content = map[string]*openapi.MediaType{answersJSON: {Schema: shape}}
-}
 
 // listed is the record a GET that answers a list declares for each thing in it, which must still be spelled with the field given and not yet hold the
 // other: how a fix tells the list it was written for from one the document has since put right.
@@ -80,29 +55,15 @@ func (imageAnswers) Apply(spec *openapi.Spec) error {
 		"containers":  said(integer(), "how many containers on the host were made from it, running or not"),
 	}
 
-	history, err := answerOf(spec, "/api/images/{id}/history")
-	if err != nil {
+	if err := pandorest.AddProperties(spec, map[string]map[string]*openapi.Schema{"GET /api/images/{id}/history []": {"Tags": said(listOf(text()), "the names and tags that point at this layer; none for a layer beneath the top one")}}); err != nil {
 		return err
 	}
-	if history.Items == nil || history.Items.Properties["CreatedBy"] == nil {
-		return errors.New("GET /api/images/{id}/history no longer declares a list of layers")
-	}
-	if history.Items.Properties["Tags"] != nil {
-		return errors.New("GET /api/images/{id}/history now declares a layer's tags")
-	}
-	history.Items.Properties["Tags"] = said(listOf(text()), "the names and tags that point at this layer; none for a layer beneath the top one")
 
-	pull, err := unanswered(spec, http.MethodPost, "/api/images/pull")
-	if err != nil {
-		return err
-	}
-	answering(pull, record(map[string]*openapi.Schema{
+	return pandorest.AddAnswers(spec, map[string]pandorest.Answer{"POST /api/images/pull": pandorest.Shape(record(map[string]*openapi.Schema{
 		"status": said(text(), "complete, or error; an error comes with HTTP 200 all the same"),
 		"error":  said(text(), "why not, when the image could not be pulled"),
 		"jobId":  said(text(), "the job the pull runs as, for a caller that did not ask for JSON alone and so was not made to wait: GET /api/jobs/{id} says how it goes"),
-	}))
-
-	return nil
+	}))})
 }
 
 // volumeAnswers gives the volumes of a host the fields the server sends.
@@ -134,33 +95,16 @@ func (volumeAnswers) Apply(spec *openapi.Spec) error {
 		})), "the containers that mount the volume, running or not; none for a volume nothing uses"),
 	}
 
+	shapes := map[string]*openapi.Schema{}
 	for _, path := range []string{"/api/volumes/{name}", "/api/volumes/{name}/inspect"} {
-		one, missing := answerOf(spec, path)
-		if missing != nil {
-			return missing
-		}
-		for _, field := range []string{"Labels", "Options"} {
-			if one.Properties[field] == nil || len(one.Properties[field].Properties) > 0 || len(one.Properties[field].AdditionalProperties) > 0 {
-				return fmt.Errorf("GET %s no longer declares %s as an object of nothing", path, field)
-			}
-			one.Properties[field] = byName(text())
-		}
+		shapes["GET "+path+" Labels"] = byName(text())
+		shapes["GET "+path+" Options"] = byName(text())
 	}
-
-	browse, err := answerOf(spec, "/api/volumes/{name}/browse")
-	if err != nil {
+	if err := pandorest.AddShapes(spec, shapes); err != nil {
 		return err
 	}
-	entries := browse.Properties["entries"]
-	if entries == nil || entries.Items == nil || entries.Items.Properties["permissions"] == nil {
-		return errors.New("GET /api/volumes/{name}/browse no longer declares a list of entries")
-	}
-	if entries.Items.Properties["readonly"] != nil {
-		return errors.New("GET /api/volumes/{name}/browse now declares whether an entry can be written")
-	}
-	entries.Items.Properties["readonly"] = said(flag(), "whether the volume was opened for reading alone, as it is while a container uses it")
 
-	return nil
+	return pandorest.AddProperties(spec, map[string]map[string]*openapi.Schema{"GET /api/volumes/{name}/browse entries[]": {"readonly": said(flag(), "whether the volume was opened for reading alone, as it is while a container uses it")}})
 }
 
 // networkAnswers gives the networks of a host, and one read on its own, the fields the server sends.
@@ -199,39 +143,36 @@ func (networkAnswers) Apply(spec *openapi.Spec) error {
 	}
 
 	for _, path := range []string{"/api/networks/{id}", "/api/networks/{id}/inspect"} {
-		one, err := answerOf(spec, path)
-		if err != nil {
+		if err := pandorest.AddProperties(spec, map[string]map[string]*openapi.Schema{"GET " + path: {
+			"Created":    said(text(), "when the network was made, as 2006-01-02T15:04:05.999999999Z"),
+			"EnableIPv4": flag(),
+			"EnableIPv6": flag(),
+			"Internal":   flag(),
+			"Attachable": flag(),
+			"Ingress":    flag(),
+			"Labels":     byName(text()),
+			"Options":    byName(text()),
+		}}); err != nil {
 			return err
 		}
-		if one.Properties["IPAM"] == nil || one.Properties["Containers"] == nil {
-			return fmt.Errorf("GET %s no longer declares a network's address ranges and containers", path)
+		if err := pandorest.AddShapes(spec, map[string]*openapi.Schema{
+			"GET " + path + " IPAM": record(map[string]*openapi.Schema{
+				"Driver": text(),
+				"Config": listOf(record(map[string]*openapi.Schema{
+					"Subnet":  text(),
+					"Gateway": text(),
+				})),
+			}),
+			"GET " + path + " Containers": said(byName(record(map[string]*openapi.Schema{
+				"Name":        text(),
+				"EndpointID":  text(),
+				"MacAddress":  text(),
+				"IPv4Address": said(text(), "the container's address on the network with the size of the range after it: 172.19.0.2/16"),
+				"IPv6Address": text(),
+			})), "the running containers on the network, by their whole id"),
+		}); err != nil {
+			return err
 		}
-		if one.Properties["Created"] != nil || len(one.Properties["IPAM"].Properties) > 0 {
-			return fmt.Errorf("GET %s now declares more of a network, so its record may be whole", path)
-		}
-
-		one.Properties["Created"] = said(text(), "when the network was made, as 2006-01-02T15:04:05.999999999Z")
-		one.Properties["EnableIPv4"] = flag()
-		one.Properties["EnableIPv6"] = flag()
-		one.Properties["Internal"] = flag()
-		one.Properties["Attachable"] = flag()
-		one.Properties["Ingress"] = flag()
-		one.Properties["Labels"] = byName(text())
-		one.Properties["Options"] = byName(text())
-		one.Properties["IPAM"] = record(map[string]*openapi.Schema{
-			"Driver": text(),
-			"Config": listOf(record(map[string]*openapi.Schema{
-				"Subnet":  text(),
-				"Gateway": text(),
-			})),
-		})
-		one.Properties["Containers"] = said(byName(record(map[string]*openapi.Schema{
-			"Name":        text(),
-			"EndpointID":  text(),
-			"MacAddress":  text(),
-			"IPv4Address": said(text(), "the container's address on the network with the size of the range after it: 172.19.0.2/16"),
-			"IPv6Address": text(),
-		})), "the running containers on the network, by their whole id")
 	}
 
 	return nil
@@ -268,11 +209,9 @@ func (pruneAnswers) Apply(spec *openapi.Spec) error {
 		},
 	}
 
+	given := map[string]pandorest.Answer{}
+	every := map[string]*openapi.Schema{}
 	for kind, report := range reports {
-		ok, err := unanswered(spec, http.MethodPost, "/api/prune/"+kind)
-		if err != nil {
-			return err
-		}
 		answer := map[string]*openapi.Schema{
 			"success": flag(),
 			"result":  report(),
@@ -281,21 +220,13 @@ func (pruneAnswers) Apply(spec *openapi.Spec) error {
 			answer["error"] = said(text(), "why not, when success is false: it comes with HTTP 200 all the same")
 			answer["jobId"] = said(text(), "the job the pruning runs as, for a caller that did not ask for JSON alone and so was not made to wait: GET /api/jobs/{id} says how it goes")
 		}
-		answering(ok, record(answer))
-	}
-
-	all, err := unanswered(spec, http.MethodPost, "/api/prune/all")
-	if err != nil {
-		return err
-	}
-	every := map[string]*openapi.Schema{}
-	for kind, report := range reports {
+		given["POST /api/prune/"+kind] = pandorest.Shape(record(answer))
 		every[kind] = report()
 	}
-	answering(all, record(map[string]*openapi.Schema{
+	given["POST /api/prune/all"] = pandorest.Shape(record(map[string]*openapi.Schema{
 		"success": flag(),
 		"result":  record(every),
 	}))
 
-	return nil
+	return pandorest.AddAnswers(spec, given)
 }

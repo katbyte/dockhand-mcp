@@ -3036,7 +3036,8 @@
           "JsonName": "publicIp",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "SocketPath",

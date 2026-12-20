@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/go-kt/parallel"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -44,12 +45,12 @@ type auditFinding struct {
 
 // auditOut is what every audit answers with.
 type auditOut struct {
-	Findings []auditFinding `json:"findings"         jsonschema:"what was found, by environment and then by name; cut at limit"`
-	Total    int            `json:"total"            jsonschema:"how many findings there are, on every environment asked; more than are listed when the list was cut at the limit"`
-	ByCheck  map[string]int `json:"by_check"         jsonschema:"how many of them are of each check"`
-	Checked  int            `json:"checked"          jsonschema:"how many things the audit looked at: a total of 0 beside a checked of 0 says nothing was there to look at, not that all is well"`
-	Failed   []envFailure   `json:"failed,omitempty" jsonschema:"the environments that could not be asked, each with why; nothing on them was checked"`
-	Note     string         `json:"note,omitempty"`
+	Findings []auditFinding `json:"findings" jsonschema:"what was found, by environment and then by name; cut at limit"`
+	mcpregistry.PageOut
+	ByCheck map[string]int `json:"by_check"         jsonschema:"how many of them are of each check"`
+	Checked int            `json:"checked"          jsonschema:"how many things the audit looked at: a total of 0 beside a checked of 0 says nothing was there to look at, not that all is well"`
+	Failed  []envFailure   `json:"failed,omitempty" jsonschema:"the environments that could not be asked, each with why; nothing on them was checked"`
+	Note    string         `json:"note,omitempty"`
 }
 
 // found adds a finding to what an audit answers with.
@@ -183,11 +184,10 @@ func (r *registry) audits() []audit {
 	}
 }
 
-// capped is what an audit found, cut to the most a call asked for.
-func capped(out auditOut, limit int) auditOut {
-	if len(out.Findings) > limit {
-		out.Findings = out.Findings[:limit]
-		out.Note = noted(out.Note, fmt.Sprintf("the first %d of %d: narrow it to one environment, or raise limit", limit, out.Total))
+// capped is the page of what an audit found that a call asked for.
+func capped(out auditOut, limit, offset int) auditOut {
+	if out.Findings, out.PageOut = pageOf(out.Findings, limit, offset, defaultAuditFindings); out.NextOffset > 0 {
+		out.Note = noted(out.Note, fmt.Sprintf("%s of %d: narrow it to one environment, or %s", shown(out.PageOut, len(out.Findings)), out.Total, readOn(out.PageOut)))
 	}
 
 	return out
@@ -225,50 +225,53 @@ func registerAuditTools(r *registry) {
 	type auditIn struct {
 		envArg
 
-		Limit int `json:"limit,omitempty" jsonschema:"the most findings to list, 100 unless given and 1000 at most; the counts are of every finding"`
+		Limit  int `json:"limit,omitempty"  jsonschema:"the most findings to list, 100 unless given and 1000 at most; the counts are of every finding"`
+		Offset int `json:"offset,omitempty" jsonschema:"rows to skip: a previous page's next_offset"`
 	}
 	type stackAuditIn struct {
 		envArg
 
-		Stack string `json:"stack,omitempty" jsonschema:"only this compose stack (project), by its name"`
-		Limit int    `json:"limit,omitempty" jsonschema:"the most findings to list, 100 unless given and 1000 at most; the counts are of every finding"`
+		Stack  string `json:"stack,omitempty"  jsonschema:"only this compose stack (project), by its name"`
+		Limit  int    `json:"limit,omitempty"  jsonschema:"the most findings to list, 100 unless given and 1000 at most; the counts are of every finding"`
+		Offset int    `json:"offset,omitempty" jsonschema:"rows to skip: a previous page's next_offset"`
 	}
 	type stoppedAuditIn struct {
 		envArg
 
-		Stack string `json:"stack,omitempty" jsonschema:"only the containers of this compose stack (project), by its name"`
-		Days  int    `json:"days,omitempty"  jsonschema:"how many days a container has to have been stopped to be found, 7 unless given"`
-		Limit int    `json:"limit,omitempty" jsonschema:"the most findings to list, 100 unless given and 1000 at most; the counts are of every finding"`
+		Stack  string `json:"stack,omitempty"  jsonschema:"only the containers of this compose stack (project), by its name"`
+		Days   int    `json:"days,omitempty"   jsonschema:"how many days a container has to have been stopped to be found, 7 unless given"`
+		Limit  int    `json:"limit,omitempty"  jsonschema:"the most findings to list, 100 unless given and 1000 at most; the counts are of every finding"`
+		Offset int    `json:"offset,omitempty" jsonschema:"rows to skip: a previous page's next_offset"`
 	}
 
 	all := r.audits()
 	for i := range all {
 		a := &all[i]
-		asked := func(ctx context.Context, env envArg, stack string, days, limit int) (auditOut, error) {
+		asked := func(ctx context.Context, env envArg, stack string, days, limit, offset int) (auditOut, error) {
 			s, most, err := r.surveyOf(ctx, env, stack, days, limit)
 			if err != nil {
 				return auditOut{}, err
 			}
 
-			return capped(a.run(ctx, s), most), nil
+			return capped(a.run(ctx, s), most, offset), nil
 		}
 
 		switch {
 		case a.name == "audit_stopped":
 			add(r, readTool, &mcp.Tool{Name: a.name, Description: a.description}, func(ctx context.Context, _ *mcp.CallToolRequest, in stoppedAuditIn) (*mcp.CallToolResult, auditOut, error) {
-				out, err := asked(ctx, in.envArg, in.Stack, in.Days, in.Limit)
+				out, err := asked(ctx, in.envArg, in.Stack, in.Days, in.Limit, in.Offset)
 
 				return nil, out, err
 			})
 		case a.byStack:
 			add(r, readTool, &mcp.Tool{Name: a.name, Description: a.description}, func(ctx context.Context, _ *mcp.CallToolRequest, in stackAuditIn) (*mcp.CallToolResult, auditOut, error) {
-				out, err := asked(ctx, in.envArg, in.Stack, 0, in.Limit)
+				out, err := asked(ctx, in.envArg, in.Stack, 0, in.Limit, in.Offset)
 
 				return nil, out, err
 			})
 		default:
 			add(r, readTool, &mcp.Tool{Name: a.name, Description: a.description}, func(ctx context.Context, _ *mcp.CallToolRequest, in auditIn) (*mcp.CallToolResult, auditOut, error) {
-				out, err := asked(ctx, in.envArg, "", 0, in.Limit)
+				out, err := asked(ctx, in.envArg, "", 0, in.Limit, in.Offset)
 
 				return nil, out, err
 			})

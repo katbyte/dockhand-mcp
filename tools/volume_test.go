@@ -677,3 +677,26 @@ func TestVolumeReadThatGoesWrong(t *testing.T) {
 		t.Error("a read that was refused for its arguments was asked of Dockhand all the same")
 	}
 }
+
+// The cuts give what copying a text to characters gave, without the copy: at each length, past the end, with characters of more than one byte, and
+// with a byte that is no character, which counts as one.
+func TestCharCuts(t *testing.T) {
+	t.Parallel()
+
+	for _, text := range []string{"", "abc", "héllo wörld", "日本語のテキスト", "a\xffb", "x\n", "  heading  \n\n", "heading\nrow", "\n\nheading\r\n  \n", "日本\n語"} {
+		runes := []rune(text)
+		for n := range len(runes) + 2 {
+			if got, want := string([]rune(firstChars(text, n))), string(runes[:min(n, len(runes))]); got != want {
+				t.Errorf("firstChars(%q, %d) = %q, want %q", text, n, got, want)
+			}
+			if got, want := string([]rune(lastChars(text, n))), string(runes[len(runes)-min(n, len(runes)):]); got != want {
+				t.Errorf("lastChars(%q, %d) = %q, want %q", text, n, got, want)
+			}
+
+			start, chars, lines, err := readStart(strings.NewReader(text), n)
+			if err != nil || start != string(runes[:min(n, len(runes))]) || chars != len(runes) || lines != (strings.Count(strings.TrimSpace(text), "\n") > 0) {
+				t.Errorf("readStart(%q, %d) = %q, %d, %v, %v", text, n, start, chars, lines, err)
+			}
+		}
+	}
+}

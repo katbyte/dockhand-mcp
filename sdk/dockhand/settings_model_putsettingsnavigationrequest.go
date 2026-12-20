@@ -2,8 +2,10 @@
 
 package dockhand
 
+import "github.com/katbyte/pandorest/client"
+
 // PutSettingsNavigationRequest is an object the document declares inline.
 type PutSettingsNavigationRequest struct {
-	EnvClickPage string `json:"envClickPage,omitempty"`
-	LandingPage  string `json:"landingPage,omitempty"`
+	EnvClickPage client.Nullable[string] `json:"envClickPage,omitzero"`
+	LandingPage  client.Nullable[string] `json:"landingPage,omitzero"`
 }

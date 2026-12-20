@@ -1,9 +1,7 @@
 package workarounds
 
 import (
-	"errors"
-	"net/http"
-
+	pandorest "github.com/katbyte/pandorest/importer/workarounds"
 	"github.com/katbyte/pandorest/openapi"
 )
 
@@ -19,23 +17,12 @@ func (tagAnswers) Bug() string {
 }
 
 func (tagAnswers) Apply(spec *openapi.Spec) error {
-	catalogue, err := answerOf(spec, "/api/tags")
-	if err != nil {
+	if err := pandorest.AddProperties(spec, map[string]map[string]*openapi.Schema{"GET /api/tags tags[]": {"icon": said(text(), "null for a tag given none")}}); err != nil {
 		return err
 	}
-	tags := catalogue.Properties["tags"]
-	if tags == nil || tags.Items == nil || tags.Items.Properties["color"] == nil || tags.Items.Properties["icon"] != nil {
-		return errors.New("GET /api/tags no longer declares a tag without its icon")
-	}
-	tags.Items.Properties["icon"] = said(text(), "null for a tag given none")
 
-	for _, path := range []string{"/api/container-tags", "/api/stack-tags"} {
-		given, err := unanswered(spec, http.MethodGet, path)
-		if err != nil {
-			return err
-		}
-		answering(given, byName(listOf(integer())))
-	}
-
-	return nil
+	return pandorest.AddAnswers(spec, map[string]pandorest.Answer{
+		"GET /api/container-tags": pandorest.Shape(byName(listOf(integer()))),
+		"GET /api/stack-tags":     pandorest.Shape(byName(listOf(integer()))),
+	})
 }

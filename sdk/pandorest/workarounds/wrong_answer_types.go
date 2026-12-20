@@ -53,10 +53,10 @@ func (wrongAnswerTypes) Apply(spec *openapi.Spec) error {
 	}
 	host.Properties["uptime"] = &openapi.Schema{Type: openapi.TypeNumber, Format: "double", Description: "how long the host has been up, in seconds"}
 
-	database.Properties["connection"] = &openapi.Schema{Type: openapi.TypeString, Description: "where the database is: a file's path for SQLite"}
-	database.Properties["schemaVersion"] = &openapi.Schema{Type: openapi.TypeString, Description: "the newest migration applied"}
-
-	return nil
+	return pandorest.AddProperties(spec, map[string]map[string]*openapi.Schema{"GET /api/health/database": {
+		"connection":    &openapi.Schema{Type: openapi.TypeString, Description: "where the database is: a file's path for SQLite"},
+		"schemaVersion": &openapi.Schema{Type: openapi.TypeString, Description: "the newest migration applied"},
+	}})
 }
 
 // answerOf is the schema of what a GET answers as JSON, or the error a workaround returns when the document no longer declares one.

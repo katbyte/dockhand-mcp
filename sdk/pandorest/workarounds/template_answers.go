@@ -5,6 +5,7 @@ import (
 	"maps"
 	"net/http"
 
+	pandorest "github.com/katbyte/pandorest/importer/workarounds"
 	"github.com/katbyte/pandorest/openapi"
 )
 
@@ -31,13 +32,20 @@ func runWith() map[string]*openapi.Schema {
 }
 
 func (templateAnswers) Apply(spec *openapi.Spec) error {
-	template, err := listed(spec, "/api/templates", "detailsUrl", "restartPolicy")
-	if err != nil {
+	source := func() map[string]*openapi.Schema {
+		return map[string]*openapi.Schema{
+			"sourceId":  said(text(), "the id Dockhand keeps the source under"),
+			"builtin":   said(flag(), "one of the sources Dockhand comes with"),
+			"sortOrder": integer(),
+		}
+	}
+	if err := pandorest.AddProperties(spec, map[string]map[string]*openapi.Schema{
+		"GET /api/templates []":         withFields(runWith(), map[string]*openapi.Schema{"note": text(), "repository": record(map[string]*openapi.Schema{"url": text(), "stackfile": text()})}),
+		"GET /api/templates/sources []": source(),
+		"POST /api/templates/sources":   source(),
+	}); err != nil {
 		return err
 	}
-	maps.Copy(template.Properties, runWith())
-	template.Properties["note"] = text()
-	template.Properties["repository"] = record(map[string]*openapi.Schema{"url": text(), "stackfile": text()})
 
 	asked, err := jsonBody(spec, http.MethodPost, "/api/templates/compose")
 	if err != nil {
@@ -48,23 +56,6 @@ func (templateAnswers) Apply(spec *openapi.Spec) error {
 		return errors.New("POST /api/templates/compose no longer declares the template it is given without what it is run with")
 	}
 	maps.Copy(given.Properties, runWith())
-
-	source, err := listed(spec, "/api/templates/sources", "enabled", "builtin")
-	if err != nil {
-		return err
-	}
-	made, err := answerTo(spec, http.MethodPost, "/api/templates/sources")
-	if err != nil {
-		return err
-	}
-	if made.Properties["enabled"] == nil || made.Properties["builtin"] != nil {
-		return errors.New("POST /api/templates/sources no longer declares the source it made without whether it is one of Dockhand's own")
-	}
-	for _, record := range []*openapi.Schema{source, made} {
-		record.Properties["sourceId"] = said(text(), "the id Dockhand keeps the source under")
-		record.Properties["builtin"] = said(flag(), "one of the sources Dockhand comes with")
-		record.Properties["sortOrder"] = integer()
-	}
 
 	return nil
 }

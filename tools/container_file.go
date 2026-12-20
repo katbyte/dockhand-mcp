@@ -61,9 +61,6 @@ const gzipped = "tar.gz"
 func (r *registry) archiveOf(ctx context.Context, at *located, where string) (io.ReadCloser, error) {
 	got, err := r.dock.GetContainersByIdFilesDownload(ctx, at.Container.Id, dockhand.GetContainersByIdFilesDownloadOptions{Env: at.Env.ID, Path: where, Format: gzipped})
 	if err != nil {
-		if got.HttpResponse != nil && got.HttpResponse.Body != nil {
-			_ = got.HttpResponse.Body.Close()
-		}
 		// Dockhand answers 500 for a path that is not there, where its document says 404
 		if status := client.StatusCode(err); status == http.StatusInternalServerError || status == http.StatusNotFound {
 			return nil, nil //nolint:nilnil // nothing at the path is an answer, and nil says it
@@ -71,8 +68,9 @@ func (r *registry) archiveOf(ctx context.Context, at *located, where string) (io
 
 		return nil, refusal(err)
 	}
+	archive, _ := got.Reader()
 
-	return got.HttpResponse.Body, nil
+	return archive, nil
 }
 
 // kindAt is what there is at a path inside a container: nothing, a file, a directory, or something else such as a link. It is read from the start of

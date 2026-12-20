@@ -190,8 +190,12 @@ func TestAuditNarrowed(t *testing.T) {
 
 	// the list is cut at the limit and the counts are not
 	out = suite.Call(t, "audit_security", map[string]any{"limit": 2})
-	if rows := acctest.Rows(t, out["findings"], "findings"); len(rows) != 2 || !strings.Contains(acctest.Str(out["note"]), "the first 2 of 7") {
+	if rows := acctest.Rows(t, out["findings"], "findings"); len(rows) != 2 || !strings.Contains(acctest.Str(out["note"]), "the first 2 of 7: narrow it to one environment, or offset 2 has the next") {
 		t.Errorf("cut at 2 = %d rows, note %q", len(rows), out["note"])
+	}
+	counted(t, out, 7, 11)
+	if out = suite.Call(t, "audit_security", map[string]any{"limit": 2, "offset": 6}); len(acctest.Rows(t, out["findings"], "findings")) != 1 || acctest.Num(t, out["offset"], "offset") != 6 || out["next_offset"] != nil {
+		t.Errorf("the last page = %v", out)
 	}
 	counted(t, out, 7, 11)
 

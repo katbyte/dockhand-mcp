@@ -241,15 +241,15 @@ func TestTagEdit(t *testing.T) {
 		suite := session(t, dock, everything)
 		dock.Answer(tagChange, done)
 		dock.Then(tagChange, func(r dockhandtest.Request) {
-			if r.Body == `{"icon":""}` {
+			if strings.Contains(r.Body, `"icon":""`) {
 				dock.Answer(tagsCall, strings.Replace(threeTags, `{"id":3,"name":"web","color":"teal","icon":"globe"}`, `{"id":3,"name":"web","color":"pink","icon":null}`, 1))
 			}
 		})
 
-		// the colour goes by the call that leaves an empty text out, and the icon by one that sends it
+		// the colour and the icon go in one call, the icon sent empty
 		out := suite.Call(t, "tag_edit", map[string]any{"tag": "web", "color": "pink", "icon": " "})
 		calls := dock.Requests(tagChange)
-		if row := acctest.Object(t, out["tag"], "tag"); len(calls) != 2 || calls[0].Body != `{"color":"pink"}` || calls[1].Body != `{"icon":""}` || row["icon"] != nil || row["color"] != "pink" || out["note"] != nil || strings.Join(acctest.Strs(t, out["changes"], "changes"), "; ") != "changed its colour from teal to pink; took away its icon, which was globe" {
+		if row := acctest.Object(t, out["tag"], "tag"); len(calls) != 1 || calls[0].Body != `{"color":"pink","icon":""}` || row["icon"] != nil || row["color"] != "pink" || out["note"] != nil || strings.Join(acctest.Strs(t, out["changes"], "changes"), "; ") != "changed its colour from teal to pink; took away its icon, which was globe" {
 			t.Errorf("a colour changed and an icon taken away = %v, sent %v", out, calls)
 		}
 	})
@@ -270,7 +270,7 @@ func TestTagEdit(t *testing.T) {
 		if out = suite.Call(t, "tag_edit", map[string]any{"tag": 1, "icon": "bolt"}); !strings.Contains(acctest.Str(out["note"]), "the tag is named Critical, is red and has no icon") {
 			t.Errorf("an icon Dockhand did not take = %v", out)
 		}
-		// the icon alone goes by the one call
+		// the icon alone
 		if out = suite.Call(t, "tag_edit", map[string]any{"tag": "web", "icon": ""}); !strings.Contains(acctest.Str(out["note"]), "has the icon globe") || dock.Last(tagChange).Body != `{"icon":""}` {
 			t.Errorf("an icon Dockhand kept = %v", out)
 		}
@@ -280,14 +280,14 @@ func TestTagEdit(t *testing.T) {
 		if msg := suite.CallErr(t, "tag_edit", map[string]any{"tag": "web", "color": "pink"}); !strings.Contains(msg, "the tag web was not changed: the answer did not say that it was") {
 			t.Errorf("a change not said to be done = %q", msg)
 		}
-		if msg := suite.CallErr(t, "tag_edit", map[string]any{"tag": "web", "icon": ""}); !strings.Contains(msg, "the icon of the tag web was not taken away, and anything else asked for was done: the answer did not say that it was") {
+		if msg := suite.CallErr(t, "tag_edit", map[string]any{"tag": "web", "icon": ""}); !strings.Contains(msg, "the tag web was not changed: the answer did not say that it was") {
 			t.Errorf("an icon not said to be taken away = %q", msg)
 		}
 		dock.Fail(tagChange, http.StatusConflict, `A tag named "front" already exists`)
 		if msg := suite.CallErr(t, "tag_edit", map[string]any{"tag": "web", "name": "front"}); !strings.Contains(msg, "the tag web was not changed") || !strings.Contains(msg, "already exists") {
 			t.Errorf("a change Dockhand refuses = %q", msg)
 		}
-		if msg := suite.CallErr(t, "tag_edit", map[string]any{"tag": "web", "icon": ""}); !strings.Contains(msg, "the icon of the tag web was not taken away") {
+		if msg := suite.CallErr(t, "tag_edit", map[string]any{"tag": "web", "icon": ""}); !strings.Contains(msg, "the tag web was not changed") {
 			t.Errorf("an icon Dockhand refuses to take away = %q", msg)
 		}
 	})

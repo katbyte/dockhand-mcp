@@ -119,15 +119,15 @@ func TestEnvEdit(t *testing.T) {
 	if got := acctest.Strs(t, out["changes"], "changes"); !reflect.DeepEqual(got, said) || out["env"] != "edge" || !acctest.IsBool(out["reachable"], true) || out["note"] != nil || strings.Contains(flat(out), "a-new-token") {
 		t.Errorf("an edit = %v", out)
 	}
-	want := map[string]any{"name": "edge", "labels": []any{"lab", "edge"}, "collectActivity": false, "collectMetrics": true, "host": "agent-edge", "port": float64(2377), "protocol": "https", "hawserToken": "a-new-token"}
-	// the address forgotten is a second call, which sends it empty: the first leaves an empty text out and Dockhand would keep it
+	// the address forgotten is sent empty, in the one save
+	want := map[string]any{"name": "edge", "labels": []any{"lab", "edge"}, "publicIp": "", "collectActivity": false, "collectMetrics": true, "host": "agent-edge", "port": float64(2377), "protocol": "https", "hawserToken": "a-new-token"}
 	saves := dock.Requests(save)
-	if len(saves) != 2 || !reflect.DeepEqual(sent(t, saves[0]), want) || saves[1].Body != `{"publicIp":""}` || len(dock.Requests(try)) != 1 {
-		t.Errorf("an edit sent %v, want %v and then the address, empty", saves, want)
+	if len(saves) != 1 || !reflect.DeepEqual(sent(t, saves[0]), want) || len(dock.Requests(try)) != 1 {
+		t.Errorf("an edit sent %v, want %v", saves, want)
 	}
 
 	// what is so already is no change, and one that does not touch how it is reached tries nothing
-	if out = suite.Call(t, "env_edit", map[string]any{"env": "beta", "name": "beta", "labels": []any{"lab"}, "collect_activity": true, "host": "agent-beta", "port": 2376, "protocol": "http", "socket_path": "/var/run/docker.sock"}); len(acctest.Strs(t, out["changes"], "changes")) != 0 || out["note"] != "nothing was done: it is so already" || len(dock.Requests(save)) != 2 {
+	if out = suite.Call(t, "env_edit", map[string]any{"env": "beta", "name": "beta", "labels": []any{"lab"}, "collect_activity": true, "host": "agent-beta", "port": 2376, "protocol": "http", "socket_path": "/var/run/docker.sock"}); len(acctest.Strs(t, out["changes"], "changes")) != 0 || out["note"] != "nothing was done: it is so already" || len(dock.Requests(save)) != 1 {
 		t.Errorf("an edit to what it is = %v", out)
 	}
 	if out = suite.Call(t, "env_edit", map[string]any{"env": "beta", "labels": []any{}, "socket_path": "/run/docker.sock"}); out["reachable"] == nil || !reflect.DeepEqual(sent(t, dock.Last(save)), map[string]any{"labels": []any{}, "socketPath": "/run/docker.sock"}) {
@@ -162,19 +162,6 @@ func TestEnvEdit(t *testing.T) {
 			t.Errorf("%s = %q, want it to say %q", tc.why, msg, tc.want)
 		}
 	}
-
-	// the rest is saved and the address is not forgotten: said as it is
-	asked := 0
-	dock.Then(save, func(dockhandtest.Request) {
-		asked++
-		if asked == 2 {
-			dock.Fail(save, http.StatusInternalServerError, "Failed to update environment")
-		}
-	})
-	if msg := suite.CallErr(t, "env_edit", map[string]any{"env": "beta", "public_ip": " "}); !strings.Contains(msg, "beta was changed, and its public address was not forgotten") {
-		t.Errorf("an address Dockhand would not forget = %q", msg)
-	}
-	dock.Then(save, nil)
 
 	dock.Fail(save, http.StatusConflict, "Cannot rename: /app/data/stacks/edge already exists")
 	if msg := suite.CallErr(t, "env_edit", map[string]any{"env": "beta", "name": "edge"}); !strings.Contains(msg, "beta was not changed") || !strings.Contains(msg, "already exists") {

@@ -629,7 +629,7 @@ func (w *World) MirrorBackupImage(ctx context.Context) error {
 			return nil //nolint:nilerr // the mirror is behind: the image is pulled from where Dockhand names it
 		}
 	}
-	if _, err := w.Dock.SaveGeneralSettings(ctx, map[string]any{"defaultBackupImage": mirror + image}); err != nil {
+	if _, err := w.Dock.PostSettingsGeneral(ctx, dockhand.PostSettingsGeneralRequest{DefaultBackupImage: new(mirror + image)}); err != nil {
 		return fmt.Errorf("the image backups are run from could not be set to the mirror's: %w", err)
 	}
 

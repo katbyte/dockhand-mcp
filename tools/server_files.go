@@ -12,6 +12,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/katbyte/dockhand-mcp/sdk/dockhand"
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -41,14 +42,15 @@ func registerServerFileTools(r *registry) {
 		Modified string `json:"modified,omitempty" jsonschema:"when it last changed"`
 	}
 	type serverFilesIn struct {
-		Path  string `json:"path,omitempty"  jsonschema:"the directory to list, from the root of Dockhand's own filesystem; left out, the root itself"`
-		Limit int    `json:"limit,omitempty" jsonschema:"the most entries to list, 200 unless given; total counts every one"`
+		Path   string `json:"path,omitempty"   jsonschema:"the directory to list, from the root of Dockhand's own filesystem; left out, the root itself"`
+		Limit  int    `json:"limit,omitempty"  jsonschema:"the most entries to list, 200 unless given; total counts every one"`
+		Offset int    `json:"offset,omitempty" jsonschema:"rows to skip: a previous page's next_offset"`
 	}
 	type serverFilesOut struct {
-		Path    string        `json:"path"           jsonschema:"the directory that was listed"`
-		Entries []serverEntry `json:"entries"        jsonschema:"what is in it, directories first and then by name; what Dockhand keeps to itself is left out"`
-		Total   int           `json:"total"          jsonschema:"how many entries it has that Dockhand shows"`
-		Note    string        `json:"note,omitempty"`
+		Path    string        `json:"path"    jsonschema:"the directory that was listed"`
+		Entries []serverEntry `json:"entries" jsonschema:"what is in it, directories first and then by name; what Dockhand keeps to itself is left out"`
+		mcpregistry.PageOut
+		Note string `json:"note,omitempty"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "server_files",
@@ -82,10 +84,8 @@ func registerServerFileTools(r *registry) {
 		slices.SortStableFunc(out.Entries, func(a, b serverEntry) int {
 			return cmp.Or(cmp.Compare(b2i(a.Type != "directory"), b2i(b.Type != "directory")), cmp.Compare(a.Name, b.Name))
 		})
-		out.Total = len(out.Entries)
-		if limit := cmp.Or(in.Limit, defaultEntries); out.Total > limit {
-			out.Entries = out.Entries[:limit]
-			out.Note = fmt.Sprintf("the directory has %d entries and the first %d are listed: raise limit for more", out.Total, limit)
+		if out.Entries, out.PageOut = pageOf(out.Entries, in.Limit, in.Offset, defaultEntries); out.NextOffset > 0 {
+			out.Note = fmt.Sprintf("the directory has %d entries and %s are listed: %s", out.Total, shown(out.PageOut, len(out.Entries)), readOn(out.PageOut))
 		}
 
 		return nil, out, nil
@@ -145,7 +145,7 @@ func registerServerFileTools(r *registry) {
 		}
 		out.Chars, out.Modified = utf8.RuneCountInString(text), when(read.Answer.Mtime)
 		if limit := cmp.Or(in.MaxChars, defaultFileChars); out.Chars > limit {
-			text, out.Truncated = string([]rune(text)[:limit]), true
+			text, out.Truncated = firstChars(text, limit), true
 			out.Note = fmt.Sprintf("the file is %d characters and its first %d are given: raise max_chars for more", out.Chars, limit)
 		}
 		out.Content = text

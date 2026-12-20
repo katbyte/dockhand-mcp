@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Long lists can be read a page at a time.** Pass an answer's `next_offset` as `offset` for the next.
+
+### Changed
+
+- **The server holds over a quarter less memory idle.** Built on go-kt 0.9.8 and pandorest 0.17.0.
+- **A big vulnerability export takes 4 MB to answer, not 60.**
+- **A change that clears a value is one save**, so it can no longer end half done.
+- **Go client: the extra calls for clearing a value are gone.** A change sends an empty text, a 0 or a null itself.
+
 ## 0.3.0 (2026-12-12)
 
 ### Changed

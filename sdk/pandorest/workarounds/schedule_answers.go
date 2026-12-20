@@ -3,6 +3,7 @@ package workarounds
 import (
 	"errors"
 
+	pandorest "github.com/katbyte/pandorest/importer/workarounds"
 	"github.com/katbyte/pandorest/openapi"
 )
 
@@ -39,23 +40,16 @@ func (scheduleAnswers) Bug() string {
 }
 
 func (scheduleAnswers) Apply(spec *openapi.Spec) error {
-	list, err := answerOf(spec, "/api/schedules")
-	if err != nil {
+	if err := pandorest.AddProperties(spec, map[string]map[string]*openapi.Schema{"GET /api/schedules schedules[]": {
+		"description":      said(text(), "what the schedule does, in words; null for a container's update"),
+		"environmentName":  text(),
+		"scheduleType":     said(text(), "how its time was given: daily, weekly or custom"),
+		"pruneMode":        said(text(), "for an image prune: dangling or all"),
+		"lastExecution":    said(scheduleRun(), "its latest run, with what it logged; null for one that has never run"),
+		"recentExecutions": said(listOf(scheduleRun()), "its latest few runs, the latest first"),
+	}}); err != nil {
 		return err
 	}
-	if list.Properties["schedules"] == nil || list.Properties["schedules"].Items == nil || list.Properties["schedules"].Items.Properties == nil {
-		return errors.New("GET /api/schedules no longer declares a list of schedules")
-	}
-	schedule := list.Properties["schedules"].Items
-	if schedule.Properties["lastExecution"] != nil {
-		return errors.New("GET /api/schedules now declares a schedule's lastExecution, so the record may be whole")
-	}
-	schedule.Properties["description"] = said(text(), "what the schedule does, in words; null for a container's update")
-	schedule.Properties["environmentName"] = text()
-	schedule.Properties["scheduleType"] = said(text(), "how its time was given: daily, weekly or custom")
-	schedule.Properties["pruneMode"] = said(text(), "for an image prune: dangling or all")
-	schedule.Properties["lastExecution"] = said(scheduleRun(), "its latest run, with what it logged; null for one that has never run")
-	schedule.Properties["recentExecutions"] = said(listOf(scheduleRun()), "its latest few runs, the latest first")
 
 	runs, err := answerOf(spec, "/api/schedules/executions")
 	if err != nil {

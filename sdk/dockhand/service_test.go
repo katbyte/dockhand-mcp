@@ -2,6 +2,7 @@ package dockhand
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -65,36 +66,6 @@ func TestNewWithoutLogin(t *testing.T) {
 
 	if _, err := NewWithoutLogin("dockhand:3000"); err == nil || !strings.Contains(err.Error(), "http://dockhand:3000") {
 		t.Errorf("an address that is none = %v, want it refused with an example of one", err)
-	}
-}
-
-func TestForgetEnvironmentPublicIP(t *testing.T) {
-	t.Parallel()
-
-	var method, path, body string
-	srv := answering(t, func(w http.ResponseWriter, r *http.Request) {
-		sent, _ := io.ReadAll(r.Body)
-		method, path, body = r.Method, r.URL.Path, string(sent)
-		if strings.HasSuffix(r.URL.Path, "/9") {
-			w.WriteHeader(http.StatusNotFound)
-			_, _ = w.Write([]byte(`{"error":"Environment not found"}`))
-
-			return
-		}
-		_, _ = w.Write([]byte(`{"id":2,"name":"beta","publicIp":null}`))
-	})
-	c, err := NewWithoutLogin(srv.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	// the one thing sent is the address, empty, which the generated call leaves out
-	forgot, err := c.ForgetEnvironmentPublicIP(context.Background(), 2)
-	if err != nil || method != http.MethodPut || path != "/api/environments/2" || body != `{"publicIp":""}` || forgot.Answer.Name != "beta" || forgot.Answer.PublicIp != "" {
-		t.Errorf("forgetting sent %s %s %s and answered %+v, %v", method, path, body, forgot.Answer, err)
-	}
-	if _, err := c.ForgetEnvironmentPublicIP(context.Background(), 9); !client.IsNotFound(err) {
-		t.Errorf("forgetting the address of an environment there is none of = %v", err)
 	}
 }
 
@@ -266,423 +237,63 @@ func TestTheTraceHoldsNoSecret(t *testing.T) {
 	}
 }
 
-func TestForgetRegistryCredentials(t *testing.T) {
+// TestEmptiesAndNullsAreSent holds the client to how Dockhand is told to forget something: it keeps what a change leaves out, so an empty text, a 0
+// or a null has to be sent as one, and nothing else beside it.
+func TestEmptiesAndNullsAreSent(t *testing.T) {
 	t.Parallel()
 
-	var method, path, body string
+	var mu sync.Mutex
+	var sent string
 	srv := answering(t, func(w http.ResponseWriter, r *http.Request) {
-		sent, _ := io.ReadAll(r.Body)
-		method, path, body = r.Method, r.URL.Path, string(sent)
-		if strings.HasSuffix(r.URL.Path, "/9") {
-			w.WriteHeader(http.StatusNotFound)
-			_, _ = w.Write([]byte(`{"error":"Registry not found"}`))
-
-			return
+		body, _ := io.ReadAll(r.Body)
+		var fields any
+		_ = json.Unmarshal(body, &fields)
+		ordered, _ := json.Marshal(fields)
+		mu.Lock()
+		sent = r.Method + " " + r.URL.EscapedPath() + "?" + r.URL.RawQuery + " " + string(ordered)
+		mu.Unlock()
+		_, _ = w.Write([]byte(`{}`))
+	})
+	c, err := NewWithoutLogin(srv.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	// sends checks a call sent what is wanted, and nothing else
+	sends := func(what, want string) func(any, error) {
+		return func(_ any, err error) {
+			t.Helper()
+			mu.Lock()
+			got := sent
+			mu.Unlock()
+			switch {
+			case err != nil:
+				t.Errorf("forgetting %s: %v", what, err)
+			case got != want:
+				t.Errorf("forgetting %s sent\n%s\nwant\n%s", what, got, want)
+			default:
+			}
 		}
-		_, _ = w.Write([]byte(`{"id":2,"name":"mirror","url":"https://mirror.example","username":null,"isDefault":false,"hasCredentials":false}`))
-	})
-	c, err := NewWithoutLogin(srv.URL)
-	if err != nil {
-		t.Fatal(err)
 	}
 
-	// the name and password go empty, which the generated call leaves out, beside the name and address a change must carry
-	forgot, err := c.ForgetRegistryCredentials(context.Background(), 2, "mirror", "https://mirror.example")
-	if err != nil || method != http.MethodPut || path != "/api/registries/2" || body != `{"name":"mirror","password":"","url":"https://mirror.example","username":""}` || forgot.Answer.Name != "mirror" || forgot.Answer.Username != "" || forgot.Answer.HasCredentials {
-		t.Errorf("forgetting sent %s %s %s and answered %+v, %v", method, path, body, forgot.Answer, err)
-	}
-	if _, err := c.ForgetRegistryCredentials(context.Background(), 9, "mirror", "https://mirror.example"); !client.IsNotFound(err) {
-		t.Errorf("forgetting the credentials of a registry there is none of = %v", err)
-	}
-}
-
-func TestSaveGeneralSettings(t *testing.T) {
-	t.Parallel()
-
-	var method, path, body string
-	fail := false
-	srv := answering(t, func(w http.ResponseWriter, r *http.Request) {
-		sent, _ := io.ReadAll(r.Body)
-		method, path, body = r.Method, r.URL.Path, string(sent)
-		if fail {
-			w.WriteHeader(http.StatusInternalServerError)
-			_, _ = w.Write([]byte(`{"error":"Failed to save general settings"}`))
-
-			return
-		}
-		_, _ = w.Write([]byte(`{"scanRetentionGraceDays":0,"primaryStackLocation":null,"externalStackPaths":["/srv/stacks"],"showWhatsNew":false,"defaultTimezone":"UTC"}`))
-	})
-	c, err := NewWithoutLogin(srv.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	// a number that is 0, a text that is empty and a switch that is off are each sent as they are, which the generated call leaves out
-	saved, err := c.SaveGeneralSettings(context.Background(), map[string]any{"scanRetentionGraceDays": 0, "primaryStackLocation": "", "externalStackPaths": []string{"/srv/stacks"}, "showWhatsNew": false})
-	if err != nil || method != http.MethodPost || path != "/api/settings/general" || body != `{"externalStackPaths":["/srv/stacks"],"primaryStackLocation":"","scanRetentionGraceDays":0,"showWhatsNew":false}` {
-		t.Fatalf("saving sent %s %s %s, %v", method, path, body, err)
-	}
-	if saved.Answer.ScanRetentionGraceDays != 0 || saved.Answer.PrimaryStackLocation != "" || len(saved.Answer.ExternalStackPaths) != 1 || saved.Answer.ShowWhatsNew || saved.Answer.DefaultTimezone != "UTC" {
-		t.Errorf("saving answered %+v", saved.Answer)
-	}
-
-	// a save Dockhand says failed is an error, whatever it kept of it
-	fail = true
-	if _, err := c.SaveGeneralSettings(context.Background(), map[string]any{"defaultTimezone": "Nowhere/Atall"}); err == nil || !strings.Contains(err.Error(), "Failed to save general settings") {
-		t.Errorf("a save that failed = %v", err)
-	}
-}
-
-func TestForgetUserDetails(t *testing.T) {
-	t.Parallel()
-
-	var method, path, body string
-	srv := answering(t, func(w http.ResponseWriter, r *http.Request) {
-		sent, _ := io.ReadAll(r.Body)
-		method, path, body = r.Method, r.URL.Path, string(sent)
-		if strings.HasSuffix(r.URL.Path, "/9") {
-			w.WriteHeader(http.StatusNotFound)
-			_, _ = w.Write([]byte(`{"error":"User not found"}`))
-
-			return
-		}
-		_, _ = w.Write([]byte(`{"id":2,"username":"second","email":null,"displayName":null,"mfaEnabled":false,"isAdmin":true,"isActive":true,"lastLogin":null,"createdAt":"2026-01-02 03:04:05","updatedAt":"2026-01-02T03:04:06.000Z"}`))
-	})
-	c, err := NewWithoutLogin(srv.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	// each goes empty, which the generated call leaves out, and only the one asked for is sent
-	forgot, err := c.ForgetUserDetails(context.Background(), 2, true, true)
-	if err != nil || method != http.MethodPut || path != "/api/users/2" || body != `{"displayName":"","email":""}` || forgot.Answer.Username != "second" || forgot.Answer.Email != "" || forgot.Answer.DisplayName != "" {
-		t.Errorf("forgetting both sent %s %s %s and answered %+v, %v", method, path, body, forgot.Answer, err)
-	}
-	if _, err := c.ForgetUserDetails(context.Background(), 2, true, false); err != nil || body != `{"email":""}` {
-		t.Errorf("forgetting the email alone sent %s, %v", body, err)
-	}
-	if _, err := c.ForgetUserDetails(context.Background(), 2, false, true); err != nil || body != `{"displayName":""}` {
-		t.Errorf("forgetting the display name alone sent %s, %v", body, err)
-	}
-	if _, err := c.ForgetUserDetails(context.Background(), 9, true, false); !client.IsNotFound(err) {
-		t.Errorf("forgetting the details of a user there is none of = %v", err)
-	}
-}
-
-func TestNeverEndSessionsAndForgetOidcAdminClaim(t *testing.T) {
-	t.Parallel()
-
-	var method, path, body string
-	srv := answering(t, func(w http.ResponseWriter, r *http.Request) {
-		sent, _ := io.ReadAll(r.Body)
-		method, path, body = r.Method, r.URL.Path, string(sent)
-		switch {
-		case strings.HasSuffix(r.URL.Path, "/9"):
-			w.WriteHeader(http.StatusNotFound)
-			_, _ = w.Write([]byte(`{"error":"OIDC configuration not found"}`))
-		case strings.Contains(r.URL.Path, "/oidc/"):
-			_, _ = w.Write([]byte(`{"id":2,"name":"company","enabled":true,"issuerUrl":"https://sso.example","clientId":"dockhand","clientSecret":"********","adminClaim":null,"adminValue":null,"roleMappingsClaim":"groups"}`))
-		default:
-			_, _ = w.Write([]byte(`{"id":1,"authEnabled":true,"defaultProvider":"local","sessionTimeout":0}`))
-		}
-	})
-	c, err := NewWithoutLogin(srv.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	// a time of 0 is sent as it is, which the generated call leaves out
-	never, err := c.NeverEndSessions(context.Background())
-	if err != nil || method != http.MethodPut || path != "/api/auth/settings" || body != `{"sessionTimeout":0}` || never.Answer.SessionTimeout != 0 || !never.Answer.AuthEnabled {
-		t.Errorf("never ending a session sent %s %s %s and answered %+v, %v", method, path, body, never.Answer, err)
-	}
-
-	// the claim and its value go empty together
-	forgot, err := c.ForgetOidcAdminClaim(context.Background(), 2)
-	if err != nil || method != http.MethodPut || path != "/api/auth/oidc/2" || body != `{"adminClaim":"","adminValue":""}` || forgot.Answer.Name != "company" || forgot.Answer.AdminClaim != "" || forgot.Answer.RoleMappingsClaim != "groups" {
-		t.Errorf("forgetting the claim sent %s %s %s and answered %+v, %v", method, path, body, forgot.Answer, err)
-	}
-	if _, err := c.ForgetOidcAdminClaim(context.Background(), 9); !client.IsNotFound(err) {
-		t.Errorf("forgetting the claim of a provider there is none of = %v", err)
-	}
-}
-
-func TestForgetTagIcon(t *testing.T) {
-	t.Parallel()
-
-	var method, path, body string
-	srv := answering(t, func(w http.ResponseWriter, r *http.Request) {
-		sent, _ := io.ReadAll(r.Body)
-		method, path, body = r.Method, r.URL.Path, string(sent)
-		if strings.HasSuffix(r.URL.Path, "/abc") || strings.HasSuffix(r.URL.Path, "/0") {
-			w.WriteHeader(http.StatusBadRequest)
-			_, _ = w.Write([]byte(`{"error":"Invalid tag id"}`))
-
-			return
-		}
-		_, _ = w.Write([]byte(`{"success":true}`))
-	})
-	c, err := NewWithoutLogin(srv.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	// the icon is sent empty, which the generated call leaves out
-	forgot, err := c.ForgetTagIcon(context.Background(), 7)
-	if err != nil || method != http.MethodPut || path != "/api/tags/7" || body != `{"icon":""}` || !forgot.Answer.Success || forgot.HttpResponse == nil {
-		t.Errorf("forgetting an icon sent %s %s %s and answered %+v, %v", method, path, body, forgot.Answer, err)
-	}
-	if refused, err := c.ForgetTagIcon(context.Background(), 0); client.StatusCode(err) != http.StatusBadRequest || refused.Answer != nil || refused.HttpResponse == nil {
-		t.Errorf("forgetting the icon of a tag there is none of = %+v, %v", refused, err)
-	}
-}
-
-func TestForgetConfigSetDescription(t *testing.T) {
-	t.Parallel()
-
-	var method, path, body string
-	srv := answering(t, func(w http.ResponseWriter, r *http.Request) {
-		sent, _ := io.ReadAll(r.Body)
-		method, path, body = r.Method, r.URL.Path, string(sent)
-		if strings.HasSuffix(r.URL.Path, "/9") {
-			w.WriteHeader(http.StatusNotFound)
-			_, _ = w.Write([]byte(`{"error":"Config set not found"}`))
-
-			return
-		}
-		_, _ = w.Write([]byte(`{"id":4,"name":"web","description":null,"envVars":[{"key":"MODE","value":"demo"}],"labels":null,"ports":[],"volumes":[],"networkMode":"bridge","restartPolicy":"no","createdAt":"2026-10-10 20:01:30","updatedAt":"2026-10-10T20:01:31.160Z"}`))
-	})
-	c, err := NewWithoutLogin(srv.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	// the description is sent empty, which the generated call leaves out
-	forgot, err := c.ForgetConfigSetDescription(context.Background(), 4)
-	if err != nil || method != http.MethodPut || path != "/api/config-sets/4" || body != `{"description":""}` || forgot.Answer.Name != "web" || forgot.Answer.Description != "" || len(forgot.Answer.EnvVars) != 1 || forgot.Answer.Labels != nil || forgot.HttpResponse == nil {
-		t.Errorf("forgetting a description sent %s %s %s and answered %+v, %v", method, path, body, forgot.Answer, err)
-	}
-	if refused, err := c.ForgetConfigSetDescription(context.Background(), 9); !client.IsNotFound(err) || refused.Answer != nil || refused.HttpResponse == nil {
-		t.Errorf("forgetting the description of a set there is none of = %+v, %v", refused, err)
-	}
-}
-
-func TestForgetNavigationPages(t *testing.T) {
-	t.Parallel()
-
-	var method, path, query, body string
-	srv := answering(t, func(w http.ResponseWriter, r *http.Request) {
-		sent, _ := io.ReadAll(r.Body)
-		method, path, query, body = r.Method, r.URL.Path, r.URL.RawQuery, string(sent)
-		_, _ = w.Write([]byte(`{"success":true,"global":{"landingPage":null,"envClickPage":"logs"}}`))
-	})
-	c, err := NewWithoutLogin(srv.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	// each page named is sent as nothing, which the generated call leaves out, and only for everyone: a token may change no user's own
-	forgot, err := c.ForgetNavigationPages(context.Background(), true, false)
-	if err != nil || method != http.MethodPut || path != "/api/settings/navigation" || query != "scope=global" || body != `{"landingPage":null}` || !forgot.Answer.Success || forgot.Answer.Global == nil || forgot.Answer.Global.LandingPage != "" || forgot.Answer.Global.EnvClickPage != "logs" {
-		t.Errorf("forgetting the landing page sent %s %s?%s %s and answered %+v, %v", method, path, query, body, forgot.Answer, err)
-	}
-	if _, err = c.ForgetNavigationPages(context.Background(), true, true); err != nil || body != `{"envClickPage":null,"landingPage":null}` {
-		t.Errorf("forgetting both pages sent %s, %v", body, err)
-	}
-}
-
-func TestSetLogFavorites(t *testing.T) {
-	t.Parallel()
-
-	var method, path, body string
-	srv := answering(t, func(w http.ResponseWriter, r *http.Request) {
-		sent, _ := io.ReadAll(r.Body)
-		method, path, body = r.Method, r.URL.Path, string(sent)
-		if strings.Contains(body, `"environmentId":9`) {
-			w.WriteHeader(http.StatusInternalServerError)
-			_, _ = w.Write([]byte(`{"error":"Failed to update favorites"}`))
-
-			return
-		}
-		_, _ = w.Write([]byte(`{"favorites":["loose",{"name":"front","containers":["web-1"]}]}`))
-	})
-	c, err := NewWithoutLogin(srv.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	// names and groups go together in the one list, and none at all is sent as an empty list
-	set, err := c.SetLogFavorites(context.Background(), 1, []any{"loose", map[string]any{"name": "front", "containers": []string{"web-1"}}})
-	if err != nil || method != http.MethodPost || path != "/api/preferences/favorites" || body != `{"action":"reorder","environmentId":1,"favorites":["loose",{"containers":["web-1"],"name":"front"}]}` || len(set.Answer.Favorites) != 2 || set.Answer.Favorites[0] != "loose" {
-		t.Errorf("setting the favourites sent %s %s %s and answered %+v, %v", method, path, body, set.Answer, err)
-	}
-	if _, err = c.SetLogFavorites(context.Background(), 1, nil); err != nil || body != `{"action":"reorder","environmentId":1,"favorites":[]}` {
-		t.Errorf("setting no favourites sent %s, %v", body, err)
-	}
-	if refused, err := c.SetLogFavorites(context.Background(), 9, nil); client.StatusCode(err) != http.StatusInternalServerError || refused.Answer != nil {
-		t.Errorf("the favourites of an environment there is none of = %+v, %v", refused, err)
-	}
-}
-
-func TestForgetStackSecretProvider(t *testing.T) {
-	t.Parallel()
-
-	var method, path, query, body string
-	srv := answering(t, func(w http.ResponseWriter, r *http.Request) {
-		sent, _ := io.ReadAll(r.Body)
-		method, path, query, body = r.Method, r.URL.EscapedPath(), r.URL.RawQuery, string(sent)
-		if strings.Contains(path, "nope") {
-			w.WriteHeader(http.StatusNotFound)
-			_, _ = w.Write([]byte(`{"error":"Stack not found"}`))
-
-			return
-		}
-		_, _ = w.Write([]byte(`{"success":true}`))
-	})
-	c, err := NewWithoutLogin(srv.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	// the provider is sent as nothing, which the generated call leaves out, with the file Dockhand will not save a stack without
-	saved, err := c.ForgetStackSecretProvider(context.Background(), "a web", "services: {}\n", 2)
-	if err != nil || method != http.MethodPut || path != "/api/stacks/a%20web/compose" || query != "env=2" || body != `{"content":"services: {}\n","secretProviderId":null}` || !saved.Answer.Success {
-		t.Errorf("taking a stack off its provider sent %s %s?%s %s and answered %+v, %v", method, path, query, body, saved.Answer, err)
-	}
-	if _, err = c.ForgetStackSecretProvider(context.Background(), "nope", "x", 1); err == nil || !strings.Contains(err.Error(), "Stack not found") {
-		t.Errorf("a stack there is none of = %v", err)
-	}
-}
-
-func TestForgetGitStackSettings(t *testing.T) {
-	t.Parallel()
-
-	var method, path, body string
-	srv := answering(t, func(w http.ResponseWriter, r *http.Request) {
-		sent, _ := io.ReadAll(r.Body)
-		method, path, body = r.Method, r.URL.EscapedPath(), string(sent)
-		if strings.HasSuffix(path, "/9") {
-			w.WriteHeader(http.StatusNotFound)
-			_, _ = w.Write([]byte(`{"error":"Git stack not found"}`))
-
-			return
-		}
-		_, _ = w.Write([]byte(`{"id":4,"stackName":"web","branch":null,"webhookEnabled":false}`))
-	})
-	c, err := NewWithoutLogin(srv.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	// each setting named is sent as nothing, which the generated call leaves out, and the ones not named are not sent at all
-	saved, err := c.ForgetGitStackSettings(context.Background(), 4, GitStackSettings{Branch: true, SecretProvider: true})
-	if err != nil || method != http.MethodPut || path != "/api/git/stacks/4" || body != `{"branch":null,"secretProviderId":null}` || saved.Answer.StackName != "web" {
-		t.Errorf("taking a git stack's branch and provider away sent %s %s %s and answered %+v, %v", method, path, body, saved.Answer, err)
-	}
-	if _, err = c.ForgetGitStackSettings(context.Background(), 4, GitStackSettings{EnvFilePath: true, ContextDir: true}); err != nil || body != `{"contextDir":null,"envFilePath":null}` {
-		t.Errorf("taking a git stack's two paths away sent %s, %v", body, err)
-	}
-
-	// a webhook's secret goes only with the webhook switched off, which Dockhand refuses otherwise
-	if _, err = c.ForgetGitStackSettings(context.Background(), 4, GitStackSettings{Webhook: true}); err != nil || body != `{"webhookEnabled":false,"webhookSecret":null}` {
-		t.Errorf("taking a git stack's webhook away sent %s, %v", body, err)
-	}
-	if _, err = c.ForgetGitStackSettings(context.Background(), 9, GitStackSettings{Branch: true}); err == nil || !strings.Contains(err.Error(), "Git stack not found") {
-		t.Errorf("a git stack there is none of = %v", err)
-	}
-}
-
-func TestForgetGitRepositoryCredential(t *testing.T) {
-	t.Parallel()
-
-	var method, path, body string
-	srv := answering(t, func(w http.ResponseWriter, r *http.Request) {
-		sent, _ := io.ReadAll(r.Body)
-		method, path, body = r.Method, r.URL.EscapedPath(), string(sent)
-		if strings.HasSuffix(path, "/9") {
-			w.WriteHeader(http.StatusNotFound)
-			_, _ = w.Write([]byte(`{"error":"Repository not found"}`))
-
-			return
-		}
-		_, _ = w.Write([]byte(`{"id":2,"name":"app","url":"http://git.example/app.git","branch":"main","credentialId":null}`))
-	})
-	c, err := NewWithoutLogin(srv.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	// the credential is sent as nothing, which the generated call leaves out
-	saved, err := c.ForgetGitRepositoryCredential(context.Background(), 2)
-	if err != nil || method != http.MethodPut || path != "/api/git/repositories/2" || body != `{"credentialId":null}` || saved.Answer.Name != "app" || saved.Answer.CredentialId != 0 {
-		t.Errorf("taking a repository's credential away sent %s %s %s and answered %+v, %v", method, path, body, saved.Answer, err)
-	}
-	if _, err = c.ForgetGitRepositoryCredential(context.Background(), 9); err == nil || !strings.Contains(err.Error(), "Repository not found") {
-		t.Errorf("a repository there is none of = %v", err)
-	}
-}
-
-func TestForgetBackupConfigSchedule(t *testing.T) {
-	t.Parallel()
-
-	var method, path, body string
-	srv := answering(t, func(w http.ResponseWriter, r *http.Request) {
-		sent, _ := io.ReadAll(r.Body)
-		method, path, body = r.Method, r.URL.EscapedPath(), string(sent)
-		if strings.HasSuffix(path, "/9") {
-			w.WriteHeader(http.StatusNotFound)
-			_, _ = w.Write([]byte(`{"error":"Config not found"}`))
-
-			return
-		}
-		_, _ = w.Write([]byte(`{"id":4,"type":"container","targetName":"web","schedule":"","retention":"{\"keepLast\":3}"}`))
-	})
-	c, err := NewWithoutLogin(srv.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	// the schedule is sent empty, which the generated call leaves out, with what is still to be kept beside it
-	saved, err := c.ForgetBackupConfigSchedule(context.Background(), 4, &PutBackupConfigsByIdRequestRetention{KeepLast: 3})
-	if err != nil || method != http.MethodPut || path != "/api/backup/configs/4" || body != `{"retention":{"keepLast":3},"schedule":""}` || saved.Answer.TargetName != "web" || saved.Answer.Schedule != "" || saved.Answer.Retention != `{"keepLast":3}` {
-		t.Errorf("clearing a backup's schedule sent %s %s %s and answered %+v, %v", method, path, body, saved.Answer, err)
-	}
-
-	// with nothing to keep, that is said too, which is what has Dockhand keep every snapshot whether or not there was a schedule to clear
-	if _, err = c.ForgetBackupConfigSchedule(context.Background(), 4, nil); err != nil || body != `{"retention":null,"schedule":""}` {
-		t.Errorf("clearing a backup's schedule and what it keeps sent %s, %v", body, err)
-	}
-	if _, err = c.ForgetBackupConfigSchedule(context.Background(), 9, nil); err == nil || !strings.Contains(err.Error(), "Config not found") {
-		t.Errorf("a backup configuration there is none of = %v", err)
-	}
-}
-
-func TestForgetBackupDestinationFlags(t *testing.T) {
-	t.Parallel()
-
-	var method, path, body string
-	srv := answering(t, func(w http.ResponseWriter, r *http.Request) {
-		sent, _ := io.ReadAll(r.Body)
-		method, path, body = r.Method, r.URL.EscapedPath(), string(sent)
-		if strings.HasSuffix(path, "/9") {
-			w.WriteHeader(http.StatusNotFound)
-			_, _ = w.Write([]byte(`{"error":"Destination not found"}`))
-
-			return
-		}
-		_, _ = w.Write([]byte(`{"id":2,"name":"offsite","repository":"s3:s3.example/backups","flags":"{\"backup\":\"\",\"restore\":\"--verify\"}","backupFlags":"","restoreFlags":"--verify"}`))
-	})
-	c, err := NewWithoutLogin(srv.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	// the flags named are sent empty, which the generated call leaves out, and the ones not named are not sent at all
-	saved, err := c.ForgetBackupDestinationFlags(context.Background(), 2, BackupDestinationFlags{Backup: true})
-	if err != nil || method != http.MethodPut || path != "/api/backup/destinations/2" || body != `{"backupFlags":""}` || saved.Answer.Name != "offsite" || saved.Answer.BackupFlags != "" || saved.Answer.RestoreFlags != "--verify" {
-		t.Errorf("clearing a destination's flags sent %s %s %s and answered %+v, %v", method, path, body, saved.Answer, err)
-	}
-	if _, err = c.ForgetBackupDestinationFlags(context.Background(), 9, BackupDestinationFlags{Restore: true}); err == nil || !strings.Contains(err.Error(), "Destination not found") || body != `{"restoreFlags":""}` {
-		t.Errorf("a destination there is none of = %v, having sent %s", err, body)
-	}
+	sends("an environment's public address", `PUT /api/environments/2? {"publicIp":""}`)(c.PutEnvironmentsById(ctx, 2, PutEnvironmentsByIdRequest{PublicIp: new("")}))
+	sends("a registry's credentials, beside the name and address a change must carry", `PUT /api/registries/2? {"name":"mirror","password":"","url":"https://mirror.example","username":""}`)(c.PutRegistriesById(ctx, 2, PutRegistriesByIdRequest{Name: "mirror", Url: "https://mirror.example", Username: new(""), Password: new("")}))
+	sends("general settings, only the ones named", `POST /api/settings/general? {"externalStackPaths":["/srv/stacks"],"primaryStackLocation":"","scanRetentionGraceDays":0,"showWhatsNew":false}`)(c.PostSettingsGeneral(ctx, PostSettingsGeneralRequest{ScanRetentionGraceDays: new(0), PrimaryStackLocation: new(""), ExternalStackPaths: []string{"/srv/stacks"}, ShowWhatsNew: new(false)}))
+	sends("no general setting", `POST /api/settings/general? {}`)(c.PostSettingsGeneral(ctx, PostSettingsGeneralRequest{}))
+	sends("a user's email and display name", `PUT /api/users/2? {"displayName":"","email":""}`)(c.PutUsersById(ctx, 2, PutUsersByIdRequest{Email: new(""), DisplayName: new("")}))
+	sends("a session that never ends", `PUT /api/auth/settings? {"sessionTimeout":0}`)(c.PutAuthSettings(ctx, PutAuthSettingsRequest{SessionTimeout: new(0)}))
+	sends("a provider's administrator claim and value", `PUT /api/auth/oidc/2? {"adminClaim":"","adminValue":""}`)(c.PutAuthOidcById(ctx, 2, PutAuthOidcByIdRequest{AdminClaim: new(""), AdminValue: new("")}))
+	sends("a tag's icon", `PUT /api/tags/7? {"icon":""}`)(c.PutTagsById(ctx, 7, PutTagsByIdRequest{Icon: new("")}))
+	sends("a config set's description", `PUT /api/config-sets/4? {"description":""}`)(c.PutConfigSetsById(ctx, 4, PutConfigSetsByIdRequest{Description: new("")}))
+	sends("the landing page, for everyone", `PUT /api/settings/navigation?scope=global {"landingPage":null}`)(c.PutSettingsNavigation(ctx, PutSettingsNavigationRequest{LandingPage: client.Null[string]()}, PutSettingsNavigationOptions{Scope: "global"}))
+	sends("log favourites, names and groups in one list", `POST /api/preferences/favorites? {"action":"reorder","environmentId":1,"favorites":["loose",{"containers":["web-1"],"name":"front"}]}`)(c.PostPreferencesFavorites(ctx, PostPreferencesFavoritesRequest{Action: "reorder", EnvironmentId: 1, Favorites: []any{"loose", map[string]any{"name": "front", "containers": []string{"web-1"}}}}))
+	sends("no log favourites", `POST /api/preferences/favorites? {"action":"reorder","environmentId":1,"favorites":[]}`)(c.PostPreferencesFavorites(ctx, PostPreferencesFavoritesRequest{Action: "reorder", EnvironmentId: 1, Favorites: []any{}}))
+	sends("a stack's secret provider, with the file Dockhand will not save a stack without", `PUT /api/stacks/a%20web/compose?env=2 {"content":"services: {}\n","secretProviderId":null}`)(c.PutStacksByNameCompose(ctx, "a web", PutStacksByNameComposeRequest{Content: "services: {}\n", SecretProviderId: client.Null[SecretProviderID]()}, PutStacksByNameComposeOptions{Env: 2}))
+	sends("a git stack's branch and provider", `PUT /api/git/stacks/4? {"branch":null,"secretProviderId":null}`)(c.PutGitStacksById(ctx, 4, PutGitStacksByIdRequest{Branch: client.Null[string](), SecretProviderId: client.Null[SecretProviderID]()}))
+	sends("a git stack's two paths", `PUT /api/git/stacks/4? {"contextDir":null,"envFilePath":null}`)(c.PutGitStacksById(ctx, 4, PutGitStacksByIdRequest{EnvFilePath: client.Null[string](), ContextDir: client.Null[string]()}))
+	sends("a git stack's webhook secret, with the webhook switched off", `PUT /api/git/stacks/4? {"webhookEnabled":false,"webhookSecret":null}`)(c.PutGitStacksById(ctx, 4, PutGitStacksByIdRequest{WebhookEnabled: new(false), WebhookSecret: client.Null[string]()}))
+	sends("a repository's credential", `PUT /api/git/repositories/2? {"credentialId":null}`)(c.PutGitRepositoriesById(ctx, 2, PutGitRepositoriesByIdRequest{CredentialId: client.Null[GitCredentialID]()}))
+	sends("a backup's schedule, with what it keeps", `PUT /api/backup/configs/4? {"retention":{"keepLast":3},"schedule":""}`)(c.PutBackupConfigsById(ctx, 4, PutBackupConfigsByIdRequest{Schedule: new(""), Retention: client.NullableOf(PutBackupConfigsByIdRequestRetention{KeepLast: 3})}))
+	sends("a backup's schedule and what it keeps", `PUT /api/backup/configs/4? {"retention":null,"schedule":""}`)(c.PutBackupConfigsById(ctx, 4, PutBackupConfigsByIdRequest{Schedule: new(""), Retention: client.Null[PutBackupConfigsByIdRequestRetention]()}))
+	sends("a destination's backup flags", `PUT /api/backup/destinations/2? {"backupFlags":""}`)(c.PutBackupDestinationsById(ctx, 2, PutBackupDestinationsByIdRequest{BackupFlags: new("")}))
 }

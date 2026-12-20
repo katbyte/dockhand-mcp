@@ -12,6 +12,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/katbyte/dockhand-mcp/sdk/dockhand"
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -74,12 +75,13 @@ func registerContainerInsideTools(r *registry) {
 		Container string `json:"container,omitempty" jsonschema:"only the container of this name, or whose id starts with this"`
 		Sort      string `json:"sort,omitempty"      jsonschema:"what to put first: memory, which is the default, or cpu"`
 		Limit     int    `json:"limit,omitempty"     jsonschema:"the most containers to list, 50 unless given; total counts every one that was measured"`
+		Offset    int    `json:"offset,omitempty"    jsonschema:"rows to skip: a previous page's next_offset"`
 	}
 	type containerStatsOut struct {
-		Containers []containerUse `json:"containers"       jsonschema:"what each running container is using, the heaviest first"`
-		Total      int            `json:"total"            jsonschema:"how many running containers were measured"`
-		Failed     []envFailure   `json:"failed,omitempty" jsonschema:"the environments that could not be asked, and why; the others' containers are still given"`
-		Note       string         `json:"note,omitempty"`
+		Containers []containerUse `json:"containers" jsonschema:"what each running container is using, the heaviest first"`
+		mcpregistry.PageOut
+		Failed []envFailure `json:"failed,omitempty" jsonschema:"the environments that could not be asked, and why; the others' containers are still given"`
+		Note   string       `json:"note,omitempty"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "container_stats",
@@ -126,10 +128,8 @@ func registerContainerInsideTools(r *registry) {
 
 			return cmp.Or(cmp.Compare(b.MemoryMB, a.MemoryMB), cmp.Compare(b.CPUPercent, a.CPUPercent), cmp.Compare(a.Name, b.Name))
 		})
-		out.Total = len(out.Containers)
-		if limit := cmp.Or(in.Limit, defaultStats); out.Total > limit {
-			out.Containers = out.Containers[:limit]
-			out.Note = fmt.Sprintf("%d containers were measured and the heaviest %d are listed: narrow it by env or container, or raise limit", out.Total, limit)
+		if out.Containers, out.PageOut = pageOf(out.Containers, in.Limit, in.Offset, defaultStats); out.NextOffset > 0 {
+			out.Note = fmt.Sprintf("%d containers were measured and %s are listed, the heaviest first: narrow it by env or container, or %s", out.Total, shown(out.PageOut, len(out.Containers)), readOn(out.PageOut))
 		}
 		if want != "" && out.Total == 0 {
 			out.Note = note(out.Note, fmt.Sprintf("no running container is named %s on the environments asked: one that is not running uses nothing and is not measured", want))
@@ -151,13 +151,14 @@ func registerContainerInsideTools(r *registry) {
 	type containerSizesIn struct {
 		envArg
 
-		Limit int `json:"limit,omitempty" jsonschema:"the most containers to list, 50 unless given; total counts every one"`
+		Limit  int `json:"limit,omitempty"  jsonschema:"the most containers to list, 50 unless given; total counts every one"`
+		Offset int `json:"offset,omitempty" jsonschema:"rows to skip: a previous page's next_offset"`
 	}
 	type containerSizesOut struct {
-		Containers []containerSize `json:"containers"       jsonschema:"each container's size on disk, the one that has written most first"`
-		Total      int             `json:"total"`
-		Failed     []envFailure    `json:"failed,omitempty" jsonschema:"the environments that could not be asked, and why; the others' containers are still given"`
-		Note       string          `json:"note,omitempty"`
+		Containers []containerSize `json:"containers" jsonschema:"each container's size on disk, the one that has written most first"`
+		mcpregistry.PageOut
+		Failed []envFailure `json:"failed,omitempty" jsonschema:"the environments that could not be asked, and why; the others' containers are still given"`
+		Note   string       `json:"note,omitempty"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "container_sizes",
@@ -205,10 +206,8 @@ func registerContainerInsideTools(r *registry) {
 		slices.SortStableFunc(out.Containers, func(a, b containerSize) int {
 			return cmp.Or(cmp.Compare(b.WrittenMB, a.WrittenMB), cmp.Compare(b.TotalMB, a.TotalMB), cmp.Compare(a.Env, b.Env), cmp.Compare(a.Name, b.Name))
 		})
-		out.Total = len(out.Containers)
-		if limit := cmp.Or(in.Limit, defaultStats); out.Total > limit {
-			out.Containers = out.Containers[:limit]
-			out.Note = fmt.Sprintf("%d containers were measured and the %d that have written most are listed: narrow it by env, or raise limit", out.Total, limit)
+		if out.Containers, out.PageOut = pageOf(out.Containers, in.Limit, in.Offset, defaultStats); out.NextOffset > 0 {
+			out.Note = fmt.Sprintf("%d containers were measured and %s are listed, the one that has written most first: narrow it by env, or %s", out.Total, shown(out.PageOut, len(out.Containers)), readOn(out.PageOut))
 		}
 		if len(out.Failed) > 0 {
 			out.Note = note(out.Note, fmt.Sprintf("%d of the %d environments could not be asked, and their containers are missing from this", len(out.Failed), len(envs)))
@@ -277,16 +276,17 @@ func registerContainerInsideTools(r *registry) {
 	type containerFilesIn struct {
 		containerArg
 
-		Path  string `json:"path,omitempty"  jsonschema:"the directory to list, from the container's root; left out, the root itself"`
-		Limit int    `json:"limit,omitempty" jsonschema:"the most entries to list, 200 unless given; total counts every one"`
+		Path   string `json:"path,omitempty"   jsonschema:"the directory to list, from the container's root; left out, the root itself"`
+		Limit  int    `json:"limit,omitempty"  jsonschema:"the most entries to list, 200 unless given; total counts every one"`
+		Offset int    `json:"offset,omitempty" jsonschema:"rows to skip: a previous page's next_offset"`
 	}
 	type containerFilesOut struct {
-		Env       string      `json:"env"            jsonschema:"the environment (Docker host) the container is on"`
+		Env       string      `json:"env"       jsonschema:"the environment (Docker host) the container is on"`
 		Container string      `json:"container"`
-		Path      string      `json:"path"           jsonschema:"the directory that was listed"`
-		Entries   []fileEntry `json:"entries"        jsonschema:"what is in it, directories first and then by name"`
-		Total     int         `json:"total"          jsonschema:"how many entries the directory has"`
-		Note      string      `json:"note,omitempty"`
+		Path      string      `json:"path"      jsonschema:"the directory that was listed"`
+		Entries   []fileEntry `json:"entries"   jsonschema:"what is in it, directories first and then by name"`
+		mcpregistry.PageOut
+		Note string `json:"note,omitempty"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "container_files",
@@ -314,10 +314,8 @@ func registerContainerInsideTools(r *registry) {
 		slices.SortStableFunc(out.Entries, func(a, b fileEntry) int {
 			return cmp.Or(cmp.Compare(b2i(a.Type != "directory"), b2i(b.Type != "directory")), cmp.Compare(a.Name, b.Name))
 		})
-		out.Total = len(out.Entries)
-		if limit := cmp.Or(in.Limit, defaultEntries); out.Total > limit {
-			out.Entries = out.Entries[:limit]
-			out.Note = fmt.Sprintf("the directory has %d entries and the first %d are listed: raise limit for more", out.Total, limit)
+		if out.Entries, out.PageOut = pageOf(out.Entries, in.Limit, in.Offset, defaultEntries); out.NextOffset > 0 {
+			out.Note = fmt.Sprintf("the directory has %d entries and %s are listed: %s", out.Total, shown(out.PageOut, len(out.Entries)), readOn(out.PageOut))
 		}
 
 		return nil, out, nil
@@ -381,7 +379,7 @@ func registerContainerInsideTools(r *registry) {
 		}
 		out.Chars = utf8.RuneCountInString(text)
 		if limit := cmp.Or(in.MaxChars, defaultFileChars); out.Chars > limit {
-			text, out.Truncated = string([]rune(text)[:limit]), true
+			text, out.Truncated = firstChars(text, limit), true
 			out.Note = fmt.Sprintf("the file is %d characters and its first %d are given: raise max_chars for more", out.Chars, limit)
 		}
 		out.Content = text

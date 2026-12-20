@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/katbyte/dockhand-mcp/sdk/dockhand"
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -225,13 +226,14 @@ func registerNetworkTools(r *registry) {
 		Name   string `json:"name,omitempty"   jsonschema:"only networks whose name contains this, whatever its case"`
 		Unused bool   `json:"unused,omitempty" jsonschema:"only networks no container is on, running or stopped, the three Docker always has left out: the ones that can be removed with nothing left stranded"`
 		Limit  int    `json:"limit,omitempty"  jsonschema:"the most networks to list, 200 unless given; the counts are of every network that matched"`
+		Offset int    `json:"offset,omitempty" jsonschema:"rows to skip: a previous page's next_offset"`
 	}
 	type networkListOut struct {
-		Networks []networkRow `json:"networks"         jsonschema:"the networks that matched, by environment and then by name"`
-		Total    int          `json:"total"            jsonschema:"how many networks matched, on every environment asked; more than are listed when the list was cut at the limit"`
-		Unused   int          `json:"unused"           jsonschema:"how many of those no container is on, the three Docker always has not counted"`
-		Failed   []envFailure `json:"failed,omitempty" jsonschema:"the environments that could not be asked, each with why; their networks are in no count"`
-		Note     string       `json:"note,omitempty"`
+		Networks []networkRow `json:"networks" jsonschema:"the networks that matched, by environment and then by name"`
+		mcpregistry.PageOut
+		Unused int          `json:"unused"           jsonschema:"how many of those no container is on, the three Docker always has not counted"`
+		Failed []envFailure `json:"failed,omitempty" jsonschema:"the environments that could not be asked, each with why; their networks are in no count"`
+		Note   string       `json:"note,omitempty"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "network_list",
@@ -240,7 +242,7 @@ func registerNetworkTools(r *registry) {
 		if in.Limit < 0 {
 			return nil, networkListOut{}, fmt.Errorf("limit is %d: it is how many networks to list at most, a number above 0, or left out for %d", in.Limit, defaultNetworks)
 		}
-		limit := cmp.Or(in.Limit, defaultNetworks)
+		page := newPager(pageIn(in.Limit, in.Offset, defaultNetworks))
 
 		envs, err := r.pick(ctx, in.envArg)
 		if err != nil {
@@ -263,7 +265,6 @@ func registerNetworkTools(r *registry) {
 					continue
 				}
 
-				out.Total++
 				if unused {
 					out.Unused++
 				}
@@ -271,8 +272,13 @@ func registerNetworkTools(r *registry) {
 			}
 			slices.SortFunc(rows, func(a, b networkRow) int { return cmp.Compare(a.Name, b.Name) })
 
-			out.Networks = append(out.Networks, rows[:min(len(rows), max(0, limit-len(out.Networks)))]...)
+			for i := range rows {
+				if page.keep() {
+					out.Networks = append(out.Networks, rows[i])
+				}
+			}
 		}
+		out.PageOut = page.page()
 
 		if len(out.Failed) == len(envs) {
 			return nil, out, fmt.Errorf("no environment could be asked for its networks: %s: %s", out.Failed[0].Env, out.Failed[0].Error)
@@ -280,8 +286,8 @@ func registerNetworkTools(r *registry) {
 		if len(out.Failed) > 0 {
 			out.Note = fmt.Sprintf("%d of the %d environments could not be asked, and their networks are missing from this", len(out.Failed), len(envs))
 		}
-		if out.Total > len(out.Networks) {
-			out.Note = note(out.Note, fmt.Sprintf("%d networks matched and the first %d are listed: narrow it by env or name, or raise limit", out.Total, len(out.Networks)))
+		if out.NextOffset > 0 {
+			out.Note = note(out.Note, fmt.Sprintf("%d networks matched and %s are listed: narrow it by env or name, or %s", out.Total, shown(out.PageOut, len(out.Networks)), readOn(out.PageOut)))
 		}
 
 		return nil, out, nil

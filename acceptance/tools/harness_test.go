@@ -15,6 +15,7 @@ import (
 	"github.com/katbyte/dockhand-mcp/tools"
 	"github.com/katbyte/go-kt/mcp/acctest"
 	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
+	"github.com/katbyte/go-kt/mcp/server"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -117,7 +118,7 @@ func runSuite(m *testing.M) int {
 // start connects the suite to an MCP server registering every tool for the Dockhand, has the Dockhand take on its two hosts through those tools, and
 // lays the fixtures out on them.
 func start(ctx context.Context) error {
-	srv := mcp.NewServer(&mcp.Implementation{Name: "dockhand-mcp-acceptance", Version: "test"}, nil)
+	srv := mcp.NewServer(&mcp.Implementation{Name: "dockhand-mcp-acceptance", Version: "test"}, &mcp.ServerOptions{Capabilities: server.FixedTools()})
 	if _, err := tools.RegisterAll(srv, world.Dock, tools.Options{Toolsets: []string{mcpregistry.All}, EnableWrite: true, EnableDelete: true}); err != nil {
 		return err
 	}

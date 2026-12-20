@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/katbyte/dockhand-mcp/sdk/dockhand"
+	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -453,30 +454,29 @@ func registerPreferenceTools(r *registry) {
 				return failed
 			})
 		}
-		pages, forgetLanding, forgetClick := dockhand.PutSettingsNavigationRequest{}, false, false
+		// Dockhand's own page is asked for by sending null, which is how it forgets the one chosen
+		chosen := func(name string) client.Nullable[string] {
+			if name == "" {
+				return client.Null[string]()
+			}
+
+			return client.NullableOf(name)
+		}
+		pages := dockhand.PutSettingsNavigationRequest{}
 		var opened []string
 		if in.LandingPage != nil && landing != now.LandingChosen {
-			pages.LandingPage, forgetLanding = landing, landing == ""
+			pages.LandingPage = chosen(landing)
 			opened = append(opened, "the opening page "+cmp.Or(landing, "Dockhand's own"))
 		}
 		if in.EnvClickPage != nil && envClick != now.EnvClickChosen {
-			pages.EnvClickPage, forgetClick = envClick, envClick == ""
+			pages.EnvClickPage = chosen(envClick)
 			opened = append(opened, "the page a click on an environment opens "+cmp.Or(envClick, "Dockhand's own"))
 		}
 		if len(opened) > 0 {
 			step("made "+strings.Join(opened, " and ")+", for everyone who chose none", "would make "+strings.Join(opened, " and ")+", for everyone who chose none", func() error {
-				if pages.LandingPage != "" || pages.EnvClickPage != "" {
-					if _, failed := r.dock.PutSettingsNavigation(ctx, pages, dockhand.PutSettingsNavigationOptions{Scope: "global"}); failed != nil {
-						return failed
-					}
-				}
-				if forgetLanding || forgetClick {
-					if _, failed := r.dock.ForgetNavigationPages(ctx, forgetLanding, forgetClick); failed != nil {
-						return failed
-					}
-				}
+				_, failed := r.dock.PutSettingsNavigation(ctx, pages, dockhand.PutSettingsNavigationOptions{Scope: "global"})
 
-				return nil
+				return failed
 			})
 		}
 
@@ -637,7 +637,8 @@ func registerPreferenceTools(r *registry) {
 			return nil, out, nil
 		}
 
-		if _, failed := r.dock.SetLogFavorites(ctx, int(env.ID), list); failed != nil {
+		// the action Dockhand takes a whole list with; an empty one is sent as one, which keeps none
+		if _, failed := r.dock.PostPreferencesFavorites(ctx, dockhand.PostPreferencesFavoritesRequest{Action: "reorder", EnvironmentId: env.ID, Favorites: append([]any{}, list...)}); failed != nil {
 			return nil, out, fmt.Errorf("the favourites of %s were not set: %w", env.Name, refusal(failed))
 		}
 		out.Changes = append(out.Changes, "kept "+what)

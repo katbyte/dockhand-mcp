@@ -4,8 +4,8 @@ package dockhand
 
 // PutAuthOidcByIdRequest is an object the document declares inline.
 type PutAuthOidcByIdRequest struct {
-	AdminClaim        string         `json:"adminClaim,omitempty"`
-	AdminValue        string         `json:"adminValue,omitempty"`
+	AdminClaim        *string        `json:"adminClaim,omitempty"`
+	AdminValue        *string        `json:"adminValue,omitempty"`
 	ClientId          string         `json:"clientId,omitempty"`
 	ClientSecret      string         `json:"clientSecret,omitempty"`
 	DisplayNameClaim  string         `json:"displayNameClaim,omitempty"`

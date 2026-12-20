@@ -129,12 +129,12 @@ func TestUsersMadeChangedSwitchedOffAndRemoved(t *testing.T) {
 		t.Fatalf("%d users after one was made and two were refused, want %d (%v)", len(after.Answer), len(before.Answer)+1, err)
 	}
 
-	// changed a field at a time: what is not sent is kept, and an empty text forgets, which the generated call cannot send
-	changed, err := c.PutUsersById(ctx, id, dockhand.PutUsersByIdRequest{DisplayName: "Other"})
+	// changed a field at a time: what is not sent is kept, and an empty text forgets
+	changed, err := c.PutUsersById(ctx, id, dockhand.PutUsersByIdRequest{DisplayName: new("Other")})
 	if err != nil || changed.Answer.DisplayName != "Other" || changed.Answer.Email != "second@example.com" || changed.Answer.Username != secondUser {
 		t.Errorf("a display name changed = %+v, %v", changed.Answer, err)
 	}
-	forgot, err := c.ForgetUserDetails(ctx, int(id), true, true)
+	forgot, err := c.PutUsersById(ctx, id, dockhand.PutUsersByIdRequest{Email: new(""), DisplayName: new("")})
 	if err != nil || forgot.Answer.Email != "" || forgot.Answer.DisplayName != "" || forgot.Answer.Username != secondUser {
 		t.Errorf("an email and a display name forgotten = %+v, %v", forgot.Answer, err)
 	}
@@ -168,7 +168,7 @@ func TestUsersMadeChangedSwitchedOffAndRemoved(t *testing.T) {
 	if _, err := c.GetUsersById(ctx, id); !client.IsNotFound(err) {
 		t.Errorf("the user once removed = %v, want a 404", err)
 	}
-	if _, err := c.PutUsersById(ctx, id, dockhand.PutUsersByIdRequest{DisplayName: "Nobody"}); !client.IsNotFound(err) {
+	if _, err := c.PutUsersById(ctx, id, dockhand.PutUsersByIdRequest{DisplayName: new("Nobody")}); !client.IsNotFound(err) {
 		t.Errorf("changing a user that is gone = %v, want a 404", err)
 	}
 	if _, err := c.DeleteUsersById(ctx, id, dockhand.DeleteUsersByIdOptions{}); !client.IsNotFound(err) {
@@ -319,19 +319,16 @@ func TestTheLoginReadSetAndSwitched(t *testing.T) {
 				_, _ = open.PutAuthSettings(after, dockhand.PutAuthSettingsRequest{AuthEnabled: new(true)})
 			}
 		}
-		if before.Answer.SessionTimeout == 0 {
-			_, _ = c.NeverEndSessions(after)
-		}
-		_, _ = c.PutAuthSettings(after, dockhand.PutAuthSettingsRequest{SessionTimeout: before.Answer.SessionTimeout, DefaultProvider: before.Answer.DefaultProvider})
+		_, _ = c.PutAuthSettings(after, dockhand.PutAuthSettingsRequest{SessionTimeout: new(before.Answer.SessionTimeout), DefaultProvider: before.Answer.DefaultProvider})
 	})
 
 	// how long a session lasts: taken within its bounds, made the nearer bound outside them, and 0 kept as never
 	for asked, want := range map[int]int{7200: 7200, 10: 3600, 99999999: 604800} {
-		if set, err := c.PutAuthSettings(ctx, dockhand.PutAuthSettingsRequest{SessionTimeout: asked}); err != nil || set.Answer.SessionTimeout != want {
+		if set, err := c.PutAuthSettings(ctx, dockhand.PutAuthSettingsRequest{SessionTimeout: new(asked)}); err != nil || set.Answer.SessionTimeout != want {
 			t.Errorf("a session of %d seconds = %+v, %v, want %d", asked, set.Answer, err, want)
 		}
 	}
-	if never, err := c.NeverEndSessions(ctx); err != nil || never.Answer.SessionTimeout != 0 || never.Answer.AuthEnabled != on {
+	if never, err := c.PutAuthSettings(ctx, dockhand.PutAuthSettingsRequest{SessionTimeout: new(0)}); err != nil || never.Answer.SessionTimeout != 0 || never.Answer.AuthEnabled != on {
 		t.Errorf("a session that never ends = %+v, %v", never.Answer, err)
 	}
 	if read, err := c.GetAuthSettings(ctx); err != nil || read.Answer.SessionTimeout != 0 {
@@ -341,7 +338,7 @@ func TestTheLoginReadSetAndSwitched(t *testing.T) {
 	if set, err := c.PutAuthSettings(ctx, dockhand.PutAuthSettingsRequest{DefaultProvider: "no-such-provider"}); err != nil || set.Answer.DefaultProvider != "no-such-provider" {
 		t.Errorf("a default provider there is none of = %+v, %v: Dockhand saves it", set.Answer, err)
 	}
-	if set, err := c.PutAuthSettings(ctx, dockhand.PutAuthSettingsRequest{SessionTimeout: 86400, DefaultProvider: "local"}); err != nil || set.Answer.DefaultProvider != "local" || set.Answer.SessionTimeout != 86400 {
+	if set, err := c.PutAuthSettings(ctx, dockhand.PutAuthSettingsRequest{SessionTimeout: new(86400), DefaultProvider: "local"}); err != nil || set.Answer.DefaultProvider != "local" || set.Answer.SessionTimeout != 86400 {
 		t.Errorf("the login put back = %+v, %v", set.Answer, err)
 	}
 
@@ -460,12 +457,12 @@ func TestSingleSignOnProvidersSavedChangedOfferedAndRemoved(t *testing.T) {
 		t.Errorf("the providers once one was saved = %+v, %v", after.Answer, err)
 	}
 
-	// changed: only what is sent, and a claim for an administrator named and forgotten, which the generated call cannot do
-	claimed, err := c.PutAuthOidcById(ctx, id, dockhand.PutAuthOidcByIdRequest{AdminClaim: "groups", AdminValue: "admins", Scopes: "openid email"})
+	// changed: only what is sent, and a claim for an administrator named and forgotten by sending it empty
+	claimed, err := c.PutAuthOidcById(ctx, id, dockhand.PutAuthOidcByIdRequest{AdminClaim: new("groups"), AdminValue: new("admins"), Scopes: "openid email"})
 	if err != nil || claimed.Answer.AdminClaim != "groups" || claimed.Answer.AdminValue != "admins" || claimed.Answer.Scopes != "openid email" || claimed.Answer.Name != name || claimed.Answer.ClientSecret != "********" {
 		t.Errorf("a provider's claims changed = %+v, %v", claimed.Answer, err)
 	}
-	forgot, err := c.ForgetOidcAdminClaim(ctx, id)
+	forgot, err := c.PutAuthOidcById(ctx, id, dockhand.PutAuthOidcByIdRequest{AdminClaim: new(""), AdminValue: new("")})
 	if err != nil || forgot.Answer.AdminClaim != "" || forgot.Answer.AdminValue != "" || forgot.Answer.Scopes != "openid email" {
 		t.Errorf("a provider's claim for an administrator forgotten = %+v, %v", forgot.Answer, err)
 	}

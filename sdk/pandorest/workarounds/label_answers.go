@@ -1,8 +1,7 @@
 package workarounds
 
 import (
-	"errors"
-
+	pandorest "github.com/katbyte/pandorest/importer/workarounds"
 	"github.com/katbyte/pandorest/openapi"
 )
 
@@ -17,15 +16,5 @@ func (labelAnswers) Bug() string {
 }
 
 func (labelAnswers) Apply(spec *openapi.Spec) error {
-	labels, err := answerOf(spec, "/api/labels")
-	if err != nil {
-		return err
-	}
-	colours := labels.Properties["colors"]
-	if colours == nil || colours.Type != openapi.TypeObject || len(colours.Properties) != 0 || colours.AdditionalProperties != nil {
-		return errors.New("GET /api/labels no longer declares its colours as an object of nothing")
-	}
-	labels.Properties["colors"] = said(byName(text()), "the colour of each label that has one, by the label's name")
-
-	return nil
+	return pandorest.AddShapes(spec, map[string]*openapi.Schema{"GET /api/labels colors": said(byName(text()), "the colour of each label that has one, by the label's name")})
 }

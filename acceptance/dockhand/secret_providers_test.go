@@ -357,10 +357,10 @@ func TestAStackTakesItsSecretsFromAProvider(t *testing.T) {
 	if _, err := c.PutStacksByNameCompose(ctx, stack, dockhand.PutStacksByNameComposeRequest{Content: file}, at); err != nil || boundTo() != int(id) {
 		t.Errorf("a save with no provider named = %v, bound to %d, want %d kept", err, boundTo(), id)
 	}
-	if _, err := c.PutStacksByNameCompose(ctx, stack, dockhand.PutStacksByNameComposeRequest{Content: file, SecretProviderId: 987654}, at); client.StatusCode(err) != http.StatusInternalServerError || !strings.Contains(err.Error(), "FOREIGN KEY") {
+	if _, err := c.PutStacksByNameCompose(ctx, stack, dockhand.PutStacksByNameComposeRequest{Content: file, SecretProviderId: client.NullableOf[dockhand.SecretProviderID](987654)}, at); client.StatusCode(err) != http.StatusInternalServerError || !strings.Contains(err.Error(), "FOREIGN KEY") {
 		t.Errorf("a save naming a provider there is none of = %v, want a 500", err)
 	}
-	if _, err := c.ForgetStackSecretProvider(ctx, stack, file, int(env)); err != nil || boundTo() != 0 {
+	if _, err := c.PutStacksByNameCompose(ctx, stack, dockhand.PutStacksByNameComposeRequest{Content: file, SecretProviderId: client.Null[dockhand.SecretProviderID]()}, at); err != nil || boundTo() != 0 {
 		t.Errorf("a stack taken off its provider = %v, bound to %d", err, boundTo())
 	}
 	if vars, err = c.GetStacksByNameEnv(ctx, stack, dockhand.GetStacksByNameEnvOptions{Env: env}); err != nil || vars.Answer.SecretProvider != nil {
@@ -375,7 +375,7 @@ func TestAStackTakesItsSecretsFromAProvider(t *testing.T) {
 	}
 
 	// bound again by a save, and the provider removed from under it: Dockhand removes it, takes the stack off it, and says nothing
-	if _, err := c.PutStacksByNameCompose(ctx, stack, dockhand.PutStacksByNameComposeRequest{Content: file, SecretProviderId: id}, at); err != nil || boundTo() != int(id) {
+	if _, err := c.PutStacksByNameCompose(ctx, stack, dockhand.PutStacksByNameComposeRequest{Content: file, SecretProviderId: client.NullableOf(id)}, at); err != nil || boundTo() != int(id) {
 		t.Fatalf("a stack bound again = %v, bound to %d", err, boundTo())
 	}
 	if up := deploy(); !up.Success {

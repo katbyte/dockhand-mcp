@@ -2,10 +2,12 @@
 
 package dockhand
 
+import "github.com/katbyte/pandorest/client"
+
 // PutGitRepositoriesByIdRequest is an object the document declares inline.
 type PutGitRepositoriesByIdRequest struct {
-	Branch       string          `json:"branch,omitempty"`
-	CredentialId GitCredentialID `json:"credentialId,omitempty"`
-	Name         string          `json:"name,omitempty"`
-	Url          string          `json:"url,omitempty"`
+	Branch       string                           `json:"branch,omitempty"`
+	CredentialId client.Nullable[GitCredentialID] `json:"credentialId,omitzero"`
+	Name         string                           `json:"name,omitempty"`
+	Url          string                           `json:"url,omitempty"`
 }

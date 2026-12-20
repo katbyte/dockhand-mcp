@@ -44,8 +44,11 @@ func TestContainerStats(t *testing.T) {
 	// by processor, on one host, and only so many
 	out = suite.Call(t, "container_stats", map[string]any{"env": "alpha", "sort": "CPU", "limit": 2})
 	rows = acctest.Rows(t, out["containers"], "containers")
-	if len(rows) != 2 || rows[0]["name"] != "web-back-1" || rows[1]["name"] != "web-front-1" || acctest.Num(t, out["total"], "total") != 3 || !strings.Contains(acctest.Str(out["note"]), "3 containers were measured and the heaviest 2 are listed") {
+	if len(rows) != 2 || rows[0]["name"] != "web-back-1" || rows[1]["name"] != "web-front-1" || acctest.Num(t, out["total"], "total") != 3 || !strings.Contains(acctest.Str(out["note"]), "3 containers were measured and the first 2 are listed, the heaviest first: narrow it by env or container, or offset 2 has the next") {
 		t.Errorf("alpha by processor = %v", out)
+	}
+	if out = suite.Call(t, "container_stats", map[string]any{"env": "alpha", "sort": "CPU", "limit": 2, "offset": 2}); len(acctest.Rows(t, out["containers"], "containers")) != 1 || acctest.Num(t, out["offset"], "offset") != 2 || out["next_offset"] != nil {
+		t.Errorf("alpha by processor, the next page = %v", out)
 	}
 	// one container, by its name or the start of its id; one that is not running is said to use nothing
 	if out = suite.Call(t, "container_stats", map[string]any{"container": "/solo"}); acctest.Num(t, out["total"], "total") != 1 || acctest.Rows(t, out["containers"], "containers")[0]["env"] != "beta" {
@@ -252,7 +255,7 @@ func TestContainerSizes(t *testing.T) {
 
 	// one host's, cut to the first few
 	out = suite.Call(t, "container_sizes", map[string]any{"env": "alpha", "limit": 2})
-	if rows = acctest.Rows(t, out["containers"], "containers"); acctest.Num(t, out["total"], "total") != 3 || len(rows) != 2 || !strings.Contains(acctest.Str(out["note"]), "3 containers were measured and the 2 that have written most are listed") || len(dock.Requests(call)) != 3 {
+	if rows = acctest.Rows(t, out["containers"], "containers"); acctest.Num(t, out["total"], "total") != 3 || len(rows) != 2 || !strings.Contains(acctest.Str(out["note"]), "3 containers were measured and the first 2 are listed, the one that has written most first: narrow it by env, or offset 2 has the next") || len(dock.Requests(call)) != 3 {
 		t.Errorf("one host's sizes, limited = %v", out)
 	}
 

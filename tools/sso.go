@@ -244,6 +244,7 @@ func registerSSOTools(r *registry) {
 		}
 		request := dockhand.PutAuthOidcByIdRequest{}
 		given := 0
+		var adminClaim, adminValue string
 		// each text that is given and is not what is kept, with where it goes and what it is called
 		texts := []struct {
 			given, kept string
@@ -257,7 +258,7 @@ func registerSSOTools(r *registry) {
 			{in.UsernameClaim, saved.UsernameClaim, &request.UsernameClaim, "the claim named for a user's name"},
 			{in.EmailClaim, saved.EmailClaim, &request.EmailClaim, "the claim named for a user's email"},
 			{in.DisplayNameClaim, saved.DisplayNameClaim, &request.DisplayNameClaim, "the claim named for a user's display name"},
-			{in.AdminValue, saved.AdminValue, &request.AdminValue, "the value named for an administrator"},
+			{in.AdminValue, saved.AdminValue, &adminValue, "the value named for an administrator"},
 			{in.RoleMappingsClaim, saved.RoleMappingsClaim, &request.RoleMappingsClaim, "the claim named for roles"},
 		}
 		if in.AdminClaim != nil {
@@ -265,7 +266,7 @@ func registerSSOTools(r *registry) {
 				given, kept string
 				into        *string
 				what        string
-			}{*in.AdminClaim, saved.AdminClaim, &request.AdminClaim, "the claim named for an administrator"})
+			}{*in.AdminClaim, saved.AdminClaim, &adminClaim, "the claim named for an administrator"})
 		}
 		if name := strings.TrimSpace(in.Name); name != "" {
 			given++
@@ -300,11 +301,18 @@ func registerSSOTools(r *registry) {
 				out.Changes = append(out.Changes, map[bool]string{true: done("switched", "would switch") + " it on", false: done("switched", "would switch") + " it off"}[*in.Enabled])
 			}
 		}
-		sends := len(out.Changes) > 0
-		forget = forget && (saved.AdminClaim != "" || saved.AdminValue != "")
-		if forget {
+		if adminClaim != "" {
+			request.AdminClaim = new(adminClaim)
+		}
+		if adminValue != "" {
+			request.AdminValue = new(adminValue)
+		}
+		// the claim and its value are sent empty, which is how Dockhand forgets them
+		if forget && (saved.AdminClaim != "" || saved.AdminValue != "") {
+			request.AdminClaim, request.AdminValue = new(""), new("")
 			out.Changes = append(out.Changes, done("forgot", "would forget")+" the claim and value named for an administrator")
 		}
+		sends := len(out.Changes) > 0
 		if len(out.Changes) == 0 {
 			if given == 0 && in.AdminClaim == nil {
 				return nil, out, errors.New("nothing to change was given: name, issuer_url, client_id, client_secret, redirect_uri, enabled, scopes or one of the claims")
@@ -326,13 +334,6 @@ func registerSSOTools(r *registry) {
 				return nil, out, fmt.Errorf("%s was not changed: %w", saved.Name, refusal(failed))
 			}
 			back = changed.Answer
-		}
-		if forget {
-			forgot, failed := r.dock.ForgetOidcAdminClaim(ctx, saved.Id)
-			if failed != nil {
-				return nil, out, fmt.Errorf("%s was changed in part, and the claim named for an administrator was not forgotten: %w", saved.Name, refusal(failed))
-			}
-			back = forgot.Answer
 		}
 		row = ssoRowOf(new(dockhand.GetAuthOidcAnswer(*back)))
 		if request.Enabled != nil && *request.Enabled {

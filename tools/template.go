@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/katbyte/dockhand-mcp/sdk/dockhand"
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -146,13 +147,13 @@ func registerTemplateTools(r *registry) {
 		Type     string `json:"type,omitempty"     jsonschema:"only container templates, or only stack templates"`
 		Source   string `json:"source,omitempty"   jsonschema:"only templates from the source with this in its name"`
 		Limit    int    `json:"limit,omitempty"    jsonschema:"the most templates to give, 25 unless given and 200 at most; total counts every one that matched"`
-		Offset   int    `json:"offset,omitempty"   jsonschema:"how many of the matching templates to pass over first, to read on"`
+		Offset   int    `json:"offset,omitempty"   jsonschema:"how many of the matching templates to pass over first, to read on: a previous page's next_offset"`
 	}
 	type templateListOut struct {
-		Templates []templateRow `json:"templates"      jsonschema:"the templates that matched, by title"`
-		Total     int           `json:"total"          jsonschema:"how many templates matched"`
-		Of        int           `json:"of"             jsonschema:"how many templates there are in all, from every source that is switched on"`
-		Note      string        `json:"note,omitempty"`
+		Templates []templateRow `json:"templates" jsonschema:"the templates that matched, by title"`
+		mcpregistry.PageOut
+		Of   int    `json:"of"             jsonschema:"how many templates there are in all, from every source that is switched on"`
+		Note string `json:"note,omitempty"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "template_list",
@@ -189,11 +190,9 @@ func registerTemplateTools(r *registry) {
 			return cmp.Or(cmp.Compare(strings.ToLower(a.Title), strings.ToLower(b.Title)), cmp.Compare(a.Source, b.Source))
 		})
 
-		out := templateListOut{Templates: []templateRow{}, Total: len(matched), Of: len(all)}
-		for _, t := range matched[min(in.Offset, len(matched)):] {
-			if len(out.Templates) == cmp.Or(in.Limit, defaultTemplates) {
-				break
-			}
+		page, at := pageOf(matched, in.Limit, in.Offset, defaultTemplates)
+		out := templateListOut{Templates: make([]templateRow, 0, len(page)), PageOut: at, Of: len(all)}
+		for _, t := range page {
 			about := t.Description
 			if len([]rune(about)) > aboutTemplate {
 				about = string([]rune(about)[:aboutTemplate]) + "…"
@@ -205,8 +204,8 @@ func registerTemplateTools(r *registry) {
 			out.Note = "Dockhand has no templates: no template source is switched on, or none could be fetched, which Dockhand says nowhere but in its own log"
 		case out.Total == 0:
 			out.Note = fmt.Sprintf("none of the %d templates matched: fewer words, or another category, find more", out.Of)
-		case in.Offset+len(out.Templates) < out.Total:
-			out.Note = fmt.Sprintf("%d templates matched and %d are given: offset %d has the next", out.Total, len(out.Templates), in.Offset+len(out.Templates))
+		case out.NextOffset > 0:
+			out.Note = fmt.Sprintf("%d templates matched and %d are given: %s", out.Total, len(out.Templates), readOn(out.PageOut))
 		default:
 		}
 

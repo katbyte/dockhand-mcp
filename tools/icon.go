@@ -15,6 +15,7 @@ import (
 	"strings"
 
 	"github.com/katbyte/dockhand-mcp/sdk/dockhand"
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -503,10 +504,9 @@ func registerIconTools(r *registry) {
 		}
 
 		out := iconDownloadOut{Selfhst: ref}
-		var (
-			picture *http.Response
-			name    string
-		)
+		// the picture, from whichever call fetched it, with the kind of picture it is
+		var body io.ReadCloser
+		var kind, name string
 		if ref != "" {
 			if !selfhstRef.MatchString(ref) {
 				return nil, out, fmt.Errorf("selfhst is %q: a reference is as icon_search gives them, in lower-case letters, digits and hyphens", in.Selfhst)
@@ -523,7 +523,8 @@ func registerIconTools(r *registry) {
 			if err != nil {
 				return nil, out, fmt.Errorf("the icon %s could not be fetched: %w", ref, refusal(err))
 			}
-			picture, name = fetched.HttpResponse, ref
+			body, kind = fetched.Reader()
+			name = ref
 		} else {
 			t, err := r.iconOf(ctx, in.iconOfArg)
 			if err != nil {
@@ -536,16 +537,16 @@ func registerIconTools(r *registry) {
 				out.Container = t.Name
 				var fetched dockhand.GetContainerIconsByNameResponse
 				fetched, failed = r.dock.GetContainerIconsByName(ctx, t.Name, dockhand.GetContainerIconsByNameOptions{Env: t.Env.ID})
-				picture = fetched.HttpResponse
+				body, kind = fetched.Reader()
 			case iconOfStack:
 				out.Stack = t.Name
 				var fetched dockhand.GetStacksByNameIconResponse
 				fetched, failed = r.dock.GetStacksByNameIcon(ctx, t.Name, dockhand.GetStacksByNameIconOptions{Env: t.Env.ID})
-				picture = fetched.HttpResponse
+				body, kind = fetched.Reader()
 			default:
 				var fetched dockhand.GetEnvironmentsByIdIconResponse
 				fetched, failed = r.dock.GetEnvironmentsByIdIcon(ctx, t.Env.ID)
-				picture = fetched.HttpResponse
+				body, kind = fetched.Reader()
 			}
 			switch {
 			case client.IsNotFound(failed) && t.Icon != "":
@@ -557,15 +558,15 @@ func registerIconTools(r *registry) {
 			default:
 			}
 		}
-		defer func() { _ = picture.Body.Close() }()
+		defer func() { _ = body.Close() }()
 
 		// a folder that is there takes the picture under the name of what it is of, with the ending its kind has
-		out.Kind, _, _ = strings.Cut(picture.Header.Get("Content-Type"), ";")
+		out.Kind, _, _ = strings.Cut(kind, ";")
 		if info, statErr := os.Stat(to); statErr == nil && info.IsDir() {
 			ending := cmp.Or(pictureKinds[out.Kind], map[bool]string{true: ".svg", false: ".img"}[out.Kind == "image/svg+xml"])
 			to = filepath.Join(to, strings.ReplaceAll(name, "/", "_")+ending)
 		}
-		size, err := savedHere(to, picture.Body)
+		size, err := savedHere(to, body)
 		if err != nil {
 			return nil, out, err
 		}
@@ -575,8 +576,9 @@ func registerIconTools(r *registry) {
 	})
 
 	type iconSearchIn struct {
-		Query string `json:"query"           jsonschema:"what to look for among selfh.st's icons: words, each of which is to be in an icon's name, reference, category or tags, whatever its case"`
-		Limit int    `json:"limit,omitempty" jsonschema:"the most icons to give, 25 unless given and 100 at most; total counts every one that matched"`
+		Query  string `json:"query"            jsonschema:"what to look for among selfh.st's icons: words, each of which is to be in an icon's name, reference, category or tags, whatever its case"`
+		Limit  int    `json:"limit,omitempty"  jsonschema:"the most icons to give, 25 unless given and 100 at most; total counts every one that matched"`
+		Offset int    `json:"offset,omitempty" jsonschema:"rows to skip: a previous page's next_offset"`
 	}
 	type iconFound struct {
 		Name     string `json:"name"`
@@ -585,10 +587,10 @@ func registerIconTools(r *registry) {
 		Tags     string `json:"tags,omitempty"`
 	}
 	type iconSearchOut struct {
-		Icons []iconFound `json:"icons"          jsonschema:"the icons that matched, by name"`
-		Total int         `json:"total"          jsonschema:"how many matched, of which icons holds limit at most"`
-		Of    int         `json:"of"             jsonschema:"how many icons selfh.st has"`
-		Note  string      `json:"note,omitempty"`
+		Icons []iconFound `json:"icons" jsonschema:"the icons that matched, by name"`
+		mcpregistry.PageOut
+		Of   int    `json:"of"             jsonschema:"how many icons selfh.st has"`
+		Note string `json:"note,omitempty"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "icon_search",
@@ -616,13 +618,12 @@ func registerIconTools(r *registry) {
 			out.Icons = append(out.Icons, iconFound{Name: listed[i].Name, Icon: selfhstIcon + listed[i].Reference, Category: listed[i].Category, Tags: listed[i].Tags})
 		}
 		slices.SortStableFunc(out.Icons, func(a, b iconFound) int { return cmp.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)) })
-		out.Total = len(out.Icons)
+		out.Icons, out.PageOut = pageOf(out.Icons, limit, in.Offset, defaultIconsFound)
 		switch {
 		case out.Total == 0:
 			out.Note = fmt.Sprintf("none of selfh.st's %d icons has %s in its name, reference, category or tags", out.Of, strings.Join(words, " and "))
-		case out.Total > limit:
-			out.Icons = out.Icons[:limit]
-			out.Note = fmt.Sprintf("the first %d of %d by name: more words narrow it, and limit gives more", limit, out.Total)
+		case out.NextOffset > 0:
+			out.Note = fmt.Sprintf("%s of %d by name: more words narrow it, and %s", shown(out.PageOut, len(out.Icons)), out.Total, readOn(out.PageOut))
 		default:
 		}
 

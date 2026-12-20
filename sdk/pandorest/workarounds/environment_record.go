@@ -70,25 +70,11 @@ func (environmentRecord) Apply(spec *openapi.Spec) error {
 		body.Properties["labels"] = &openapi.Schema{Type: openapi.TypeArray, Items: &openapi.Schema{Type: openapi.TypeString}}
 	}
 
-	for _, path := range []string{"/api/environments/test", "/api/environments/{id}/test"} {
-		op, err := pandorest.Operation(spec, http.MethodPost, path)
-		if err != nil {
-			return err
-		}
-		media, err := pandorest.JSONResponse(op, "POST "+path)
-		if err != nil {
-			return err
-		}
-		if media.Schema == nil || media.Schema.Properties == nil {
-			return fmt.Errorf("POST %s no longer declares the shape of its answer", path)
-		}
-		if media.Schema.Properties["error"] != nil {
-			return fmt.Errorf("POST %s now declares the error a failed test gives", path)
-		}
-		media.Schema.Properties["error"] = &openapi.Schema{Type: openapi.TypeString, Description: "why the host could not be reached, when success is false"}
+	failed := func() map[string]*openapi.Schema {
+		return map[string]*openapi.Schema{"error": {Type: openapi.TypeString, Description: "why the host could not be reached, when success is false"}}
 	}
 
-	return nil
+	return pandorest.AddProperties(spec, map[string]map[string]*openapi.Schema{"POST /api/environments/test": failed(), "POST /api/environments/{id}/test": failed()})
 }
 
 // environmentFields is an environment as a 1.0.51 server sends one.

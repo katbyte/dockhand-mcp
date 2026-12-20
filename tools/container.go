@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/katbyte/dockhand-mcp/sdk/dockhand"
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -138,14 +139,15 @@ func registerContainerTools(r *registry) {
 		State    string `json:"state,omitempty"    jsonschema:"only containers in this state: running, exited, restarting, paused, created or dead"`
 		Problems bool   `json:"problems,omitempty" jsonschema:"only containers something is wrong with: unhealthy, restarting or just started again by Docker, or exited with an error"`
 		Limit    int    `json:"limit,omitempty"    jsonschema:"the most containers to list, 200 unless given; the counts are of every container that matched"`
+		Offset   int    `json:"offset,omitempty"   jsonschema:"rows to skip: a previous page's next_offset"`
 	}
 	type containerListOut struct {
-		Containers []containerRow `json:"containers"       jsonschema:"the containers that matched, by environment and then by name"`
-		Total      int            `json:"total"            jsonschema:"how many containers matched, on every environment asked; more than are listed when the list was cut at the limit"`
-		ByState    map[string]int `json:"by_state"         jsonschema:"how many of those are in each state"`
-		Problems   int            `json:"problems"         jsonschema:"how many of those have something wrong with them"`
-		Failed     []envFailure   `json:"failed,omitempty" jsonschema:"the environments that could not be asked, each with why; their containers are in no count"`
-		Note       string         `json:"note,omitempty"`
+		Containers []containerRow `json:"containers" jsonschema:"the containers that matched, by environment and then by name"`
+		mcpregistry.PageOut
+		ByState  map[string]int `json:"by_state"         jsonschema:"how many of those are in each state"`
+		Problems int            `json:"problems"         jsonschema:"how many of those have something wrong with them"`
+		Failed   []envFailure   `json:"failed,omitempty" jsonschema:"the environments that could not be asked, each with why; their containers are in no count"`
+		Note     string         `json:"note,omitempty"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "container_list",
@@ -154,7 +156,7 @@ func registerContainerTools(r *registry) {
 		if in.Limit < 0 {
 			return nil, containerListOut{}, fmt.Errorf("limit is %d: it is how many containers to list at most, a number above 0, or left out for %d", in.Limit, defaultContainers)
 		}
-		limit := cmp.Or(in.Limit, defaultContainers)
+		page := newPager(pageIn(in.Limit, in.Offset, defaultContainers))
 
 		envs, err := r.pick(ctx, in.envArg)
 		if err != nil {
@@ -180,22 +182,22 @@ func registerContainerTools(r *registry) {
 			slices.SortFunc(rows, func(a, b containerRow) int { return cmp.Compare(a.Name, b.Name) })
 
 			for i := range rows {
-				out.Total++
 				out.ByState[rows[i].State]++
 				if rows[i].Problem != "" {
 					out.Problems++
 				}
-				if len(out.Containers) < limit {
+				if page.keep() {
 					out.Containers = append(out.Containers, rows[i])
 				}
 			}
 		}
+		out.PageOut = page.page()
 
 		if len(out.Failed) == len(envs) {
 			return nil, out, fmt.Errorf("no environment could be asked for its containers: %s: %s", out.Failed[0].Env, out.Failed[0].Error)
 		}
-		if out.Total > len(out.Containers) {
-			out.Note = note(out.Note, fmt.Sprintf("%d containers matched and the first %d are listed: narrow it by env, stack, name or state, or raise limit", out.Total, len(out.Containers)))
+		if out.NextOffset > 0 {
+			out.Note = note(out.Note, fmt.Sprintf("%d containers matched and %s are listed: narrow it by env, stack, name or state, or %s", out.Total, shown(out.PageOut, len(out.Containers)), readOn(out.PageOut)))
 		}
 		if len(out.Failed) > 0 {
 			out.Note = note(out.Note, fmt.Sprintf("%d of the %d environments could not be asked, and their containers are missing from this", len(out.Failed), len(envs)))

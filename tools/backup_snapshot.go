@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/katbyte/dockhand-mcp/sdk/dockhand"
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -29,6 +30,8 @@ const (
 	maxSnapshotRead = 1 << 20
 	// changesShown is how many paths of each kind a comparison of two snapshots lists
 	changesShown = 100
+	// defaultSnapshots is how many snapshots a list gives unless asked for another number
+	defaultSnapshots = 50
 
 	// What Dockhand does with a container or stack once its data is back, in its own words.
 	afterNothing  = "none"
@@ -173,12 +176,13 @@ func registerBackupSnapshotTools(r *registry) {
 		Backup      any    `json:"backup,omitempty"      jsonschema:"in place of destination: only the snapshots this backup took, by its number or the name of what it is of"`
 		Of          string `json:"of,omitempty"          jsonschema:"only the snapshots of the container or stack of this name"`
 		Limit       int    `json:"limit,omitempty"       jsonschema:"how many to give, the newest first; 50 unless said"`
+		Offset      int    `json:"offset,omitempty"      jsonschema:"rows to skip: a previous page's next_offset"`
 	}
 	type snapshotListOut struct {
 		Destination string        `json:"destination"`
 		Snapshots   []snapshotRow `json:"snapshots"`
-		Total       int           `json:"total"          jsonschema:"how many there are, of which snapshots holds the newest"`
-		Note        string        `json:"note,omitempty"`
+		mcpregistry.PageOut
+		Note string `json:"note,omitempty"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "backup_snapshot_list",
@@ -225,10 +229,8 @@ func registerBackupSnapshotTools(r *registry) {
 			out.Snapshots = append(out.Snapshots, row)
 		}
 		slices.SortStableFunc(out.Snapshots, func(a, b snapshotRow) int { return cmp.Compare(b.Taken, a.Taken) })
-		out.Total = len(out.Snapshots)
-		if limit := cmp.Or(in.Limit, 50); out.Total > limit {
-			out.Snapshots = out.Snapshots[:limit]
-			out.Note = fmt.Sprintf("the newest %d of %d: limit gives more", limit, out.Total)
+		if out.Snapshots, out.PageOut = pageOf(out.Snapshots, in.Limit, in.Offset, defaultSnapshots); out.NextOffset > 0 {
+			out.Note = fmt.Sprintf("%s of %d, the newest first: %s", shown(out.PageOut, len(out.Snapshots)), out.Total, readOn(out.PageOut))
 		}
 		if out.Total == 0 {
 			out.Note = "no snapshot is as asked for; the destination holds " + several(len(listed), "snapshot")
@@ -528,13 +530,12 @@ func registerBackupSnapshotTools(r *registry) {
 			to = filepath.Join(to, name)
 		}
 		got, err := r.dock.GetBackupSnapshotsByIdDump(ctx, id, dockhand.GetBackupSnapshotsByIdDumpOptions{DestinationId: destination.Id, Path: where, Download: "1"})
-		if got.HttpResponse != nil && got.HttpResponse.Body != nil {
-			defer func() { _ = got.HttpResponse.Body.Close() }()
-		}
 		if err != nil {
 			return nil, out, fmt.Errorf("%s could not be fetched out of the snapshot %s: %w", where, id, refusal(err))
 		}
-		if out.Bytes, err = savedHere(to, got.HttpResponse.Body); err != nil {
+		dumped, _ := got.Reader()
+		defer func() { _ = dumped.Close() }()
+		if out.Bytes, err = savedHere(to, dumped); err != nil {
 			return nil, out, fmt.Errorf("%s of the snapshot %s: %w", where, id, err)
 		}
 		out.Saved = to

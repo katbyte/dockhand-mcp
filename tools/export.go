@@ -121,13 +121,12 @@ func registerExportTools(r *registry) {
 			to = filepath.Join(to, fileNameOf(cmp.Or(out.Recorded, out.ID))+".tar")
 		}
 		got, err := r.dock.GetImagesByIdExport(ctx, at.Image.Id, dockhand.GetImagesByIdExportOptions{Env: at.Env.ID, Tag: out.Recorded, Compress: new(isGzipped(to))})
-		if got.HttpResponse != nil && got.HttpResponse.Body != nil {
-			defer func() { _ = got.HttpResponse.Body.Close() }()
-		}
 		if err != nil {
 			return nil, out, fmt.Errorf("the image %s could not be exported from %s: %w", describeImage(&at), at.Env.Name, refusal(err))
 		}
-		if out.Bytes, err = savedHere(to, got.HttpResponse.Body); err != nil {
+		archive, _ := got.Reader()
+		defer func() { _ = archive.Close() }()
+		if out.Bytes, err = savedHere(to, archive); err != nil {
 			return nil, out, fmt.Errorf("the image %s: %w", describeImage(&at), err)
 		}
 		out.Saved = to
@@ -281,16 +280,16 @@ func registerExportTools(r *registry) {
 
 		// always asked for gzipped, as the archives of a container's files are, and unpacked here when a plain tar is wanted
 		got, err := r.dock.GetVolumesByNameExport(ctx, at.Volume.Name, dockhand.GetVolumesByNameExportOptions{Env: at.Env.ID, Path: within, Format: gzipped})
-		if got.HttpResponse != nil && got.HttpResponse.Body != nil {
-			defer func() { _ = got.HttpResponse.Body.Close() }()
-		}
 		// the helper is wanted for this one export and no longer, however the export went
 		if err != nil {
 			return nil, out, leftBehind(fmt.Errorf("%s of the volume %s could not be exported from %s: %w", within, at.Volume.Name, at.Env.Name, refusal(err)), r.release(ctx, &at))
 		}
-		var from io.Reader = got.HttpResponse.Body
+		archive, _ := got.Reader()
+		defer func() { _ = archive.Close() }()
+
+		var from io.Reader = archive
 		if !isGzipped(to) {
-			if from, err = gzip.NewReader(got.HttpResponse.Body); err != nil {
+			if from, err = gzip.NewReader(archive); err != nil {
 				return nil, out, leftBehind(fmt.Errorf("what Dockhand answered for the volume %s is no archive: %w", at.Volume.Name, err), r.release(ctx, &at))
 			}
 		}

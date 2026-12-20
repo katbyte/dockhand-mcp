@@ -4109,14 +4109,17 @@
           "Type": {
             "Type": "Reference",
             "ReferenceName": "PutBackupConfigsByIdRequestRetention"
-          }
+          },
+          "Nullable": true,
+          "SendsNull": true
         },
         {
           "Name": "Schedule",
           "JsonName": "schedule",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "SelectedVolumes",
@@ -4323,7 +4326,8 @@
           "JsonName": "backupFlags",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "Cacert",
@@ -4389,7 +4393,8 @@
           "JsonName": "restoreFlags",
           "Type": {
             "Type": "String"
-          }
+          },
+          "KeepsNull": true
         },
         {
           "Name": "TlsClientCert",
