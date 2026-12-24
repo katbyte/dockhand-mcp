@@ -65,6 +65,7 @@ The audits load by default and only read. Start with `audit_all`, then call the 
 Out of the box every tool only reads.
 
 - `--enable-write` loads the tools that change something. `--enable-delete` loads the ones that remove something as well.
+- `--ask` beside them has each change and removal wait for your yes at the client.
 - A change takes `dry_run` and says what it would do. A removal removes nothing until called with `confirm`.
 - Some changes are bigger than they look: changing a container makes it again. Read [docs/changing-things.md](docs/changing-things.md) first.
 

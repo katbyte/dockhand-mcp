@@ -682,6 +682,7 @@ func registerUserTools(r *registry) {
 
 		return nil, out, nil
 	})
+	r.beforeAsk("login_set", loginSetAsked)
 
 	type tokenRow struct {
 		ID       int    `json:"id"`

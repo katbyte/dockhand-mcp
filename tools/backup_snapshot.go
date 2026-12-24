@@ -805,6 +805,7 @@ func registerBackupSnapshotTools(r *registry) {
 
 		return nil, out, nil
 	})
+	r.beforeAsk("backup_restore", restoreAsked)
 }
 
 // snapshotEntry is the file or folder a path of a snapshot is, found in the folder that holds it, or the error that nothing is there: Dockhand

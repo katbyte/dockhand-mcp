@@ -3,6 +3,7 @@
 Out of the box every tool only reads. This is what to know before switching changes on.
 
 - **Changes are off until switched on.** Tools that change something load only with `--enable-write`. Tools that remove something load only with `--enable-delete` as well.
+- **`--ask` asks you first.** With it beside them, each change and removal waits for your yes at the client. A dry run, or a call that waits for `confirm`, is not asked about.
 - **A change can be tried first.** A change takes `dry_run` and says what it would do. `login_set` asks for `confirm` instead. A removal says what would go, and removes nothing until called with `confirm`.
 - **Changing a container makes it again.** `container_edit` and `container_update` remove the container and make it again under the same name with the change. Anything it wrote outside its volumes is lost. `container_limits` is the exception: memory, processors and the restart policy are set as it runs.
 - **A prune lists what it would take.** `volume_prune` removes named volumes too, which `docker volume prune` leaves. `network_prune` would take the networks of a stack that is only stopped, which then will not start. So it refuses unless `stranding` is given.

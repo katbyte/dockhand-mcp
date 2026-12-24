@@ -27,6 +27,9 @@ type Options struct {
 	// EnableDelete registers the tools that delete. A delete is a change, so it needs EnableWrite too, and is refused without it rather than quietly
 	// registering nothing.
 	EnableDelete bool
+	// Ask has each call of a tool that changes or deletes, as EnableWrite and EnableDelete load them, wait for the person at the client to say yes
+	// first. It needs EnableWrite: with nothing loaded that changes, there is nothing to ask about. A client that cannot ask its user is refused.
+	Ask bool
 	// Toolsets, when set, restricts registration to the named groups (see Toolsets). "core" is always included, so a set can be asked for on its own.
 	// Allow adds to them and Deny takes away.
 	Toolsets []string
@@ -216,6 +219,8 @@ type registry struct {
 	opts Options
 	// tools holds every tool queued, made when the first is (see queued)
 	tools *mcpregistry.Registry
+	// asked is each tool's own say over one call before the person is asked about it (--ask), added as the tool is (see beforeAsk)
+	asked map[string]sayBeforeAsk
 	// errorLog is where a handler's panic is logged; nil is the process's log
 	errorLog func(format string, args ...any)
 }
@@ -425,6 +430,7 @@ var toolHints = map[string]mcpregistry.Hints{
 // queued is every tool queued so far, in go-kt's registry, which is made when the first tool is.
 func (r *registry) queued() *mcpregistry.Registry {
 	if r.tools == nil {
+		r.asked = map[string]sayBeforeAsk{}
 		r.tools = mcpregistry.New(mcpregistry.Config{
 			Toolsets:  Toolsets,
 			Essential: EssentialTools,
@@ -433,6 +439,11 @@ func (r *registry) queued() *mcpregistry.Registry {
 			// most of what an idle server holds is its tools' schemas, so each is built when first called; the server is made with
 			// server.FixedTools, and TestCheckSchemas builds them all
 			SchemasOnFirstCall: true,
+			// a dry run, and a call without confirm of a tool that takes it, change nothing, so with --ask they are run without asking; a tool
+			// that waits for confirm on some calls only says which (beforeAsk)
+			DryRun:    "dry_run",
+			Confirm:   "confirm",
+			BeforeAsk: r.asked,
 		})
 	}
 
@@ -463,6 +474,9 @@ func (o *Options) check() error {
 	if o.EnableDelete && !o.EnableWrite {
 		return errors.New("--enable-delete needs --enable-write (DOCKHAND_ENABLE_WRITE=true) beside it: a delete is a change, and no change is made without that")
 	}
+	if o.Ask && !o.EnableWrite {
+		return errors.New("--ask needs --enable-write (DOCKHAND_ENABLE_WRITE=true) beside it: it asks before each change that loads, and with none there is nothing to ask about")
+	}
 
 	return nil
 }
@@ -473,6 +487,7 @@ func (o *Options) selection() mcpregistry.Selection {
 	return mcpregistry.Selection{
 		ReadOnly:     !o.EnableWrite,
 		EnableDelete: o.EnableDelete,
+		Ask:          o.Ask,
 		Toolsets:     o.Toolsets,
 		Allow:        o.Allow,
 		Deny:         o.Deny,
