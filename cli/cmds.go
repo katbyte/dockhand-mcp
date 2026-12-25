@@ -6,9 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/katbyte/go-kt/text"
-
 	"github.com/katbyte/dockhand-mcp/tools"
+	"github.com/katbyte/go-kt/text"
 	"github.com/katbyte/go-kt/version"
 	"github.com/spf13/cobra"
 )
