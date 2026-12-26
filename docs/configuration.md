@@ -12,7 +12,7 @@ Every option can be passed as a command-line flag, an environment variable, or a
 | `DOCKHAND_TOOLSETS` | `--toolsets` | the groups of tools to load, `core,audit` unless set; see [toolsets.md](toolsets.md) |
 | `DOCKHAND_ALLOW_TOOLS` | `--allow-tools` | load these tools too, by name or a pattern such as `container_*` |
 | `DOCKHAND_DENY_TOOLS` | `--deny-tools` | never load these tools, by name or a pattern such as `*_stop` |
-| `DOCKHAND_LOG` | | log level (`WARN` default; `DEBUG`, `TRACE`, ...) |
+| `DOCKHAND_LOG` | `--log` | log level (`WARN` default; `DEBUG`, `TRACE`, ...) |
 | `DOCKHAND_LISTEN` | `--listen` | serve over HTTP on this address (e.g. `:8080`) instead of stdio |
 | `DOCKHAND_AUTH_TOKEN` | `--auth-token` | the token clients must send over HTTP; required with `--listen` |
 | `DOCKHAND_ALLOW_NO_AUTH` | `--allow-no-auth` | serve HTTP with no token at all: anyone who can reach the port can use every tool |
