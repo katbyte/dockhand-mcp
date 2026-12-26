@@ -10,9 +10,6 @@ import (
 )
 
 func main() {
-	// the log level comes from DOCKHAND_LOG; read it once here, before anything logs
-	clog.SetLevelFromEnv("DOCKHAND_LOG")
-
 	if err := cli.Make().Execute(); err != nil {
 		clog.Log.Error(c.Sprintf("<red>dockhand-mcp:</> %v", err))
 
