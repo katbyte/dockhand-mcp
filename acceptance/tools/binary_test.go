@@ -268,7 +268,6 @@ func TestBinaryRegistersWhatTheFlagsAsk(t *testing.T) {
 		{name: "the default set is core and the audits", want: []string{"server_info", "env_list", "container_list", "container_get", "container_logs", "stack_list", "stack_logs", "job_get", "audit_all", "audit_health", "audit_unused"}, unwanted: []string{"container_restart", "env_test", "env_create", "image_list", "job_cancel"}},
 		{name: "a toolset from the environment", env: []string{"DOCKHAND_TOOLSETS=setup"}, want: []string{"env_test", "env_list"}, unwanted: []string{"env_create", "env_delete", "container_restart"}},
 		{name: "nothing writes unless it is said to", args: []string{"--toolsets", "all"}, want: []string{"env_test", "container_logs", "stack_list"}, unwanted: []string{"container_start", "container_stop", "container_restart", "stack_restart", "env_create", "env_delete"}},
-		{name: "--read-only says the same out loud", args: []string{"--toolsets", "all", "--read-only"}, want: []string{"env_test"}, unwanted: []string{"container_restart", "env_create", "env_delete"}},
 		{name: "--enable-write registers what changes and nothing that deletes", args: []string{"--toolsets", "all", "--enable-write"}, want: []string{"container_start", "container_stop", "container_restart", "stack_start", "stack_stop", "stack_restart", "env_create"}, unwanted: []string{"env_delete", "image_delete", "image_prune", "volume_delete", "network_prune"}},
 		{name: "a toolset is its tools and core's, and nothing of another's", args: []string{"--toolsets", "resources", "--enable-write"}, want: []string{"image_list", "image_pull", "volume_list", "volume_files", "network_list", "network_connect", "job_get", "server_info"}, unwanted: []string{"image_delete", "volume_prune", "network_delete", "job_cancel", "container_restart", "env_test"}},
 		{name: "and one kind of what it holds is a family", args: []string{"--toolsets", "volume"}, want: []string{"volume_list", "volume_get", "server_info"}, unwanted: []string{"volume_files", "volume_create", "image_list", "network_list"}},
@@ -298,11 +297,10 @@ func TestBinaryRegistersWhatTheFlagsAsk(t *testing.T) {
 	}
 }
 
-// A .dockhand-mcp in the working directory is how a project configures the binary without putting a token in .mcp.json, and it is read before
-// $HOME's.
+// A .dockhand-mcp in the home folder configures the binary without putting a token in .mcp.json. One in the folder it is started in is not read.
 //
 
-func TestBinaryReadsTheConfigFileInTheWorkingDirectory(t *testing.T) {
+func TestBinaryReadsTheSettingsFileInTheHomeFolder(t *testing.T) {
 	dir := t.TempDir()
 	config := "server=" + world.Server + "\ntoolsets=setup\nenable_write=true\n"
 	if world.Token != "" {
@@ -313,14 +311,14 @@ func TestBinaryReadsTheConfigFileInTheWorkingDirectory(t *testing.T) {
 	}
 
 	// nothing in the environment: the file is all it has
-	session, _, _ := stdio(t, dir, bareEnv(t))
+	session, _, _ := stdio(t, t.TempDir(), []string{"PATH=" + os.Getenv("PATH"), "HOME=" + dir})
 
 	// the toolset, and a setting of two words spelled the way the environment spells it
 	if listed := toolNamesOf(t, session); !slices.Contains(listed, "env_test") || !slices.Contains(listed, "env_create") || slices.Contains(listed, "env_delete") || slices.Contains(listed, "container_restart") {
-		t.Errorf("the toolset and the write switch in the config file were not used: %v", listed)
+		t.Errorf("the toolset and the write switch in the settings file were not used: %v", listed)
 	}
 	if hosts := hostsThrough(t, session); !slices.Equal(hosts, bothHosts) {
-		t.Errorf("the server and token in the config file did not reach the client: %v", hosts)
+		t.Errorf("the server and token in the settings file did not reach the client: %v", hosts)
 	}
 }
 
@@ -521,7 +519,7 @@ func TestBinaryRefusesAStartItCannotMake(t *testing.T) {
 		{name: "a toolset that does not exist", args: []string{"--toolsets", "zzyzx"}, says: "zzyzx"},
 		{name: "an allow pattern matching nothing", args: []string{"--allow-tools", "zzyzx_*"}, says: "zzyzx_*"},
 		{name: "deleting with no leave to change", args: []string{"--enable-delete"}, says: "--enable-delete needs --enable-write"},
-		{name: "reading only and changing at once", args: []string{"--read-only", "--enable-write"}, says: "contradict each other"},
+		{name: "a setting long gone", args: []string{"--read-only"}, says: "unknown flag: --read-only"},
 		{name: "a flag there is none of", args: []string{"--zzyzx"}, says: "zzyzx"},
 	} {
 		t.Run(c.name, func(t *testing.T) {

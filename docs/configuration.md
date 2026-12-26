@@ -9,7 +9,6 @@ Every option can be passed as a command-line flag, an environment variable, or a
 | `DOCKHAND_ENABLE_WRITE` | `--enable-write` | load the tools that change something; without it every tool only reads |
 | `DOCKHAND_ENABLE_DELETE` | `--enable-delete` | load the tools that remove something as well; needs `--enable-write` |
 | `DOCKHAND_ASK` | `--ask` | ask the person at the client before each change or removal those two load; needs `--enable-write` |
-| `DOCKHAND_READ_ONLY` | `--read-only` | load only tools that read: the default, said out loud, and refused beside `--enable-write` or `--ask` |
 | `DOCKHAND_TOOLSETS` | `--toolsets` | the groups of tools to load, `core,audit` unless set; see [toolsets.md](toolsets.md) |
 | `DOCKHAND_ALLOW_TOOLS` | `--allow-tools` | load these tools too, by name or a pattern such as `container_*` |
 | `DOCKHAND_DENY_TOOLS` | `--deny-tools` | never load these tools, by name or a pattern such as `*_stop` |
@@ -17,12 +16,13 @@ Every option can be passed as a command-line flag, an environment variable, or a
 | `DOCKHAND_LISTEN` | `--listen` | serve over HTTP on this address (e.g. `:8080`) instead of stdio |
 | `DOCKHAND_AUTH_TOKEN` | `--auth-token` | the token clients must send over HTTP; required with `--listen` |
 | `DOCKHAND_ALLOW_NO_AUTH` | `--allow-no-auth` | serve HTTP with no token at all: anyone who can reach the port can use every tool |
+| `DOCKHAND_CONFIG` | `--config` | read settings from this file, in place of `~/.dockhand-mcp` |
 
 A token can do whatever the user who made it can. When Dockhand's login is switched off, anyone who can reach it can do everything, with these tools or without them. `server_info` says when that is so.
 
 ## Configuration file
 
-A `.dockhand-mcp` file in your home directory holds settings for every project. One in the current directory holds a project's own, which win. Keys are the variable names, with or without the `DOCKHAND_` prefix:
+A `.dockhand-mcp` file in your home directory holds settings. `--config` names another file to read in its place, and no file in the current directory is read. A name in the file that is no setting stops the start, and says which. Keys are the variable names, with or without the `DOCKHAND_` prefix:
 
 ```env
 SERVER=http://dockhand:3000
@@ -30,7 +30,7 @@ TOKEN=dh_...
 ENABLE_WRITE=true
 ```
 
-A flag or an environment variable beats either file.
+A flag or an environment variable beats the file.
 
 ## Run as a service (HTTP transport)
 
